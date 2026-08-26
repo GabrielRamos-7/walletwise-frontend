@@ -1,5 +1,5 @@
 export default function Subscriptions(){
   return(
-    <h1>Hello</h1>
+    <h1>Subs</h1>
   )
 }
