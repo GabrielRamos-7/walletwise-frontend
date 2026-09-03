@@ -1,0 +1,76 @@
+import Link from "next/link";
+import { getSession } from "@/lib/get-session";
+import { ThemeToggle } from "@/components/theme-toggle";
+
+const NAV = [
+  { label: "Visão geral", href: "/" },
+  { label: "Transações", href: "/transactions" },
+  { label: "Relatório IA", href: "/reports" },
+  { label: "Assinatura", href: "/subscriptions" },
+];
+
+function initials(name: string) {
+  return name
+    .split(" ")
+    .filter((word) => word.length > 2)
+    .slice(0, 2)
+    .map((word) => word[0])
+    .join("")
+    .toUpperCase();
+}
+
+export async function Sidebar({ active }: { active: string }) {
+  const session = await getSession();
+  const name = session?.user.name ?? "Minha conta";
+
+  return (
+    <aside className="flex flex-col gap-9 border-r border-ww-border-soft px-5 py-8">
+      <div className="flex items-center gap-[11px] px-[10px]">
+        <div
+          className="size-[26px] rounded-full"
+          style={{
+            background:
+              "radial-gradient(circle at 32% 28%, #67E8F9 0%, var(--ww-accent) 42%, #4F46E5 100%)",
+          }}
+        />
+        <div className="text-[19px] font-bold tracking-[-0.02em]">
+          wallet<span className="font-normal text-ww-muted">wise</span>
+        </div>
+      </div>
+
+      <nav className="flex flex-col gap-1">
+        {NAV.map((item) => {
+          const isActive = item.href === active;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isActive ? "page" : undefined}
+              className={
+                isActive
+                  ? "rounded-[12px] bg-ww-card px-[14px] py-[11px] text-[14px] font-bold text-ww-text"
+                  : "rounded-[12px] px-[14px] py-[11px] text-[14px] font-semibold text-ww-muted hover:bg-ww-card hover:text-ww-text"
+              }
+            >
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="mt-auto flex justify-start pl-1">
+        <ThemeToggle />
+      </div>
+
+      <div className="flex items-center gap-[11px] rounded-[12px] border border-ww-border bg-ww-card px-[14px] py-3">
+        <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ww-avatar text-[12px] font-bold text-ww-text-2">
+          {initials(name)}
+        </div>
+        <div className="flex min-w-0 flex-col gap-px">
+          <div className="truncate text-[13px] font-bold">{name}</div>
+          <div className="text-[11px] text-ww-muted-2">Plano Pro</div>
+        </div>
+      </div>
+    </aside>
+  );
+}

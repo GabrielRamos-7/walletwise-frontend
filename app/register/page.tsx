@@ -83,14 +83,14 @@ export default function Register() {
               }}
             />
             <span className="text-[27px] tracking-[-0.02em]">
-              <span className="font-bold text-white">wallet</span>
+              <span className="font-bold text-ww-text">wallet</span>
               <span className="font-normal text-ww-muted">wise</span>
             </span>
           </div>
 
           {/* Heading */}
           <div className="flex flex-col gap-3.5">
-            <h1 className="text-[36px] font-extrabold leading-[1.05] tracking-[-0.03em] text-white">
+            <h1 className="text-[36px] font-extrabold leading-[1.05] tracking-[-0.03em] text-ww-text">
               Criar conta
             </h1>
             <p className="text-[15px] leading-[1.55] text-ww-muted">
@@ -123,7 +123,7 @@ export default function Register() {
                   aria-describedby={errors.name ? "name-error" : undefined}
                   placeholder="Seu nome"
                   {...register("name")}
-                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-3 text-[15px] text-white placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
+                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-3 text-[15px] text-ww-text placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
                 />
                 <FieldError id="name-error" message={errors.name?.message} />
               </div>
@@ -143,7 +143,7 @@ export default function Register() {
                   aria-describedby={errors.email ? "email-error" : undefined}
                   placeholder="voce@exemplo.com"
                   {...register("email")}
-                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-3 text-[15px] text-white placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
+                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-3 text-[15px] text-ww-text placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
                 />
                 <FieldError id="email-error" message={errors.email?.message} />
               </div>
@@ -165,7 +165,7 @@ export default function Register() {
                   }
                   placeholder="••••••••"
                   {...register("password")}
-                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-3 text-[15px] text-white placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
+                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-3 text-[15px] text-ww-text placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
                 />
                 {errors.password ? (
                   <FieldError
@@ -196,7 +196,7 @@ export default function Register() {
                   }
                   placeholder="••••••••"
                   {...register("confirmPassword")}
-                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-3 text-[15px] text-white placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
+                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-3 text-[15px] text-ww-text placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
                 />
                 <FieldError
                   id="confirmPassword-error"
@@ -231,7 +231,7 @@ export default function Register() {
                 type="button"
                 onClick={handleGoogle}
                 disabled={pending}
-                className="flex w-full items-center justify-center gap-3 rounded-[12px] border border-ww-border bg-ww-surface p-3.5 text-[15px] font-bold text-white hover:border-ww-border-hover disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-3 rounded-[12px] border border-ww-border bg-ww-surface p-3.5 text-[15px] font-bold text-ww-text hover:border-ww-border-hover disabled:opacity-60"
               >
                 <GoogleIcon />
                 Criar conta com Google
@@ -242,7 +242,7 @@ export default function Register() {
           {/* Footer */}
           <p className="text-[14px] text-ww-muted">
             Já tem uma conta?{" "}
-            <Link href="/login" className="font-bold text-white">
+            <Link href="/login" className="font-bold text-ww-text">
               Entrar
             </Link>
           </p>
@@ -251,7 +251,7 @@ export default function Register() {
 
       {/* Right: image panel placeholder */}
       <div className="hidden items-end bg-ww-panel p-[48px] lg:flex">
-        <span className="text-[12px] font-bold uppercase tracking-[0.14em] text-white/[0.42]">
+        <span className="text-[12px] font-bold uppercase tracking-[0.14em] text-ww-muted-2">
           Imagem
         </span>
       </div>

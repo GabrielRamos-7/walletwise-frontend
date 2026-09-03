@@ -68,14 +68,14 @@ export default function Login() {
               }}
             />
             <span className="text-[27px] tracking-[-0.02em]">
-              <span className="font-bold text-white">wallet</span>
+              <span className="font-bold text-ww-text">wallet</span>
               <span className="font-normal text-ww-muted">wise</span>
             </span>
           </div>
 
           {/* Heading */}
           <div className="flex flex-col gap-[22px]">
-            <h1 className="text-[44px] font-extrabold leading-[1.05] tracking-[-0.03em] text-white">
+            <h1 className="text-[44px] font-extrabold leading-[1.05] tracking-[-0.03em] text-ww-text">
               Bem-vindo
             </h1>
             <p className="text-[16px] leading-[1.62] text-ww-muted">
@@ -108,7 +108,7 @@ export default function Login() {
                   aria-describedby={errors.email ? "email-error" : undefined}
                   placeholder="voce@exemplo.com"
                   {...register("email")}
-                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-[16px] text-[15px] text-white placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
+                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-[16px] text-[15px] text-ww-text placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
                 />
                 <FieldError id="email-error" message={errors.email?.message} />
               </div>
@@ -139,7 +139,7 @@ export default function Login() {
                   }
                   placeholder="••••••••"
                   {...register("password")}
-                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-[16px] text-[15px] text-white placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
+                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-[16px] text-[15px] text-ww-text placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
                 />
                 <FieldError
                   id="password-error"
@@ -174,7 +174,7 @@ export default function Login() {
                 type="button"
                 onClick={handleGoogle}
                 disabled={pending}
-                className="flex w-full items-center justify-center gap-[12px] rounded-[12px] border border-ww-border bg-ww-surface p-[20px] text-[16px] font-bold text-white hover:border-ww-border-hover disabled:opacity-60"
+                className="flex w-full items-center justify-center gap-[12px] rounded-[12px] border border-ww-border bg-ww-surface p-[20px] text-[16px] font-bold text-ww-text hover:border-ww-border-hover disabled:opacity-60"
               >
                 <GoogleIcon />
                 Entrar com Google
@@ -185,7 +185,7 @@ export default function Login() {
           {/* Footer */}
           <p className="text-[14px] text-ww-muted">
             Ainda não tem uma conta?{" "}
-            <Link href="/register" className="font-bold text-white">
+            <Link href="/register" className="font-bold text-ww-text">
               Criar conta
             </Link>
           </p>
@@ -194,7 +194,7 @@ export default function Login() {
 
       {/* Right: image panel placeholder */}
       <div className="hidden items-end bg-ww-panel p-[48px] lg:flex">
-        <span className="text-[12px] font-bold uppercase tracking-[0.14em] text-white/[0.42]">
+        <span className="text-[12px] font-bold uppercase tracking-[0.14em] text-ww-muted-2">
           Imagem
         </span>
       </div>

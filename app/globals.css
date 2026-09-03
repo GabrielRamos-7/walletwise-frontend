@@ -2,7 +2,10 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* The Wallet Wise theme switch stamps data-theme on <html>, so the dark variant
+   keys off that rather than a .dark class. Dark is the default: anything that is
+   not explicitly light counts as dark. */
+@custom-variant dark (&:is(:root:not([data-theme="light"]) *));
 
 @theme inline {
   --color-background: var(--background);
@@ -49,21 +52,101 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Wallet Wise design tokens */
-@theme {
-  --color-ww-bg: #000000;
-  --color-ww-surface: #0c0c0f;
-  --color-ww-panel: #101014;
-  --color-ww-border: #1f1f26;
-  --color-ww-border-hover: #33333c;
-  --color-ww-divider: #1a1a20;
-  --color-ww-muted: #8a8a94;
-  --color-ww-label: #c9c9d1;
-  --color-ww-placeholder: #4a4a52;
-  --color-ww-meta: #55555e;
-  --color-ww-accent: #22d3ee;
-  --color-ww-accent-hover: #67e8f9;
-  --color-ww-on-accent: #0b1020;
+/* Wallet Wise design tokens.
+   Declared `inline` so the utilities emit var() references rather than baked
+   values — that is what lets the theme switch repaint without a reload. The
+   values themselves live on :root / [data-theme="light"] below. */
+@theme inline {
+  --color-ww-bg: var(--ww-bg);
+  --color-ww-card: var(--ww-card);
+  --color-ww-subtle: var(--ww-subtle);
+  --color-ww-row-hover: var(--ww-row-hover);
+  --color-ww-border: var(--ww-border);
+  --color-ww-border-soft: var(--ww-border-soft);
+  --color-ww-row-border: var(--ww-row-border);
+  --color-ww-border-hover: var(--ww-border-hover);
+  --color-ww-text: var(--ww-text);
+  --color-ww-text-2: var(--ww-text-2);
+  --color-ww-text-3: var(--ww-text-3);
+  --color-ww-muted: var(--ww-muted);
+  --color-ww-muted-2: var(--ww-muted-2);
+  --color-ww-disabled: var(--ww-disabled);
+  --color-ww-accent: var(--ww-accent);
+  --color-ww-accent-hover: var(--ww-accent-hover);
+  --color-ww-accent-ink: var(--ww-accent-ink);
+  --color-ww-on-accent: var(--ww-on-accent);
+  --color-ww-link: var(--ww-link);
+  --color-ww-link-hover: var(--ww-link-hover);
+  --color-ww-neg: var(--ww-neg);
+  --color-ww-range-fill: var(--ww-range-fill);
+  --color-ww-avatar: var(--ww-avatar);
+  --color-ww-shadow: var(--ww-shadow);
+
+  /* Pre-existing aliases, kept so the auth pages keep resolving. */
+  --color-ww-surface: var(--ww-card);
+  --color-ww-panel: var(--ww-row-hover);
+  --color-ww-divider: var(--ww-border-soft);
+  --color-ww-label: var(--ww-text-2);
+  --color-ww-placeholder: var(--ww-placeholder);
+  --color-ww-meta: var(--ww-meta);
+}
+
+/* Dark is the default theme; light is opt-in via data-theme. */
+:root {
+  --ww-bg: #000000;
+  --ww-card: #0c0c0f;
+  --ww-subtle: #16161c;
+  --ww-row-hover: #101014;
+  --ww-border: #1f1f26;
+  --ww-border-soft: #1a1a20;
+  --ww-row-border: #141418;
+  --ww-border-hover: #33333c;
+  --ww-text: #ffffff;
+  --ww-text-2: #c9c9d1;
+  --ww-text-3: #e6e6ec;
+  --ww-muted: #8a8a94;
+  --ww-muted-2: #7a7a84;
+  --ww-disabled: #3a3a44;
+  --ww-accent: #22d3ee;
+  --ww-accent-hover: #67e8f9;
+  --ww-accent-ink: #22d3ee;
+  --ww-on-accent: #04141a;
+  --ww-link: #22d3ee;
+  --ww-link-hover: #67e8f9;
+  --ww-neg: #a78bfa;
+  --ww-range-fill: #12303a;
+  --ww-avatar: #22314a;
+  --ww-shadow: rgba(0, 0, 0, 0.6);
+  --ww-placeholder: #4a4a52;
+  --ww-meta: #55555e;
+}
+
+[data-theme="light"] {
+  --ww-bg: #fafafa;
+  --ww-card: #ffffff;
+  --ww-subtle: #f4f4f5;
+  --ww-row-hover: #fafafa;
+  --ww-border: #e4e4e7;
+  --ww-border-soft: #ededf0;
+  --ww-row-border: #f1f1f3;
+  --ww-border-hover: #d4d4d8;
+  --ww-text: #18181b;
+  --ww-text-2: #3f3f46;
+  --ww-text-3: #27272a;
+  --ww-muted: #52525b;
+  --ww-muted-2: #71717a;
+  --ww-disabled: #a1a1aa;
+  /* accent fill stays cyan in both themes; accent *ink* darkens so drawn
+     elements (links, icons, deltas) still pass AA on white. */
+  --ww-accent-ink: #0e7490;
+  --ww-link: #0e7490;
+  --ww-link-hover: #155e75;
+  --ww-neg: #7c3aed;
+  --ww-range-fill: #cffafe;
+  --ww-avatar: #e4e4e7;
+  --ww-shadow: rgba(24, 24, 27, 0.16);
+  --ww-placeholder: #a1a1aa;
+  --ww-meta: #71717a;
 }
 
 :root {

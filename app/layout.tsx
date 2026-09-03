@@ -15,8 +15,16 @@ const geistMono = Geist_Mono({
 const mulish = Mulish({
   variable: "--font-mulish-sans",
   subsets: ["latin"],
-  weight: ["400", "700", "800"],
+  weight: ["400", "500", "600", "700", "800"],
 });
+
+/**
+ * Stamps the saved theme before first paint. Without this the server-rendered
+ * markup is always dark, so a light-theme user sees a black flash on every
+ * navigation. Kept tiny and inline for that reason, and defensive because
+ * localStorage throws outright in some privacy modes.
+ */
+const themeScript = `try{var t=localStorage.getItem("ww-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}`;
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -28,7 +36,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} ${mulish.variable} h-full antialiased`}
+      suppressHydrationWarning
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
       <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
