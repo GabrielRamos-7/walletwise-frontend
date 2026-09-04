@@ -3,7 +3,8 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SingleDateCalendar } from "./calendar";
-import type { AccountSummary } from "@/lib/api/transactions";
+import { toast } from "@/components/ui/toast";
+import type { AccountSummary, TransactionRow } from "@/lib/api/transactions";
 import { formatDate, toIsoDate } from "@/lib/format";
 import {
   categoryLabels,
@@ -20,23 +21,44 @@ import {
 const POPOVER_HEIGHT = 300;
 const POPOVER_WIDTH = 260;
 
-export function NewTransactionModal({
+/**
+ * One form for both creating and editing. Passing a `transaction` switches it
+ * to edit mode: the fields prefill from that row and submit PUTs to its id
+ * instead of POSTing a new one.
+ */
+export function TransactionFormModal({
   accounts,
+  transaction,
   onClose,
 }: {
   accounts: AccountSummary[];
+  transaction?: TransactionRow;
   onClose: () => void;
 }) {
   const router = useRouter();
   const dateButtonRef = useRef<HTMLButtonElement>(null);
+  const isEdit = transaction !== undefined;
 
-  const [name, setName] = useState("");
-  const [type, setType] = useState<TransactionType>("EXPENSE");
-  const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
-  const [category, setCategory] = useState<TransactionCategory>("OTHER");
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("PIX");
-  const [amount, setAmount] = useState("");
-  const [date, setDate] = useState(toIsoDate(new Date()));
+  const [name, setName] = useState(transaction?.name ?? "");
+  const [type, setType] = useState<TransactionType>(
+    transaction?.type ?? "EXPENSE",
+  );
+  const [accountId, setAccountId] = useState(
+    transaction?.accountId ?? accounts[0]?.id ?? "",
+  );
+  const [category, setCategory] = useState<TransactionCategory>(
+    transaction?.category ?? "OTHER",
+  );
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>(
+    transaction?.paymentMethod ?? "PIX",
+  );
+  // Shown in pt-BR decimal form; parsed back on submit.
+  const [amount, setAmount] = useState(
+    transaction ? transaction.amount.replace(".", ",") : "",
+  );
+  const [date, setDate] = useState(
+    transaction ? transaction.date.slice(0, 10) : toIsoDate(new Date()),
+  );
   const [calOpen, setCalOpen] = useState(false);
   const [calPosition, setCalPosition] = useState({ top: 0, left: 0 });
   const [submitting, setSubmitting] = useState(false);
@@ -80,9 +102,9 @@ export function NewTransactionModal({
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/transactions`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/transactions${isEdit ? `/${transaction.id}` : ""}`,
         {
-          method: "POST",
+          method: isEdit ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
           // The session cookie lives on the API's origin.
           credentials: "include",
@@ -101,6 +123,11 @@ export function NewTransactionModal({
       if (!response.ok) throw new Error(String(response.status));
 
       onClose();
+      toast.add({
+        type: "success",
+        title: isEdit ? "Transação atualizada" : "Transação criada",
+        description: name.trim(),
+      });
       // Re-run the server query rather than splicing the row in locally, so the
       // summary and the deltas stay consistent with the table.
       router.refresh();
@@ -122,14 +149,14 @@ export function NewTransactionModal({
     >
       <div
         role="dialog"
-        aria-label="Nova transação"
+        aria-label={isEdit ? "Editar transação" : "Nova transação"}
         onClick={(event) => event.stopPropagation()}
         className="flex max-h-[88vh] w-full max-w-[420px] flex-col gap-5 overflow-y-auto rounded-2xl border border-ww-border bg-ww-card p-[26px]"
         style={{ boxShadow: "0 24px 60px var(--ww-shadow)" }}
       >
         <div className="flex items-center justify-between">
           <div className="text-[18px] font-extrabold text-ww-text">
-            Nova transação
+            {isEdit ? "Editar transação" : "Nova transação"}
           </div>
           <button
             type="button"
@@ -309,7 +336,11 @@ export function NewTransactionModal({
                 : "flex-1 cursor-not-allowed rounded-[12px] bg-ww-subtle p-[13px] text-[14px] font-extrabold text-ww-disabled"
             }
           >
-            {submitting ? "Salvando..." : "Adicionar transação"}
+            {submitting
+              ? "Salvando..."
+              : isEdit
+                ? "Salvar alterações"
+                : "Adicionar transação"}
           </button>
         </div>
       </div>

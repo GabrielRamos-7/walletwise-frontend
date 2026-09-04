@@ -43,7 +43,7 @@ export default async function Transactions({
 
         <SummaryCards summary={data.summary} />
 
-        <TransactionsTable rows={data.transactions} />
+        <TransactionsTable rows={data.transactions} accounts={data.accounts} />
       </main>
     </div>
   );

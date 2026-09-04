@@ -1,7 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import type { TransactionRow } from "@/lib/api/transactions";
+import { useRouter } from "next/navigation";
+import { PencilIcon, Trash2Icon } from "lucide-react";
+import { TransactionFormModal } from "./transaction-form-modal";
+import { ConfirmDeleteDialog } from "./confirm-delete-dialog";
+import { TipoBadge } from "./tipo-badge";
+import { toast } from "@/components/ui/toast";
+import type { AccountSummary, TransactionRow } from "@/lib/api/transactions";
 import { categoryLabels, paymentMethodLabels } from "@/lib/labels";
 import { formatBRL, formatDate } from "@/lib/format";
 
@@ -11,9 +17,10 @@ type SortColumn = "name" | "date" | "amount";
 type Sort = { column: SortColumn; direction: "asc" | "desc" } | null;
 
 /** Grid template is shared by the header and every row so the columns line up.
+ *  Columns: Descrição, Categoria, Tipo, Método, Data, Valor, ações.
  *  1150px drops Método; 767px collapses to a two-column stack. */
 const GRID =
-  "grid gap-4 [grid-template-columns:minmax(0,2.4fr)_minmax(110px,1fr)_minmax(140px,1fr)_minmax(92px,0.9fr)_minmax(128px,1.1fr)] max-[1150px]:[grid-template-columns:minmax(0,2.4fr)_minmax(110px,1fr)_minmax(92px,0.9fr)_minmax(128px,1.1fr)] max-[767px]:[grid-template-columns:1fr_auto] max-[767px]:gap-x-4 max-[767px]:gap-y-1";
+  "grid gap-4 [grid-template-columns:minmax(0,2.4fr)_minmax(110px,1fr)_minmax(104px,0.7fr)_minmax(140px,1fr)_minmax(92px,0.9fr)_minmax(112px,0.8fr)_84px] max-[1150px]:[grid-template-columns:minmax(0,2.4fr)_minmax(110px,1fr)_minmax(104px,0.7fr)_minmax(92px,0.9fr)_minmax(112px,0.8fr)_84px] max-[767px]:[grid-template-columns:1fr_auto] max-[767px]:gap-x-4 max-[767px]:gap-y-1";
 
 /** `amount` is always positive; `type` is what gives it a direction. */
 function signedAmount(row: TransactionRow) {
@@ -97,10 +104,47 @@ function SortButton({
   );
 }
 
-export function TransactionsTable({ rows }: { rows: TransactionRow[] }) {
+export function TransactionsTable({
+  rows,
+  accounts,
+}: {
+  rows: TransactionRow[];
+  accounts: AccountSummary[];
+}) {
+  const router = useRouter();
   const [category, setCategory] = useState(ALL);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>(null);
+  const [editing, setEditing] = useState<TransactionRow | null>(null);
+  const [confirming, setConfirming] = useState<TransactionRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function remove(row: TransactionRow) {
+    setDeleting(true);
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/transactions/${row.id}`,
+        { method: "DELETE", credentials: "include" },
+      );
+      if (!response.ok) throw new Error(String(response.status));
+
+      toast.add({
+        type: "success",
+        title: "Transação excluída",
+        description: row.name,
+      });
+      router.refresh();
+    } catch {
+      toast.add({
+        type: "error",
+        title: "Não foi possível excluir",
+        description: "Tente novamente.",
+      });
+    } finally {
+      setDeleting(false);
+      setConfirming(null);
+    }
+  }
 
   // Chips reflect what the current window actually contains, so a chip never
   // returns zero rows.
@@ -193,6 +237,7 @@ export function TransactionsTable({ rows }: { rows: TransactionRow[] }) {
             onToggle={toggleSort}
           />
           <div>Categoria</div>
+          <div className="max-[767px]:hidden">Tipo</div>
           <div className="max-[1150px]:hidden">Método</div>
           <SortButton
             column="date"
@@ -207,6 +252,9 @@ export function TransactionsTable({ rows }: { rows: TransactionRow[] }) {
             onToggle={toggleSort}
             alignEnd
           />
+          <div>
+            <span className="sr-only">Ações</span>
+          </div>
         </div>
 
         {visible.map((row) => {
@@ -222,6 +270,9 @@ export function TransactionsTable({ rows }: { rows: TransactionRow[] }) {
               <div className="text-[13px] whitespace-nowrap text-ww-muted">
                 {categoryLabels[row.category]}
               </div>
+              <div className="max-[767px]:hidden">
+                <TipoBadge type={row.type} />
+              </div>
               <div className="text-[13px] whitespace-nowrap text-ww-muted-2 max-[1150px]:hidden">
                 {paymentMethodLabels[row.paymentMethod]}
               </div>
@@ -234,6 +285,28 @@ export function TransactionsTable({ rows }: { rows: TransactionRow[] }) {
                 }`}
               >
                 {amount < 0 ? "-" : "+"} {formatBRL(Math.abs(amount))}
+              </div>
+
+              <div className="flex items-center justify-end gap-1.5 max-[767px]:col-start-2 max-[767px]:row-start-2">
+                <button
+                  type="button"
+                  aria-label={`Editar ${row.name}`}
+                  title="Editar"
+                  onClick={() => setEditing(row)}
+                  className="flex size-[26px] cursor-pointer items-center justify-center rounded-lg text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
+                >
+                  <PencilIcon className="size-[14px]" aria-hidden />
+                </button>
+
+                <button
+                  type="button"
+                  aria-label={`Excluir ${row.name}`}
+                  title="Excluir"
+                  onClick={() => setConfirming(row)}
+                  className="flex size-[26px] cursor-pointer items-center justify-center rounded-lg text-ww-muted hover:bg-ww-subtle hover:text-ww-neg"
+                >
+                  <Trash2Icon className="size-[14px]" aria-hidden />
+                </button>
               </div>
             </div>
           );
@@ -273,6 +346,26 @@ export function TransactionsTable({ rows }: { rows: TransactionRow[] }) {
           </div>
         )}
       </div>
+
+      {editing && (
+        // Keyed by id so switching rows remounts the form with fresh defaults
+        // instead of keeping the previous row's state.
+        <TransactionFormModal
+          key={editing.id}
+          accounts={accounts}
+          transaction={editing}
+          onClose={() => setEditing(null)}
+        />
+      )}
+
+      {confirming && (
+        <ConfirmDeleteDialog
+          name={confirming.name}
+          pending={deleting}
+          onConfirm={() => remove(confirming)}
+          onCancel={() => setConfirming(null)}
+        />
+      )}
     </div>
   );
 }

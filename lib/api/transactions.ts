@@ -8,6 +8,7 @@ import type {
 /** Decimal columns cross the wire as strings, so amounts arrive as strings. */
 export type TransactionRow = {
   id: string;
+  accountId: string;
   name: string;
   type: TransactionType;
   amount: string;

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AccountSelect } from "./account-select";
-import { NewTransactionModal } from "./new-transaction-modal";
+import { TransactionFormModal } from "./transaction-form-modal";
 import type { AccountSummary } from "@/lib/api/transactions";
 
 export function HeaderActions({
@@ -41,7 +41,7 @@ export function HeaderActions({
       </button>
 
       {modalOpen && (
-        <NewTransactionModal
+        <TransactionFormModal
           accounts={accounts}
           onClose={() => setModalOpen(false)}
         />

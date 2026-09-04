@@ -82,6 +82,15 @@
   --color-ww-avatar: var(--ww-avatar);
   --color-ww-shadow: var(--ww-shadow);
 
+  /* Tipo badges: red/green carry the direction of the money, investimento
+     stays neutral because it can be either sign. */
+  --color-ww-badge-expense: var(--ww-badge-expense);
+  --color-ww-badge-expense-bg: var(--ww-badge-expense-bg);
+  --color-ww-badge-deposit: var(--ww-badge-deposit);
+  --color-ww-badge-deposit-bg: var(--ww-badge-deposit-bg);
+  --color-ww-badge-investment: var(--ww-badge-investment);
+  --color-ww-badge-investment-bg: var(--ww-badge-investment-bg);
+
   /* Pre-existing aliases, kept so the auth pages keep resolving. */
   --color-ww-surface: var(--ww-card);
   --color-ww-panel: var(--ww-row-hover);
@@ -119,6 +128,12 @@
   --ww-shadow: rgba(0, 0, 0, 0.6);
   --ww-placeholder: #4a4a52;
   --ww-meta: #55555e;
+  --ww-badge-expense: #fca5a5;
+  --ww-badge-expense-bg: rgba(248, 113, 113, 0.14);
+  --ww-badge-deposit: #6ee7b7;
+  --ww-badge-deposit-bg: rgba(52, 211, 153, 0.14);
+  --ww-badge-investment: #d4d4d8;
+  --ww-badge-investment-bg: rgba(212, 212, 216, 0.1);
 }
 
 [data-theme="light"] {
@@ -147,6 +162,12 @@
   --ww-shadow: rgba(24, 24, 27, 0.16);
   --ww-placeholder: #a1a1aa;
   --ww-meta: #71717a;
+  --ww-badge-expense: #b91c1c;
+  --ww-badge-expense-bg: #fee2e2;
+  --ww-badge-deposit: #047857;
+  --ww-badge-deposit-bg: #d1fae5;
+  --ww-badge-investment: #52525b;
+  --ww-badge-investment-bg: #e4e4e7;
 }
 
 :root {
@@ -184,7 +205,11 @@
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
+/* The shadcn palette follows the same switch as the Wallet Wise tokens: dark
+   unless data-theme says otherwise. Without this the block never applied — no
+   element carries a .dark class any more — and every shadcn component rendered
+   light on top of the dark app. */
+:root:not([data-theme="light"]) {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);
