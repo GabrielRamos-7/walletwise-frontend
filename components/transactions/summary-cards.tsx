@@ -67,13 +67,13 @@ export function SummaryCards({ summary }: { summary: TransactionsSummary }) {
       className="grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(232px,1fr))] max-[767px]:grid-cols-1"
     >
       <Card
-        label="Entradas"
+        label="Ganhos"
         value={`+ ${formatBRL(earnings)}`}
         change={summary.earningsChange}
         upIsGood
       />
       <Card
-        label="Saídas"
+        label="Despesas"
         value={`- ${formatBRL(expenses)}`}
         valueClassName="text-ww-muted-2"
         change={summary.expensesChange}

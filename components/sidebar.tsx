@@ -2,10 +2,12 @@ import Link from "next/link";
 import { getSession } from "@/lib/get-session";
 import { ThemeToggle } from "@/components/theme-toggle";
 
+/** `disabled` marks a destination that does not exist yet: the design renders
+ *  those dimmed and inert rather than linking to a 404. */
 const NAV = [
-  { label: "Visão geral", href: "/" },
+  { label: "Dashboard", href: "/dashboard" },
   { label: "Transações", href: "/transactions" },
-  { label: "Relatório IA", href: "/reports" },
+  { label: "Relatório IA", href: "/reports", disabled: true },
   { label: "Assinatura", href: "/subscriptions" },
 ];
 
@@ -41,6 +43,19 @@ export async function Sidebar({ active }: { active: string }) {
       <nav className="flex flex-col gap-1">
         {NAV.map((item) => {
           const isActive = item.href === active;
+
+          if (item.disabled) {
+            return (
+              <span
+                key={item.href}
+                aria-disabled
+                className="pointer-events-none rounded-[12px] px-[14px] py-[11px] text-[14px] font-semibold text-ww-disabled"
+              >
+                {item.label}
+              </span>
+            );
+          }
+
           return (
             <Link
               key={item.href}
