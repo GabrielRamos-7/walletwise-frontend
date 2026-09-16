@@ -6,6 +6,7 @@ import { PencilIcon, Trash2Icon } from "lucide-react";
 import { TransactionFormModal } from "./transaction-form-modal";
 import { ConfirmDeleteDialog } from "./confirm-delete-dialog";
 import { TipoBadge } from "./tipo-badge";
+import { TRANSACTIONS_GRID } from "./grid";
 import { toast } from "@/components/ui/toast";
 import type { AccountSummary, TransactionRow } from "@/lib/api/transactions";
 import { categoryLabels, paymentMethodLabels } from "@/lib/labels";
@@ -16,11 +17,7 @@ const ALL = "__all__";
 type SortColumn = "name" | "date" | "amount";
 type Sort = { column: SortColumn; direction: "asc" | "desc" } | null;
 
-/** Grid template is shared by the header and every row so the columns line up.
- *  Columns: Descrição, Categoria, Tipo, Método, Data, Valor, ações.
- *  1150px drops Método; 767px collapses to a two-column stack. */
-const GRID =
-  "grid gap-4 [grid-template-columns:minmax(0,2.4fr)_minmax(110px,1fr)_minmax(104px,0.7fr)_minmax(140px,1fr)_minmax(92px,0.9fr)_minmax(112px,0.8fr)_84px] max-[1150px]:[grid-template-columns:minmax(0,2.4fr)_minmax(110px,1fr)_minmax(104px,0.7fr)_minmax(92px,0.9fr)_minmax(112px,0.8fr)_84px] max-[767px]:[grid-template-columns:1fr_auto] max-[767px]:gap-x-4 max-[767px]:gap-y-1";
+const GRID = TRANSACTIONS_GRID;
 
 /** `amount` is always positive; `type` is what gives it a direction. */
 function signedAmount(row: TransactionRow) {

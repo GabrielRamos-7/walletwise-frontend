@@ -38,7 +38,7 @@ export function AccountsCard({
   filter: DashboardFilter;
 }) {
   const router = useRouter();
-  const update = useDashboardFilter(filter);
+  const { update } = useDashboardFilter(filter);
   const [pendingDelete, setPendingDelete] = useState<DashboardAccount | null>(
     null,
   );

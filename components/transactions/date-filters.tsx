@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { RangeCalendar } from "./calendar";
+import { FetchingBadge } from "@/components/fetching-badge";
 import { formatDayMonth, formatMonthLabel } from "@/lib/format";
 import {
   applyDateFilter,
@@ -24,6 +25,7 @@ export function DateFilters({ filter }: { filter: DateFilter }) {
   const searchParams = useSearchParams();
   const [calOpen, setCalOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isPending, startTransition] = useTransition();
 
   useEffect(() => {
     if (!calOpen) return;
@@ -40,7 +42,12 @@ export function DateFilters({ filter }: { filter: DateFilter }) {
       next,
     );
     const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+
+    startTransition(() => {
+      router.replace(query ? `${pathname}?${query}` : pathname, {
+        scroll: false,
+      });
+    });
   }
 
   const rangeActive = filter.mode === "range";
@@ -154,6 +161,8 @@ export function DateFilters({ filter }: { filter: DateFilter }) {
           />
         )}
       </div>
+
+      {isPending && <FetchingBadge />}
     </div>
   );
 }

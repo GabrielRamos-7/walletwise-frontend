@@ -21,10 +21,18 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-export async function Sidebar({ active }: { active: string }) {
-  const session = await getSession();
-  const name = session?.user.name ?? "Minha conta";
-
+/**
+ * Everything in the sidebar that needs no data: logo, nav and the theme switch.
+ * The user card is a slot, so the loading fallback can drop a skeleton where the
+ * session-derived name goes without restating any of this geometry.
+ */
+export function SidebarFrame({
+  active,
+  children,
+}: {
+  active: string;
+  children: React.ReactNode;
+}) {
   return (
     <aside className="flex flex-col gap-9 border-r border-ww-border-soft px-5 py-8">
       <div className="flex items-center gap-[11px] px-[10px]">
@@ -77,7 +85,22 @@ export async function Sidebar({ active }: { active: string }) {
         <ThemeToggle />
       </div>
 
-      <div className="flex items-center gap-[11px] rounded-[12px] border border-ww-border bg-ww-card px-[14px] py-3">
+      {children}
+    </aside>
+  );
+}
+
+/** The user card is the only part of the sidebar that waits on the session. */
+export const USER_CARD =
+  "flex items-center gap-[11px] rounded-[12px] border border-ww-border bg-ww-card px-[14px] py-3";
+
+export async function Sidebar({ active }: { active: string }) {
+  const session = await getSession();
+  const name = session?.user.name ?? "Minha conta";
+
+  return (
+    <SidebarFrame active={active}>
+      <div className={USER_CARD}>
         <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ww-avatar text-[12px] font-bold text-ww-text-2">
           {initials(name)}
         </div>
@@ -86,6 +109,6 @@ export async function Sidebar({ active }: { active: string }) {
           <div className="text-[11px] text-ww-muted-2">Plano Pro</div>
         </div>
       </div>
-    </aside>
+    </SidebarFrame>
   );
 }

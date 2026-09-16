@@ -89,6 +89,12 @@
   --color-ww-avatar: var(--ww-avatar);
   --color-ww-shadow: var(--ww-shadow);
 
+  /* Skeleton fill. shadcn's default is `bg-muted`, which is a neutral grey
+     mid-way up the ramp: too hot against #000/#0c0c0f and nearly invisible on a
+     white card. This is the placeholder's own token so it can sit one clear
+     step off the card surface in both themes. */
+  --color-ww-skeleton: var(--ww-skeleton);
+
   /* Tipo badges: red/green carry the direction of the money, investimento
      stays neutral because it can be either sign. */
   --color-ww-badge-expense: var(--ww-badge-expense);
@@ -136,6 +142,7 @@
   --ww-shadow: rgba(0, 0, 0, 0.6);
   --ww-placeholder: #4a4a52;
   --ww-meta: #55555e;
+  --ww-skeleton: #1f1f26;
   --ww-badge-expense: #fca5a5;
   --ww-badge-expense-bg: rgba(248, 113, 113, 0.14);
   --ww-badge-deposit: #6ee7b7;
@@ -183,6 +190,7 @@
   --ww-shadow: rgba(24, 24, 27, 0.16);
   --ww-placeholder: #a1a1aa;
   --ww-meta: #71717a;
+  --ww-skeleton: #e4e4e7;
   --ww-badge-expense: #b91c1c;
   --ww-badge-expense-bg: #fee2e2;
   --ww-badge-deposit: #047857;

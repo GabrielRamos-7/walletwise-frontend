@@ -9,6 +9,7 @@ import {
 } from "@/components/ui/chart";
 import { MonthRangePicker, shortMonth } from "./month-range-picker";
 import { useDashboardFilter } from "./use-dashboard-filter";
+import { FetchingBadge } from "@/components/fetching-badge";
 import type { CategorySum } from "@/lib/api/dashboard";
 import {
   anchorMonth,
@@ -16,6 +17,7 @@ import {
   type DashboardFilter,
 } from "@/lib/dashboard-filters";
 import { formatBRL, formatMonthLabel } from "@/lib/format";
+import { isCurrentMonth } from "@/lib/transaction-filters";
 import {
   categoryLabels,
   TRANSACTION_CATEGORIES,
@@ -47,8 +49,9 @@ export function CategoryChart({
   categories: CategorySum[];
   filter: DashboardFilter;
 }) {
-  const update = useDashboardFilter(filter);
+  const { update, isPending } = useDashboardFilter(filter);
   const anchor = anchorMonth(filter.category);
+  const atCurrentMonth = isCurrentMonth(anchor);
 
   const slices = categories
     .map((row) => ({
@@ -75,6 +78,8 @@ export function CategoryChart({
         </h2>
 
         <div className="flex items-center gap-2">
+          {isPending && <FetchingBadge />}
+
           <MonthRangePicker
             scope={filter.category}
             label={rangeLabel}
@@ -90,11 +95,19 @@ export function CategoryChart({
             >
               ‹
             </button>
+            <span className="min-w-[76px] text-center text-[12px] font-extrabold text-ww-text-2">
+              {formatMonthLabel(anchor)}
+            </span>
             <button
               type="button"
               aria-label="Próximo mês"
+              disabled={atCurrentMonth}
               onClick={() => update({ category: shiftScope(filter.category, 1) })}
-              className="flex size-6 cursor-pointer items-center justify-center rounded-md text-[13px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
+              className={
+                atCurrentMonth
+                  ? "flex size-6 cursor-not-allowed items-center justify-center rounded-md text-[13px] text-ww-disabled"
+                  : "flex size-6 cursor-pointer items-center justify-center rounded-md text-[13px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
+              }
             >
               ›
             </button>

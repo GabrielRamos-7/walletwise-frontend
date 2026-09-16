@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { CartesianGrid, Line, LineChart, XAxis } from "recharts";
 import {
   ChartContainer,
@@ -9,6 +10,7 @@ import {
 } from "@/components/ui/chart";
 import { MonthRangePicker, shortMonth } from "./month-range-picker";
 import { useDashboardFilter } from "./use-dashboard-filter";
+import { FetchingBadge } from "@/components/fetching-badge";
 import type { ChartBucket } from "@/lib/api/dashboard";
 import {
   anchorMonth,
@@ -18,6 +20,7 @@ import {
   type DashboardFilter,
 } from "@/lib/dashboard-filters";
 import { formatBRL, formatMonthLabel } from "@/lib/format";
+import { isCurrentMonth } from "@/lib/transaction-filters";
 
 const chartConfig = {
   income: { label: "Ganhos", color: "var(--chart-1)" },
@@ -90,9 +93,14 @@ export function CashflowChart({
   buckets: ChartBucket[];
   filter: DashboardFilter;
 }) {
-  const update = useDashboardFilter(filter);
-  const points = buildPoints(buckets, filter);
+  const { update, isPending } = useDashboardFilter(filter);
+
+  // recharts restarts the animation whenever the `data` reference changes, so
+  // rebuilding this on every render would interrupt an in-flight tween — the
+  // pending badge toggling alone would do it. Only new data should retrigger.
+  const points = useMemo(() => buildPoints(buckets, filter), [buckets, filter]);
   const anchor = anchorMonth(filter.line);
+  const atCurrentMonth = isCurrentMonth(anchor);
 
   const months = lineMonths(filter.line);
   const rangeLabel =
@@ -111,6 +119,8 @@ export function CashflowChart({
         </h2>
 
         <div className="flex flex-wrap items-center gap-2">
+          {isPending && <FetchingBadge />}
+
           <MonthRangePicker
             scope={filter.line}
             label={rangeLabel}
@@ -155,8 +165,13 @@ export function CashflowChart({
             <button
               type="button"
               aria-label="Próximo período"
+              disabled={atCurrentMonth}
               onClick={() => update({ line: shiftScope(filter.line, 1) })}
-              className="flex size-6 cursor-pointer items-center justify-center rounded-md text-[13px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
+              className={
+                atCurrentMonth
+                  ? "flex size-6 cursor-not-allowed items-center justify-center rounded-md text-[13px] text-ww-disabled"
+                  : "flex size-6 cursor-pointer items-center justify-center rounded-md text-[13px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
+              }
             >
               ›
             </button>
@@ -170,13 +185,11 @@ export function CashflowChart({
         <LegendSwatch color="var(--ww-muted)" label="Resultado" />
       </div>
 
-      <ChartContainer
-        // Remounting on a range change is what makes the lines draw in again
-        // rather than snapping to the new shape.
-        key={`${filter.granularity}-${points[0]?.key}-${points.at(-1)?.key}`}
-        config={chartConfig}
-        className="h-[210px] w-full"
-      >
+      {/* Deliberately unkeyed. recharts tweens each line from its previous
+          points to the new ones, but it holds those in a ref — remounting the
+          chart wipes it and falls back to drawing the line in from zero. Kept
+          mounted, a range or granularity change animates old shape -> new. */}
+      <ChartContainer config={chartConfig} className="h-[210px] w-full">
         <LineChart accessibilityLayer data={points} margin={{ left: 12, right: 12 }}>
           <CartesianGrid vertical={false} stroke="var(--ww-border-soft)" />
           <XAxis
