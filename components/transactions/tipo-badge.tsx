@@ -10,6 +10,7 @@ const TONE: Record<TransactionType, string> = {
   EXPENSE: "bg-ww-badge-expense-bg text-ww-badge-expense",
   DEPOSIT: "bg-ww-badge-deposit-bg text-ww-badge-deposit",
   INVESTMENT: "bg-ww-badge-investment-bg text-ww-badge-investment",
+  BANK_TRANSFER: "bg-ww-badge-transfer-bg text-ww-badge-transfer",
 };
 
 export function TipoBadge({ type }: { type: TransactionType }) {

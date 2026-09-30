@@ -27,19 +27,39 @@ const INSTITUTIONS = [
   "Outra",
 ];
 
+export type EditableAccount = {
+  id: string;
+  name: string;
+  type: string;
+  institution: string | null;
+  balance: string;
+};
+
+/**
+ * One form for both creating and editing, the same shape the transaction form
+ * uses: passing an `account` prefills the fields and submits a PUT to its id.
+ */
 export function AccountFormModal({
   firstAccount = false,
+  account,
   onClose,
 }: {
   firstAccount?: boolean;
+  account?: EditableAccount;
   onClose: () => void;
 }) {
   const router = useRouter();
+  const isEdit = account !== undefined;
 
-  const [name, setName] = useState("");
-  const [type, setType] = useState<(typeof TYPES)[number]>("OTHER");
-  const [institution, setInstitution] = useState("");
-  const [balance, setBalance] = useState("");
+  const [name, setName] = useState(account?.name ?? "");
+  const [type, setType] = useState<(typeof TYPES)[number]>(
+    (account?.type as (typeof TYPES)[number]) ?? "OTHER",
+  );
+  const [institution, setInstitution] = useState(account?.institution ?? "");
+  // A card's balance is held negative; the field edits the amount owed.
+  const [balance, setBalance] = useState(
+    account ? Math.abs(Number(account.balance)).toFixed(2).replace(".", ",") : "",
+  );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -54,9 +74,9 @@ export function AccountFormModal({
 
     try {
       const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/accounts`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/accounts${isEdit ? `/${account.id}` : ""}`,
         {
-          method: "POST",
+          method: isEdit ? "PUT" : "POST",
           headers: { "Content-Type": "application/json" },
           // The session cookie lives on the API's origin.
           credentials: "include",
@@ -75,15 +95,18 @@ export function AccountFormModal({
       onClose();
       toast.add({
         type: "success",
-        title: `${name.trim()} criada`,
-        description: firstAccount
-          ? "Próximo passo: registrar transações."
-          : undefined,
+        title: `${name.trim()} ${isEdit ? "atualizada" : "criada"}`,
+        description:
+          firstAccount && !isEdit
+            ? "Próximo passo: registrar transações."
+            : undefined,
       });
       // Re-run the server query so the balance total and charts stay consistent.
       router.refresh();
     } catch {
-      setError("Não foi possível criar a conta. Tente novamente.");
+      setError(
+        `Não foi possível ${isEdit ? "salvar" : "criar"} a conta. Tente novamente.`,
+      );
       setSubmitting(false);
     }
   }
@@ -100,14 +123,14 @@ export function AccountFormModal({
     >
       <div
         role="dialog"
-        aria-label="Nova conta"
+        aria-label={isEdit ? "Editar conta" : "Nova conta"}
         onClick={(event) => event.stopPropagation()}
         className="flex max-h-[88vh] w-full max-w-[420px] flex-col gap-5 overflow-y-auto rounded-2xl border border-ww-border bg-ww-card p-[26px]"
         style={{ boxShadow: "0 24px 60px var(--ww-shadow)" }}
       >
         <div className="flex items-center justify-between">
           <div className="text-[18px] font-extrabold text-ww-text">
-            Nova conta
+            {isEdit ? "Editar conta" : "Nova conta"}
           </div>
           <button
             type="button"
@@ -183,7 +206,7 @@ export function AccountFormModal({
 
           <div className="flex flex-col gap-1.5">
             <label htmlFor="acc-balance" className={labelClass}>
-              Saldo inicial
+              {isEdit ? "Saldo" : "Saldo inicial"}
             </label>
             <div className="relative">
               <span className="absolute top-1/2 left-[14px] -translate-y-1/2 text-[14px] text-ww-muted">
@@ -228,7 +251,11 @@ export function AccountFormModal({
                 : "flex-1 cursor-not-allowed rounded-[12px] bg-ww-subtle p-[13px] text-[14px] font-extrabold text-ww-disabled"
             }
           >
-            {submitting ? "Criando..." : "Criar conta"}
+            {submitting
+              ? "Salvando..."
+              : isEdit
+                ? "Salvar alterações"
+                : "Criar conta"}
           </button>
         </div>
       </div>

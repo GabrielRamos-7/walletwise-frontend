@@ -12,9 +12,23 @@ export const TRANSACTION_CATEGORIES = [
   "SALARY",
   "EDUCATION",
   "OTHER",
+  // Appended last to match schema.prisma: the goal colour ramp indexes
+  // categories by position, so inserting mid-list would re-colour the others.
+  "GOALS",
+  "BANK_TRANSFER",
 ] as const;
 
 export type TransactionCategory = (typeof TRANSACTION_CATEGORIES)[number];
+
+/**
+ * The categories a user can pick by hand. Both exclusions are set by the form
+ * from the transaction's own shape — GOALS by a goal contribution and
+ * BANK_TRANSFER by a transfer — so offering them here would let a category
+ * claim a link the transaction does not have.
+ */
+export const SELECTABLE_TRANSACTION_CATEGORIES = TRANSACTION_CATEGORIES.filter(
+  (category) => category !== "GOALS" && category !== "BANK_TRANSFER",
+);
 
 /** Note the schema's spelling of ENTERTAINEMENT — matched deliberately. */
 export const categoryLabels: Record<TransactionCategory, string> = {
@@ -26,6 +40,8 @@ export const categoryLabels: Record<TransactionCategory, string> = {
   SALARY: "Salário",
   EDUCATION: "Educação",
   OTHER: "Outros",
+  GOALS: "Metas",
+  BANK_TRANSFER: "Transferência",
 };
 
 export const PAYMENT_METHODS = [
@@ -34,9 +50,20 @@ export const PAYMENT_METHODS = [
   "DEBIT_CARD",
   "BANK_TRANSFER",
   "BOLETO",
+  // Appended last to match schema.prisma.
+  "GOAL_TRANSFER",
 ] as const;
 
 export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
+
+/**
+ * The methods a user can pick by hand. GOAL_TRANSFER is excluded: it is set by
+ * the goal contribution form, and offering it on an ordinary transaction would
+ * let money be labelled as a goal move without being linked to one.
+ */
+export const SELECTABLE_PAYMENT_METHODS = PAYMENT_METHODS.filter(
+  (method) => method !== "GOAL_TRANSFER",
+);
 
 export const paymentMethodLabels: Record<PaymentMethod, string> = {
   PIX: "Pix",
@@ -44,9 +71,18 @@ export const paymentMethodLabels: Record<PaymentMethod, string> = {
   DEBIT_CARD: "Débito automático",
   BANK_TRANSFER: "Transferência",
   BOLETO: "Boleto",
+  GOAL_TRANSFER: "Transferência para metas",
 };
 
-export const TRANSACTION_TYPES = ["EXPENSE", "INVESTMENT", "DEPOSIT"] as const;
+export const TRANSACTION_TYPES = [
+  "EXPENSE",
+  "INVESTMENT",
+  "DEPOSIT",
+  // A move between two of the user's own accounts. It carries a
+  // receivingAccountId and is neither income nor expense, so the summary and
+  // the dashboard charts leave it out.
+  "BANK_TRANSFER",
+] as const;
 
 export type TransactionType = (typeof TRANSACTION_TYPES)[number];
 
@@ -54,6 +90,7 @@ export const transactionTypeLabels: Record<TransactionType, string> = {
   EXPENSE: "Despesa",
   INVESTMENT: "Investimento",
   DEPOSIT: "Depósito",
+  BANK_TRANSFER: "Transferência",
 };
 
 export const accountTypeLabels: Record<string, string> = {

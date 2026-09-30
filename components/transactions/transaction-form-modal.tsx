@@ -10,8 +10,8 @@ import {
   categoryLabels,
   paymentMethodLabels,
   transactionTypeLabels,
-  PAYMENT_METHODS,
-  TRANSACTION_CATEGORIES,
+  SELECTABLE_PAYMENT_METHODS,
+  SELECTABLE_TRANSACTION_CATEGORIES,
   TRANSACTION_TYPES,
   type PaymentMethod,
   type TransactionCategory,
@@ -46,6 +46,9 @@ export function TransactionFormModal({
   const [accountId, setAccountId] = useState(
     transaction?.accountId ?? accounts[0]?.id ?? "",
   );
+  const [receivingAccountId, setReceivingAccountId] = useState(
+    transaction?.receivingAccountId ?? "",
+  );
   const [category, setCategory] = useState<TransactionCategory>(
     transaction?.category ?? "OTHER",
   );
@@ -64,13 +67,25 @@ export function TransactionFormModal({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const isTransfer = type === "BANK_TRANSFER";
+  // Money cannot land where it left from, so the source is never on offer as a
+  // destination.
+  const destinations = accounts.filter((account) => account.id !== accountId);
+
   const numericAmount = Number(amount.replace(",", "."));
   const canSubmit =
     name.trim() !== "" &&
     Number.isFinite(numericAmount) &&
     numericAmount > 0 &&
     date !== "" &&
-    accountId !== "";
+    accountId !== "" &&
+    (!isTransfer || (receivingAccountId !== "" && receivingAccountId !== accountId));
+
+  /** Changing the source can invalidate the destination, so it is re-picked. */
+  function pickAccount(nextAccountId: string) {
+    setAccountId(nextAccountId);
+    if (receivingAccountId === nextAccountId) setReceivingAccountId("");
+  }
 
   /**
    * The popover is `position: fixed` and measured from the trigger, flipping up
@@ -110,10 +125,12 @@ export function TransactionFormModal({
           credentials: "include",
           body: JSON.stringify({
             accountId,
+            // The API rejects a destination on anything but a transfer.
+            receivingAccountId: isTransfer ? receivingAccountId : null,
             name: name.trim(),
             type,
             amount: String(numericAmount),
-            category,
+            category: isTransfer ? "BANK_TRANSFER" : category,
             paymentMethod,
             date,
           }),
@@ -184,33 +201,47 @@ export function TransactionFormModal({
 
         <div className="flex flex-col gap-1.5">
           <span className={labelClass}>Tipo</span>
-          <div className="flex gap-1.5 rounded-[12px] border border-ww-border bg-ww-subtle p-1">
-            {TRANSACTION_TYPES.map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={option === type}
-                onClick={() => setType(option)}
-                className={`h-[34px] flex-1 cursor-pointer rounded-[9px] text-[12px] font-bold ${
-                  option === type
-                    ? "bg-ww-accent text-ww-on-accent"
-                    : "bg-transparent text-ww-muted"
-                }`}
-              >
-                {transactionTypeLabels[option]}
-              </button>
-            ))}
+          <div className="flex flex-wrap gap-1.5 rounded-[12px] border border-ww-border bg-ww-subtle p-1">
+            {TRANSACTION_TYPES.map((option) => {
+              // A transfer needs somewhere to send the money to.
+              const unavailable =
+                option === "BANK_TRANSFER" && accounts.length < 2;
+
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={option === type}
+                  disabled={unavailable}
+                  title={
+                    unavailable
+                      ? "Cadastre uma segunda conta para transferir entre contas"
+                      : undefined
+                  }
+                  onClick={() => setType(option)}
+                  className={`h-[34px] flex-1 rounded-[9px] px-2 text-[12px] font-bold whitespace-nowrap ${
+                    option === type
+                      ? "cursor-pointer bg-ww-accent text-ww-on-accent"
+                      : unavailable
+                        ? "cursor-not-allowed bg-transparent text-ww-disabled"
+                        : "cursor-pointer bg-transparent text-ww-muted"
+                  }`}
+                >
+                  {transactionTypeLabels[option]}
+                </button>
+              );
+            })}
           </div>
         </div>
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="ntx-account" className={labelClass}>
-            Conta
+            {isTransfer ? "Conta de origem" : "Conta"}
           </label>
           <select
             id="ntx-account"
             value={accountId}
-            onChange={(event) => setAccountId(event.target.value)}
+            onChange={(event) => pickAccount(event.target.value)}
             className={fieldClass}
           >
             {accounts.map((account) => (
@@ -221,26 +252,50 @@ export function TransactionFormModal({
           </select>
         </div>
 
-        <div className="grid grid-cols-2 gap-3.5">
+        {isTransfer && (
           <div className="flex flex-col gap-1.5">
-            <label htmlFor="ntx-cat" className={labelClass}>
-              Categoria
+            <label htmlFor="ntx-dest" className={labelClass}>
+              Conta de destino
             </label>
             <select
-              id="ntx-cat"
-              value={category}
-              onChange={(event) =>
-                setCategory(event.target.value as TransactionCategory)
-              }
+              id="ntx-dest"
+              value={receivingAccountId}
+              onChange={(event) => setReceivingAccountId(event.target.value)}
               className={fieldClass}
             >
-              {TRANSACTION_CATEGORIES.map((option) => (
-                <option key={option} value={option}>
-                  {categoryLabels[option]}
+              <option value="">Selecionar conta</option>
+              {destinations.map((account) => (
+                <option key={account.id} value={account.id}>
+                  {account.name}
                 </option>
               ))}
             </select>
           </div>
+        )}
+
+        <div className={isTransfer ? "" : "grid grid-cols-2 gap-3.5"}>
+          {/* A transfer is its own category, so there is nothing to choose. */}
+          {!isTransfer && (
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor="ntx-cat" className={labelClass}>
+                Categoria
+              </label>
+              <select
+                id="ntx-cat"
+                value={category}
+                onChange={(event) =>
+                  setCategory(event.target.value as TransactionCategory)
+                }
+                className={fieldClass}
+              >
+                {SELECTABLE_TRANSACTION_CATEGORIES.map((option) => (
+                  <option key={option} value={option}>
+                    {categoryLabels[option]}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ntx-method" className={labelClass}>
               Método
@@ -253,7 +308,7 @@ export function TransactionFormModal({
               }
               className={fieldClass}
             >
-              {PAYMENT_METHODS.map((option) => (
+              {SELECTABLE_PAYMENT_METHODS.map((option) => (
                 <option key={option} value={option}>
                   {paymentMethodLabels[option]}
                 </option>

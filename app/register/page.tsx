@@ -74,14 +74,7 @@ export default function Register() {
       <div className="flex flex-col items-center justify-center px-6 py-12 sm:px-12 lg:px-[100px]">
         <div className="flex w-full max-w-[420px] flex-col gap-7">
           {/* Logo lockup */}
-          <div className="flex items-center gap-[12px]">
-            <div
-              className="h-8 w-8 rounded-full"
-              style={{
-                background:
-                  "radial-gradient(circle at 32% 28%, #67E8F9 0%, #22D3EE 42%, #4F46E5 100%)",
-              }}
-            />
+          <div className="flex items-center">
             <span className="text-[27px] tracking-[-0.02em]">
               <span className="font-bold text-ww-text">wallet</span>
               <span className="font-normal text-ww-muted">wise</span>

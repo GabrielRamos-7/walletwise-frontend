@@ -5,6 +5,9 @@ import { formatDayMonth, toIsoDate } from "@/lib/format";
 
 const WEEKDAYS = ["D", "S", "T", "Q", "Q", "S", "S"];
 
+/** Which side of today a picker refuses to select. */
+type DisabledHalf = "past" | "future";
+
 type Cell = {
   key: string;
   label: string;
@@ -14,9 +17,12 @@ type Cell = {
   style?: React.CSSProperties;
 };
 
-/** Month being viewed, as an offset from the current month. Capped at 0: the
- *  design disables future dates, so there is nothing to see past today. */
-function useMonthCursor() {
+/**
+ * Month being viewed, as an offset from the current month, clamped so the
+ * cursor cannot leave the half of the calendar that is selectable: a date
+ * filter looks backwards from today, a deadline picker forwards.
+ */
+function useMonthCursor(disable: DisabledHalf = "future") {
   const [cursor, setCursor] = useState(0);
   const now = new Date();
   const view = new Date(now.getFullYear(), now.getMonth() + cursor, 1);
@@ -29,8 +35,14 @@ function useMonthCursor() {
   return {
     view,
     monthLabel: label.charAt(0).toUpperCase() + label.slice(1),
-    prev: () => setCursor((value) => value - 1),
-    next: () => setCursor((value) => Math.min(0, value + 1)),
+    prev: () =>
+      setCursor((value) =>
+        disable === "past" ? Math.max(0, value - 1) : value - 1,
+      ),
+    next: () =>
+      setCursor((value) =>
+        disable === "future" ? Math.min(0, value + 1) : value + 1,
+      ),
   };
 }
 
@@ -266,12 +278,17 @@ export function SingleDateCalendar({
   value,
   onPick,
   style,
+  disable = "future",
 }: {
   value: string | null;
   onPick: (iso: string) => void;
   style?: React.CSSProperties;
+  /** Which half of the calendar is unselectable. A transaction happened in the
+   *  past; a goal deadline is in the future. */
+  disable?: DisabledHalf;
 }) {
-  const { view, monthLabel, prev, next } = useMonthCursor();
+  const { view, monthLabel, prev, next } = useMonthCursor(disable);
+  const todayIso = toIsoDate(new Date());
 
   const cells: Cell[] = buildDays(view).map((day) => {
     if (!day.iso) {
@@ -285,15 +302,17 @@ export function SingleDateCalendar({
     }
 
     const picked = day.iso === value;
+    const blocked =
+      disable === "past" ? day.iso < todayIso : day.iso > todayIso;
 
     return {
       key: day.key,
       label: String(day.day),
       iso: day.iso,
-      disabled: day.future,
+      disabled: blocked,
       className: [
         "rounded-lg",
-        day.future
+        blocked
           ? "cursor-not-allowed text-ww-disabled"
           : "cursor-pointer text-ww-text-3",
         picked

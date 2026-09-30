@@ -9,6 +9,8 @@ import type {
 export type TransactionRow = {
   id: string;
   accountId: string;
+  /** Set only on a BANK_TRANSFER: the account the money lands in. */
+  receivingAccountId: string | null;
   name: string;
   type: TransactionType;
   amount: string;

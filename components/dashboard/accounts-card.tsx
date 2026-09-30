@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { PencilIcon, Trash2Icon } from "lucide-react";
 import { toast } from "@/components/ui/toast";
+import { AccountFormModal } from "./account-form-modal";
 import { DeleteAccountDialog } from "./delete-account-dialog";
 import { HelpTooltip } from "./help-tooltip";
 import { useDashboardFilter } from "./use-dashboard-filter";
@@ -42,6 +44,7 @@ export function AccountsCard({
   const [pendingDelete, setPendingDelete] = useState<DashboardAccount | null>(
     null,
   );
+  const [editing, setEditing] = useState<DashboardAccount | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   async function confirmDelete() {
@@ -95,7 +98,7 @@ export function AccountsCard({
           return (
             <li
               key={account.id}
-              className="grid grid-cols-[34px_1fr_auto_34px] items-center gap-3.5 border-b border-ww-row-border pr-5 pl-[14px] last:border-b-0 hover:bg-ww-row-hover"
+              className="grid grid-cols-[34px_1fr_auto_auto] items-center gap-3.5 border-b border-ww-row-border pr-5 pl-[14px] last:border-b-0 hover:bg-ww-row-hover"
               style={{
                 borderLeft: `3px solid ${selected ? "var(--ww-accent)" : "transparent"}`,
               }}
@@ -138,18 +141,41 @@ export function AccountsCard({
                 </span>
               </button>
 
-              <button
-                type="button"
-                aria-label={`Excluir ${account.name}`}
-                onClick={() => setPendingDelete(account)}
-                className="flex size-[30px] cursor-pointer items-center justify-center rounded-lg text-[13px] text-ww-muted-2 hover:bg-ww-subtle hover:text-ww-danger"
-              >
-                ✕
-              </button>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label={`Editar ${account.name}`}
+                  title="Editar"
+                  onClick={() => setEditing(account)}
+                  className="flex size-[30px] cursor-pointer items-center justify-center rounded-lg text-ww-muted-2 hover:bg-ww-subtle hover:text-ww-text"
+                >
+                  <PencilIcon className="size-[14px]" aria-hidden />
+                </button>
+
+                <button
+                  type="button"
+                  aria-label={`Excluir ${account.name}`}
+                  title="Excluir"
+                  onClick={() => setPendingDelete(account)}
+                  className="flex size-[30px] cursor-pointer items-center justify-center rounded-lg text-ww-muted-2 hover:bg-ww-subtle hover:text-ww-danger"
+                >
+                  <Trash2Icon className="size-[14px]" aria-hidden />
+                </button>
+              </div>
             </li>
           );
         })}
       </ul>
+
+      {editing && (
+        // Keyed by id so switching rows remounts the form with fresh defaults
+        // instead of keeping the previous account's state.
+        <AccountFormModal
+          key={editing.id}
+          account={editing}
+          onClose={() => setEditing(null)}
+        />
+      )}
 
       {pendingDelete && (
         <DeleteAccountDialog

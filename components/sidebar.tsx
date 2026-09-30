@@ -7,7 +7,18 @@ import { ThemeToggle } from "@/components/theme-toggle";
 const NAV = [
   { label: "Dashboard", href: "/dashboard" },
   { label: "Transações", href: "/transactions" },
-  { label: "Relatório IA", href: "/reports", disabled: true },
+  { label: "Metas", href: "/metas" },
+  {
+    // Wordmark, so it carries the logo's weight contrast and tracking rather
+    // than the plain nav type.
+    label: (
+      <span className="font-bold tracking-[-0.02em]">
+        wallet<span className="font-normal">wise</span> ai
+      </span>
+    ),
+    href: "/reports",
+    disabled: true,
+  },
   { label: "Assinatura", href: "/subscriptions" },
 ];
 
@@ -35,14 +46,7 @@ export function SidebarFrame({
 }) {
   return (
     <aside className="flex flex-col gap-9 border-r border-ww-border-soft px-5 py-8">
-      <div className="flex items-center gap-[11px] px-[10px]">
-        <div
-          className="size-[26px] rounded-full"
-          style={{
-            background:
-              "radial-gradient(circle at 32% 28%, #67E8F9 0%, var(--ww-accent) 42%, #4F46E5 100%)",
-          }}
-        />
+      <div className="flex items-center px-[10px]">
         <div className="text-[19px] font-bold tracking-[-0.02em]">
           wallet<span className="font-normal text-ww-muted">wise</span>
         </div>

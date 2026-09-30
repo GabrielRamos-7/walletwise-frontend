@@ -93,12 +93,43 @@ const TRANSFER: Glyph = {
   ),
 };
 
+/**
+ * A goal contribution reuses the transfer arrows — it is a move between the
+ * user's own money — but in the accent ink rather than a spending colour, since
+ * the money is being set aside rather than spent away.
+ */
+const GOAL_TRANSFER: Glyph = {
+  color: "var(--ww-c1)",
+  viewBox: "0 0 24 24",
+  path: (
+    <>
+      <circle
+        cx="12"
+        cy="12"
+        r="8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+      <circle
+        cx="12"
+        cy="12"
+        r="3"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      />
+    </>
+  ),
+};
+
 const GLYPHS: Record<PaymentMethod, Glyph> = {
   PIX,
   BOLETO: BARCODE,
   CREDIT_CARD: CARD,
   DEBIT_CARD: CARD,
   BANK_TRANSFER: TRANSFER,
+  GOAL_TRANSFER,
 };
 
 export function PaymentMethodIcon({ method }: { method: PaymentMethod }) {
