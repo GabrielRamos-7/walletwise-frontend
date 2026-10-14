@@ -9,14 +9,29 @@ import { formatDate, toIsoDate } from "@/lib/format";
 import {
   categoryLabels,
   paymentMethodLabels,
+  recurrenceFrequencyLabels,
   transactionTypeLabels,
+  RECURRENCE_FREQUENCIES,
+  RECURRENT_TYPE_FOR,
   SELECTABLE_PAYMENT_METHODS,
   SELECTABLE_TRANSACTION_CATEGORIES,
   TRANSACTION_TYPES,
   type PaymentMethod,
+  type RecurrenceFrequency,
   type TransactionCategory,
   type TransactionType,
 } from "@/lib/labels";
+
+/** "Repete todo dia 13 do mês." / "Repete todo dia 13 de outubro." */
+function recurrenceHint(iso: string, frequency: RecurrenceFrequency) {
+  const [year, month, day] = iso.split("-").map(Number);
+  if (frequency === "MONTHLY") return `Repete todo dia ${day} do mês.`;
+
+  const monthName = new Date(year, month - 1, 1).toLocaleDateString("pt-BR", {
+    month: "long",
+  });
+  return `Repete todo dia ${day} de ${monthName}.`;
+}
 
 const POPOVER_HEIGHT = 300;
 const POPOVER_WIDTH = 260;
@@ -66,8 +81,15 @@ export function TransactionFormModal({
   const [calPosition, setCalPosition] = useState({ top: 0, left: 0 });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [isRecurrent, setIsRecurrent] = useState(false);
+  const [frequency, setFrequency] = useState<RecurrenceFrequency>("MONTHLY");
 
   const isTransfer = type === "BANK_TRANSFER";
+  // Only a new deposit or expense can repeat; editing works on one occurrence.
+  // Derived rather than reset on type change, so switching away and back keeps
+  // the choice.
+  const recurrentType = isEdit ? undefined : RECURRENT_TYPE_FOR[type];
+  const recurring = isRecurrent && recurrentType !== undefined;
   // Money cannot land where it left from, so the source is never on offer as a
   // destination.
   const destinations = accounts.filter((account) => account.id !== accountId);
@@ -85,6 +107,18 @@ export function TransactionFormModal({
   function pickAccount(nextAccountId: string) {
     setAccountId(nextAccountId);
     if (receivingAccountId === nextAccountId) setReceivingAccountId("");
+  }
+
+  /**
+   * A one-off transaction happened today or earlier; a recurrence starts today
+   * or later. The shared date is pulled back to today whenever it falls on the
+   * side the new mode forbids.
+   */
+  function toggleRecurrent(next: boolean) {
+    setIsRecurrent(next);
+    setCalOpen(false);
+    const today = toIsoDate(new Date());
+    if (next ? date < today : date > today) setDate(today);
   }
 
   /**
@@ -115,15 +149,27 @@ export function TransactionFormModal({
     setSubmitting(true);
     setError(null);
 
-    try {
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/transactions${isEdit ? `/${transaction.id}` : ""}`,
-        {
+    // A recurrence is its own resource: the API stores the rule and generates
+    // each occurrence (today's included) as an ordinary transaction.
+    const request = recurring
+      ? {
+          url: "/api/recurrent-transactions",
+          method: "POST",
+          body: {
+            accountId,
+            name: name.trim(),
+            type: recurrentType,
+            amount: String(numericAmount),
+            category,
+            paymentMethod,
+            frequency,
+            startDate: date,
+          },
+        }
+      : {
+          url: `/api/transactions${isEdit ? `/${transaction.id}` : ""}`,
           method: isEdit ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          // The session cookie lives on the API's origin.
-          credentials: "include",
-          body: JSON.stringify({
+          body: {
             accountId,
             // The API rejects a destination on anything but a transfer.
             receivingAccountId: isTransfer ? receivingAccountId : null,
@@ -133,7 +179,18 @@ export function TransactionFormModal({
             category: isTransfer ? "BANK_TRANSFER" : category,
             paymentMethod,
             date,
-          }),
+          },
+        };
+
+    try {
+      const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}${request.url}`,
+        {
+          method: request.method,
+          headers: { "Content-Type": "application/json" },
+          // The session cookie lives on the API's origin.
+          credentials: "include",
+          body: JSON.stringify(request.body),
         },
       );
 
@@ -142,7 +199,11 @@ export function TransactionFormModal({
       onClose();
       toast.add({
         type: "success",
-        title: isEdit ? "Transação atualizada" : "Transação criada",
+        title: recurring
+          ? "Transação recorrente criada"
+          : isEdit
+            ? "Transação atualizada"
+            : "Transação criada",
         description: name.trim(),
       });
       // Re-run the server query rather than splicing the row in locally, so the
@@ -157,6 +218,40 @@ export function TransactionFormModal({
   const fieldClass =
     "w-full box-border rounded-[12px] border border-ww-border bg-ww-subtle px-[14px] py-3 text-[14px] text-ww-text focus:border-ww-accent focus:outline-none";
   const labelClass = "text-[12px] font-semibold text-ww-text-2";
+
+  /**
+   * One trigger and popover for both "Data" and "Data de pagamento": only one
+   * is rendered at a time, so they can share the ref, the open state and the
+   * date itself. The calendar's selectable half follows the mode.
+   */
+  const datePicker = (
+    <>
+      <button
+        ref={dateButtonRef}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={calOpen}
+        onClick={toggleCalendar}
+        className="box-border flex h-11 w-full cursor-pointer items-center justify-between rounded-[12px] border border-ww-border bg-ww-subtle px-[14px] text-left text-[14px] font-semibold text-ww-text"
+      >
+        <span>{date ? formatDate(date) : "Selecionar data"}</span>
+        <span aria-hidden className="text-[12px] text-ww-muted">
+          ▾
+        </span>
+      </button>
+      {calOpen && (
+        <SingleDateCalendar
+          value={date}
+          disable={recurring ? "past" : "future"}
+          onPick={(iso) => {
+            setDate(iso);
+            setCalOpen(false);
+          }}
+          style={calPosition}
+        />
+      )}
+    </>
+  );
 
   return (
     <div
@@ -233,6 +328,53 @@ export function TransactionFormModal({
             })}
           </div>
         </div>
+
+        {recurrentType !== undefined && (
+          <div className="flex flex-col gap-3.5 rounded-[14px] border border-ww-border p-4">
+            <label className="flex cursor-pointer items-center gap-2.5 text-[14px] font-bold text-ww-text">
+              <input
+                type="checkbox"
+                checked={isRecurrent}
+                onChange={(event) => toggleRecurrent(event.target.checked)}
+                className="size-4.5 cursor-pointer accent-ww-accent"
+              />
+              Transação recorrente
+            </label>
+
+            {recurring && (
+              <>
+                <div className="relative flex flex-col gap-1.5">
+                  <span className={labelClass}>Data de pagamento</span>
+                  {datePicker}
+                </div>
+
+                <div className="flex flex-col gap-1.5">
+                  <span className={labelClass}>Frequência</span>
+                  <div className="flex gap-1.5 rounded-[12px] border border-ww-border bg-ww-subtle p-1">
+                    {RECURRENCE_FREQUENCIES.map((option) => (
+                      <button
+                        key={option}
+                        type="button"
+                        aria-pressed={option === frequency}
+                        onClick={() => setFrequency(option)}
+                        className={`h-[34px] flex-1 cursor-pointer rounded-[9px] px-2 text-[12px] font-bold ${
+                          option === frequency
+                            ? "bg-ww-accent text-ww-on-accent"
+                            : "bg-transparent text-ww-muted"
+                        }`}
+                      >
+                        {recurrenceFrequencyLabels[option]}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[12px] text-ww-muted">
+                    {recurrenceHint(date, frequency)}
+                  </p>
+                </div>
+              </>
+            )}
+          </div>
+        )}
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="ntx-account" className={labelClass}>
@@ -317,7 +459,7 @@ export function TransactionFormModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3.5">
+        <div className={recurring ? "" : "grid grid-cols-2 gap-3.5"}>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ntx-val" className={labelClass}>
               Valor
@@ -339,32 +481,13 @@ export function TransactionFormModal({
               />
             </div>
           </div>
-          <div className="relative flex flex-col gap-1.5">
-            <span className={labelClass}>Data</span>
-            <button
-              ref={dateButtonRef}
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded={calOpen}
-              onClick={toggleCalendar}
-              className="box-border flex h-11 w-full cursor-pointer items-center justify-between rounded-[12px] border border-ww-border bg-ww-subtle px-[14px] text-left text-[14px] font-semibold text-ww-text"
-            >
-              <span>{date ? formatDate(date) : "Selecionar data"}</span>
-              <span aria-hidden className="text-[12px] text-ww-muted">
-                ▾
-              </span>
-            </button>
-            {calOpen && (
-              <SingleDateCalendar
-                value={date}
-                onPick={(iso) => {
-                  setDate(iso);
-                  setCalOpen(false);
-                }}
-                style={calPosition}
-              />
-            )}
-          </div>
+          {/* A recurrence picks its date inside its own card below. */}
+          {!recurring && (
+            <div className="relative flex flex-col gap-1.5">
+              <span className={labelClass}>Data</span>
+              {datePicker}
+            </div>
+          )}
         </div>
 
         {error && (

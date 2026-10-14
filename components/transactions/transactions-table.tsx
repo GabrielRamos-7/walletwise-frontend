@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PencilIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, RepeatIcon, Trash2Icon } from "lucide-react";
 import { TransactionFormModal } from "./transaction-form-modal";
 import { ConfirmDeleteDialog } from "./confirm-delete-dialog";
 import { TipoBadge } from "./tipo-badge";
@@ -261,8 +261,18 @@ export function TransactionsTable({
               key={row.id}
               className={`${GRID} items-center border-b border-ww-row-border px-6 py-[17px] hover:bg-ww-row-hover max-[767px]:px-[18px] max-[767px]:py-[15px]`}
             >
-              <div className="truncate text-[14px] font-semibold text-ww-text max-[767px]:whitespace-normal">
-                {row.name}
+              <div className="flex min-w-0 items-center gap-1.5 text-[14px] font-semibold text-ww-text">
+                <span className="truncate max-[767px]:whitespace-normal">
+                  {row.name}
+                </span>
+                {row.recurrentTransactionId && (
+                  <RepeatIcon
+                    aria-label="Transação recorrente"
+                    className="size-3.5 shrink-0 text-ww-muted"
+                  >
+                    <title>Transação recorrente</title>
+                  </RepeatIcon>
+                )}
               </div>
               <div className="text-[13px] whitespace-nowrap text-ww-muted">
                 {categoryLabels[row.category]}

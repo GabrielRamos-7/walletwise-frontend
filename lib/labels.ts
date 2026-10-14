@@ -75,9 +75,9 @@ export const paymentMethodLabels: Record<PaymentMethod, string> = {
 };
 
 export const TRANSACTION_TYPES = [
+  "DEPOSIT",
   "EXPENSE",
   "INVESTMENT",
-  "DEPOSIT",
   // A move between two of the user's own accounts. It carries a
   // receivingAccountId and is neither income nor expense, so the summary and
   // the dashboard charts leave it out.
@@ -91,6 +91,27 @@ export const transactionTypeLabels: Record<TransactionType, string> = {
   INVESTMENT: "Investimento",
   DEPOSIT: "Depósito",
   BANK_TRANSFER: "Transferência",
+};
+
+/** How often a recurrent transaction repeats. */
+export const RECURRENCE_FREQUENCIES = ["MONTHLY", "ANNUALLY"] as const;
+
+export type RecurrenceFrequency = (typeof RECURRENCE_FREQUENCIES)[number];
+
+export const recurrenceFrequencyLabels: Record<RecurrenceFrequency, string> = {
+  MONTHLY: "Mensal",
+  ANNUALLY: "Anual",
+};
+
+/**
+ * The types that can repeat, and the type the recurrence rule is saved under.
+ * The rows it generates come back as the plain type.
+ */
+export const RECURRENT_TYPE_FOR: Partial<
+  Record<TransactionType, "RECURRENT_DEPOSIT" | "RECURRENT_EXPENSE">
+> = {
+  DEPOSIT: "RECURRENT_DEPOSIT",
+  EXPENSE: "RECURRENT_EXPENSE",
 };
 
 export const accountTypeLabels: Record<string, string> = {

@@ -17,6 +17,9 @@ export type TransactionRow = {
   category: TransactionCategory;
   paymentMethod: PaymentMethod;
   date: string;
+  /** Set when a recurrence generated the row. Only the transactions view
+   *  sends it; the dashboard and goal ledgers leave it out. */
+  recurrentTransactionId?: string | null;
 };
 
 export type AccountSummary = {
