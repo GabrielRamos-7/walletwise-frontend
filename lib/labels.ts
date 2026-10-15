@@ -114,6 +114,16 @@ export const RECURRENT_TYPE_FOR: Partial<
   EXPENSE: "RECURRENT_EXPENSE",
 };
 
+/** A recurrence rule's own types, in the same Depósito-first order as above. */
+export const RECURRENT_TYPES = ["RECURRENT_DEPOSIT", "RECURRENT_EXPENSE"] as const;
+
+export type RecurrentType = (typeof RECURRENT_TYPES)[number];
+
+export const recurrentTypeLabels: Record<RecurrentType, string> = {
+  RECURRENT_DEPOSIT: "Depósito",
+  RECURRENT_EXPENSE: "Despesa",
+};
+
 export const accountTypeLabels: Record<string, string> = {
   CHECKING: "Conta corrente",
   SAVINGS: "Poupança",

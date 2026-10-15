@@ -18,29 +18,8 @@ import {
 } from "@/lib/dashboard-filters";
 import { formatBRL, formatMonthLabel } from "@/lib/format";
 import { isCurrentMonth } from "@/lib/transaction-filters";
-import {
-  categoryLabels,
-  TRANSACTION_CATEGORIES,
-  type TransactionCategory,
-} from "@/lib/labels";
-
-/** How many `--chart-N` slots globals.css actually defines. */
-const RAMP_SIZE = 9;
-
-/**
- * One series colour per category, so an arc and its list row always agree.
- *
- * The wrap matters: a category whose index runs past the ramp would otherwise
- * resolve to an undefined `var(--chart-N)`, which paints the arc black rather
- * than failing loudly. Adding a tenth category should repeat a colour, not
- * produce a black slice.
- */
-const CATEGORY_COLORS = Object.fromEntries(
-  TRANSACTION_CATEGORIES.map((category, index) => [
-    category,
-    `var(--chart-${(index % RAMP_SIZE) + 1})`,
-  ]),
-) as Record<TransactionCategory, string>;
+import { categoryLabels, TRANSACTION_CATEGORIES } from "@/lib/labels";
+import { CATEGORY_COLORS } from "@/lib/category-colors";
 
 const chartConfig = {
   amount: { label: "Gasto" },

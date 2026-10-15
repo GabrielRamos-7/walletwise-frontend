@@ -7,6 +7,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 const NAV = [
   { label: "Dashboard", href: "/dashboard" },
   { label: "Transações", href: "/transactions" },
+  { label: "Recorrentes", href: "/recorrentes" },
   { label: "Metas", href: "/metas" },
   {
     // Wordmark, so it carries the logo's weight contrast and tracking rather
