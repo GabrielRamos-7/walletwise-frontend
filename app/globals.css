@@ -116,6 +116,18 @@
   --color-ww-meta: var(--ww-meta);
 }
 
+/* Popovers and menus rise 4px into place as they fade in. */
+@theme {
+  --animate-ww-rise: ww-rise 150ms ease;
+
+  @keyframes ww-rise {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+}
+
 /* Dark is the default theme; light is opt-in via data-theme. */
 :root {
   --ww-bg: #000000;
@@ -170,6 +182,16 @@
      family: goal contributions are money set aside rather than spent, so the
      arc reading differently from the spending categories is the point. */
   --ww-c9: #f472b6;
+  /* Event colours: the calendar's picker extends the c-series with these. */
+  --ww-e-blue: #60a5fa;
+  --ww-e-green: #4ade80;
+  --ww-e-lime: #a3e635;
+  --ww-e-amber: #fbbf24;
+  --ww-e-orange: #fb923c;
+  --ww-e-red: #f87171;
+  --ww-e-rose: #fb7185;
+  --ww-e-pink: #f472b6;
+  --ww-e-slate: #94a3b8;
 }
 
 [data-theme="light"] {
@@ -220,6 +242,15 @@
   --ww-c7: #0f766e;
   --ww-c8: #6366f1;
   --ww-c9: #be185d;
+  --ww-e-blue: #2563eb;
+  --ww-e-green: #16a34a;
+  --ww-e-lime: #65a30d;
+  --ww-e-amber: #d97706;
+  --ww-e-orange: #ea580c;
+  --ww-e-red: #dc2626;
+  --ww-e-rose: #e11d48;
+  --ww-e-pink: #db2777;
+  --ww-e-slate: #64748b;
 }
 
 :root {

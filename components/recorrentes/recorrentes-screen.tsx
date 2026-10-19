@@ -7,7 +7,7 @@ import type { Account } from "@/lib/api/accounts";
 import { toIsoDate } from "@/lib/format";
 import type { RecurrencesResponse, RecurrentTransaction } from "@/lib/recurrences";
 import { AgendaCard } from "./agenda-card";
-import { ConfirmDialog } from "./confirm-dialog";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyRecorrentes } from "./empty-recorrentes";
 import { ManageCard } from "./manage-card";
 import { MonthStrip } from "./month-strip";

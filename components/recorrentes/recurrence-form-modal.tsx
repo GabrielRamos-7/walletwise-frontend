@@ -25,7 +25,7 @@ import {
   nextStartDate,
   type RecurrentTransaction,
 } from "@/lib/recurrences";
-import { useEscape } from "./use-escape";
+import { useEscape } from "@/components/ui/use-escape";
 
 const DAYS = Array.from({ length: 31 }, (_, index) => index + 1);
 const MONTHS = Array.from({ length: 12 }, (_, index) => index + 1);
@@ -47,10 +47,14 @@ function hint(frequency: RecurrenceFrequency, day: number, month: number) {
 export function RecurrenceFormModal({
   accounts,
   rule,
+  initialDate,
   onClose,
 }: {
   accounts: Account[];
   rule?: RecurrentTransaction;
+  /** A "YYYY-MM-DD" whose day (and month) a new rule starts on, e.g. the
+   *  calendar day it was opened from. Ignored when editing. */
+  initialDate?: string;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -75,10 +79,11 @@ export function RecurrenceFormModal({
   const [frequency, setFrequency] = useState<RecurrenceFrequency>(
     rule?.frequency ?? "MONTHLY",
   );
+  const seed = initialDate ?? todayIso;
   const [month, setMonth] = useState(
-    rule ? monthOf(rule.startDate) : monthOf(todayIso),
+    rule ? monthOf(rule.startDate) : monthOf(seed),
   );
-  const [day, setDay] = useState(rule?.dayOfMonth ?? Number(todayIso.slice(8, 10)));
+  const [day, setDay] = useState(rule?.dayOfMonth ?? Number(seed.slice(8, 10)));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 

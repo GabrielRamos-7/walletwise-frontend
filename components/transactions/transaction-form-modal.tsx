@@ -44,10 +44,14 @@ const POPOVER_WIDTH = 260;
 export function TransactionFormModal({
   accounts,
   transaction,
+  initialDate,
   onClose,
 }: {
   accounts: AccountSummary[];
   transaction?: TransactionRow;
+  /** Pre-fills the date of a new transaction, e.g. the calendar day it was
+   *  opened from. Ignored when editing. */
+  initialDate?: string;
   onClose: () => void;
 }) {
   const router = useRouter();
@@ -75,7 +79,9 @@ export function TransactionFormModal({
     transaction ? transaction.amount.replace(".", ",") : "",
   );
   const [date, setDate] = useState(
-    transaction ? transaction.date.slice(0, 10) : toIsoDate(new Date()),
+    transaction
+      ? transaction.date.slice(0, 10)
+      : (initialDate ?? toIsoDate(new Date())),
   );
   const [calOpen, setCalOpen] = useState(false);
   const [calPosition, setCalPosition] = useState({ top: 0, left: 0 });

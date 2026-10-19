@@ -5,8 +5,8 @@ import { formatDayMonth, toIsoDate } from "@/lib/format";
 
 const WEEKDAYS = ["D", "S", "T", "Q", "Q", "S", "S"];
 
-/** Which side of today a picker refuses to select. */
-type DisabledHalf = "past" | "future";
+/** Which side of today a picker refuses to select; "none" allows both. */
+type DisabledHalf = "past" | "future" | "none";
 
 type Cell = {
   key: string;
@@ -22,9 +22,15 @@ type Cell = {
  * cursor cannot leave the half of the calendar that is selectable: a date
  * filter looks backwards from today, a deadline picker forwards.
  */
-function useMonthCursor(disable: DisabledHalf = "future") {
-  const [cursor, setCursor] = useState(0);
+function useMonthCursor(disable: DisabledHalf = "future", anchor?: string | null) {
   const now = new Date();
+  // Opens on the anchor's month (the picked date), so a date months away is
+  // shown where it is rather than on today.
+  const [cursor, setCursor] = useState(() => {
+    if (!anchor) return 0;
+    const [year, month] = anchor.split("-").map(Number);
+    return (year - now.getFullYear()) * 12 + (month - 1 - now.getMonth());
+  });
   const view = new Date(now.getFullYear(), now.getMonth() + cursor, 1);
 
   const label = view.toLocaleDateString("pt-BR", {
@@ -279,6 +285,7 @@ export function SingleDateCalendar({
   onPick,
   style,
   disable = "future",
+  min,
 }: {
   value: string | null;
   onPick: (iso: string) => void;
@@ -286,8 +293,10 @@ export function SingleDateCalendar({
   /** Which half of the calendar is unselectable. A transaction happened in the
    *  past; a goal deadline is in the future. */
   disable?: DisabledHalf;
+  /** Earliest selectable "YYYY-MM-DD" - an event's end cannot precede its start. */
+  min?: string;
 }) {
-  const { view, monthLabel, prev, next } = useMonthCursor(disable);
+  const { view, monthLabel, prev, next } = useMonthCursor(disable, value);
   const todayIso = toIsoDate(new Date());
 
   const cells: Cell[] = buildDays(view).map((day) => {
@@ -303,7 +312,9 @@ export function SingleDateCalendar({
 
     const picked = day.iso === value;
     const blocked =
-      disable === "past" ? day.iso < todayIso : day.iso > todayIso;
+      (disable === "past" && day.iso < todayIso) ||
+      (disable === "future" && day.iso > todayIso) ||
+      (min !== undefined && day.iso < min);
 
     return {
       key: day.key,

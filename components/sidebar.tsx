@@ -9,6 +9,7 @@ const NAV = [
   { label: "Transações", href: "/transactions" },
   { label: "Recorrentes", href: "/recorrentes" },
   { label: "Metas", href: "/metas" },
+  { label: "Calendário", href: "/calendario" },
   {
     // Wordmark, so it carries the logo's weight contrast and tracking rather
     // than the plain nav type.

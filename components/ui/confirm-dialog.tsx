@@ -1,6 +1,6 @@
 "use client";
 
-import { useEscape } from "./use-escape";
+import { useEscape } from "@/components/ui/use-escape";
 
 /**
  * The pause and delete confirmations. Same box as the transactions page's
