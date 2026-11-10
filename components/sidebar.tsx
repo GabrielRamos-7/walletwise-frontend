@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSession } from "@/lib/get-session";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { TimeZoneSync } from "@/components/time-zone-sync";
 
 /** `disabled` marks a destination that does not exist yet: the design renders
  *  those dimmed and inert rather than linking to a 404. */
@@ -105,6 +106,8 @@ export async function Sidebar({ active }: { active: string }) {
 
   return (
     <SidebarFrame active={active}>
+      {/* Here because every signed-in page renders the sidebar. */}
+      {session && <TimeZoneSync stored={session.user.timeZone} />}
       <div className={USER_CARD}>
         <div className="flex size-8 shrink-0 items-center justify-center rounded-full bg-ww-avatar text-[12px] font-bold text-ww-text-2">
           {initials(name)}

@@ -6,6 +6,8 @@ export type Session = {
     name: string;
     email: string;
     image?: string | null;
+    /** IANA zone the API reads the user's "today" in. */
+    timeZone?: string | null;
   };
 };
 

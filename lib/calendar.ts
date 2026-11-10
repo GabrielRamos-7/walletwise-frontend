@@ -4,6 +4,7 @@ import type {
   TransactionCategory,
   TransactionType,
 } from "./labels";
+import { toIsoDate } from "./format";
 
 /**
  * Calendário types and pure helpers, client-safe - the server fetch lives in
@@ -172,7 +173,9 @@ export function spansOf(data: CalendarResponse): Span[] {
       id: goal.id,
       name: goal.name,
       color: goal.color,
-      start: isoDay(goal.start),
+      // `start` is the goal's createdAt - an instant, not a stored date - so
+      // its day is the local one; slicing it would read the UTC day.
+      start: toIsoDate(new Date(goal.start)),
       end: isoDay(goal.end),
     })),
     ...data.events.map((event) => ({
