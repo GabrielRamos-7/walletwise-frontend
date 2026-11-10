@@ -4,7 +4,7 @@ import { ThemeToggle } from "@/components/theme-toggle";
 
 /** `disabled` marks a destination that does not exist yet: the design renders
  *  those dimmed and inert rather than linking to a 404. */
-const NAV = [
+const NAV: { label: React.ReactNode; href: string; disabled?: boolean }[] = [
   { label: "Dashboard", href: "/dashboard" },
   { label: "Transações", href: "/transactions" },
   { label: "Recorrentes", href: "/recorrentes" },
@@ -15,11 +15,10 @@ const NAV = [
     // than the plain nav type.
     label: (
       <span className="font-bold tracking-[-0.02em]">
-        wallet<span className="font-normal">wise</span> ai
+        wallet<span className="font-normal">wise</span> AI
       </span>
     ),
-    href: "/reports",
-    disabled: true,
+    href: "/ai",
   },
   { label: "Assinatura", href: "/subscriptions" },
 ];
