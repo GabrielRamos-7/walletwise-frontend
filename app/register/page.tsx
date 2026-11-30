@@ -3,12 +3,14 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { authClient } from "@/lib/auth-client";
+import { authErrorMessage } from "@/lib/auth-errors";
 import { registerSchema, type RegisterValues } from "@/lib/validations/auth";
 import { GoogleIcon } from "@/components/google-icon";
 import { FieldError } from "@/components/field-error";
+import { PasswordRules } from "@/components/auth/password-rules";
 
 export default function Register() {
   const router = useRouter();
@@ -18,6 +20,7 @@ export default function Register() {
   const {
     register,
     handleSubmit,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<RegisterValues>({
     resolver: zodResolver(registerSchema),
@@ -30,6 +33,7 @@ export default function Register() {
   });
 
   const pending = isSubmitting || googlePending;
+  const password = useWatch({ control, name: "password" });
 
   async function onSubmit(values: RegisterValues) {
     setFormError(null);
@@ -42,12 +46,14 @@ export default function Register() {
 
     if (error) {
       setFormError(
-        error.message ?? "Não foi possível criar a conta. Tente novamente.",
+        authErrorMessage(error, "Não foi possível criar a conta. Tente novamente."),
       );
       return;
     }
 
-    router.push("/");
+    // Sign-up doesn't sign in: the account is activated by the code just
+    // e-mailed. An e-mail that's already registered gets the same response.
+    router.push(`/verificar-email?email=${encodeURIComponent(values.email)}`);
   }
 
   async function handleGoogle() {
@@ -154,22 +160,19 @@ export default function Register() {
                   autoComplete="new-password"
                   aria-invalid={!!errors.password}
                   aria-describedby={
-                    errors.password ? "password-error" : "password-hint"
+                    errors.password
+                      ? "password-error password-rules"
+                      : "password-rules"
                   }
                   placeholder="••••••••"
                   {...register("password")}
                   className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-3 text-[15px] text-ww-text placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
                 />
-                {errors.password ? (
-                  <FieldError
-                    id="password-error"
-                    message={errors.password.message}
-                  />
-                ) : (
-                  <p id="password-hint" className="text-[12px] text-ww-meta">
-                    Use pelo menos 8 caracteres.
-                  </p>
-                )}
+                <FieldError
+                  id="password-error"
+                  message={errors.password?.message}
+                />
+                <PasswordRules id="password-rules" password={password} />
               </div>
 
               <div className="flex flex-col gap-1.5">

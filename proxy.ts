@@ -14,9 +14,10 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Protect every page. Excluded: the login and register pages (public),
+  // Protect every page. Excluded: the public auth pages (login, register,
+  // password reset, e-mail verification),
   // API routes, Next internals, and static assets.
   matcher: [
-    "/((?!login|register|api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!login|register|esqueceu-senha|verificar-email|api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

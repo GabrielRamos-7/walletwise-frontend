@@ -83,6 +83,7 @@
   --color-ww-link-hover: var(--ww-link-hover);
   --color-ww-neg: var(--ww-neg);
   --color-ww-danger: var(--ww-danger);
+  --color-ww-success: var(--ww-success);
   --color-ww-c1: var(--ww-c1);
   --color-ww-c2: var(--ww-c2);
   --color-ww-c5: var(--ww-c5);
@@ -152,6 +153,7 @@
   --ww-link-hover: #67e8f9;
   --ww-neg: #a78bfa;
   --ww-danger: #f87171;
+  --ww-success: #4ade20;
   --ww-range-fill: #12303a;
   --ww-avatar: #22314a;
   --ww-shadow: rgba(0, 0, 0, 0.6);
@@ -217,6 +219,7 @@
   --ww-link-hover: #155e75;
   --ww-neg: #7c3aed;
   --ww-danger: #dc2626;
+  --ww-success: #16a34a;
   --ww-range-fill: #cffafe;
   --ww-avatar: #e4e4e7;
   --ww-shadow: rgba(24, 24, 27, 0.16);

@@ -2,14 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { authClient } from "@/lib/auth-client";
+import { authErrorMessage } from "@/lib/auth-errors";
 import { loginSchema, type LoginValues } from "@/lib/validations/auth";
 import { GoogleIcon } from "@/components/google-icon";
 import { FieldError } from "@/components/field-error";
 
 export default function Login() {
+  const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
   const [googlePending, setGooglePending] = useState(false);
 
@@ -33,8 +36,14 @@ export default function Login() {
       callbackURL: "/",
     });
 
+    if (error?.code === "EMAIL_NOT_VERIFIED" || error?.status === 403) {
+      // The API has just e-mailed a fresh code for this account.
+      router.push(`/verificar-email?email=${encodeURIComponent(values.email)}`);
+      return;
+    }
+
     if (error) {
-      setFormError(error.message ?? "Não foi possível entrar. Tente novamente.");
+      setFormError(authErrorMessage(error, "Não foi possível entrar. Tente novamente."));
     }
   }
 
@@ -114,13 +123,12 @@ export default function Login() {
                   >
                     Senha
                   </label>
-                  {/* Recuperação de senha ainda não implementada. */}
-                  <button
-                    type="button"
+                  <Link
+                    href="/esqueceu-senha"
                     className="text-[12px] font-semibold text-ww-accent hover:text-ww-accent-hover"
                   >
                     Esqueceu a senha?
-                  </button>
+                  </Link>
                 </div>
                 <input
                   id="password"
