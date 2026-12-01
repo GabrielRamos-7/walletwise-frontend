@@ -1,9 +1,13 @@
 import type { ReactNode } from "react";
+import { AuthVisual } from "@/components/auth/auth-visual";
+import { FlowBackground } from "@/components/auth/flow-background";
+import { InfinityMark } from "@/components/infinity-mark";
+import { ThemeToggle } from "@/components/theme-toggle";
 
 /**
- * Split layout shared by the auth screens: form column on the left (wordmark
- * plus an optional element on its right, like the reset progress bars) and
- * the image panel on the right.
+ * Split layout shared by the auth screens: the form column on the left (logo
+ * plus an optional element on its right, like the reset progress bars) and the
+ * animated showcase on the right. Behind both runs the WebGL flow field.
  */
 export function AuthShell({
   aside,
@@ -13,29 +17,46 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <div className="font-mulish grid min-h-screen grid-cols-1 bg-ww-bg lg:grid-cols-[minmax(560px,46%)_1fr]">
+    <div className="ww-auth relative z-10 grid min-h-screen grid-cols-1 font-body lg:grid-cols-[minmax(560px,46%)_1fr]">
+      <FlowBackground />
+
       {/* Left: form */}
-      <div className="flex flex-col items-center justify-center px-6 py-16 sm:px-12 lg:px-[100px] lg:py-0">
-        <div className="flex w-full max-w-[420px] flex-col gap-[40px]">
+      <div className="ww-left relative flex flex-col items-center justify-center overflow-hidden bg-black/60 px-6 py-16 backdrop-blur-2xl sm:px-12 lg:border-r lg:border-white/[0.06] lg:px-[90px]">
+        <div className="cb-bg cb-dots opacity-60" />
+        <div className="cb-bg cb-noise" />
+
+        <div
+          className="absolute top-6 right-6 z-20 flex items-center gap-3"
+          style={{ animation: "animationIn .8s ease-out .2s both" }}
+        >
+          <span className="h-eyebrow hidden !text-[10px] sm:inline">Tema</span>
+          <ThemeToggle />
+        </div>
+        <div className="absolute inset-y-0 right-0 hidden w-px bg-gradient-to-b from-transparent via-cyan-400/40 to-transparent lg:block" />
+
+        <div className="relative flex w-full max-w-[420px] flex-col gap-[36px]">
           {/* Logo lockup */}
-          <div className="flex items-center justify-between gap-3">
-            <span className="text-[27px] tracking-[-0.02em]">
-              <span className="font-bold text-ww-text">wallet</span>
-              <span className="font-normal text-ww-muted">wise</span>
+          <div
+            className="flex items-center justify-between gap-3"
+            style={{ animation: "animationIn .8s ease-out .1s both" }}
+          >
+            <span className="font-geist group inline-flex items-center gap-2.5 text-[27px] tracking-[-0.02em]">
+              <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br from-cyan-400/20 to-emerald-400/20 transition-transform duration-500 group-hover:rotate-[20deg]">
+                <InfinityMark />
+              </span>
+              <span>
+                <span className="font-semibold text-white">wallet</span>
+                <span className="font-light text-gray-500">wise</span>
+              </span>
             </span>
             {aside}
           </div>
 
-          {children}
+          <div className="view">{children}</div>
         </div>
       </div>
 
-      {/* Right: image panel placeholder */}
-      <div className="hidden items-end bg-ww-panel p-[48px] lg:flex">
-        <span className="text-[12px] font-bold uppercase tracking-[0.14em] text-ww-muted-2">
-          Imagem
-        </span>
-      </div>
+      <AuthVisual />
     </div>
   );
 }
@@ -48,23 +69,27 @@ export function AuthHeading({
   title: string;
   children: ReactNode;
 }) {
+  // The last word (or the part after a hyphen) takes the shimmering gradient.
+  const space = title.lastIndexOf(" ");
+  const cut = space >= 0 ? space + 1 : title.indexOf("-") + 1;
+  const head = cut > 0 ? title.slice(0, cut) : "";
+  const tail = cut > 0 ? title.slice(cut) : title;
+
   return (
-    <div className="flex flex-col gap-[22px]">
-      <h1 className="text-[44px] font-extrabold leading-[1.05] tracking-[-0.03em] text-ww-text">
-        {title}
+    <div className="flex flex-col gap-[20px]">
+      <h1 className="font-geist text-[44px] leading-[1.05] font-light tracking-tight">
+        {head}
+        <span className="cb-gradient-text">{tail}</span>
       </h1>
-      <p className="text-pretty text-[16px] leading-[1.62] text-ww-muted">
+      <p className="text-[16px] leading-[1.62] font-light text-pretty text-gray-400">
         {children}
       </p>
     </div>
   );
 }
 
-export const authInputClass =
-  "w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-[16px] text-[15px] text-ww-text placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400";
+export const authInputClass = "f-input";
 
-export const authPrimaryButtonClass =
-  "block w-full rounded-[12px] bg-ww-accent p-[17px] text-center text-[15px] font-bold text-ww-on-accent hover:bg-ww-accent-hover disabled:pointer-events-none disabled:opacity-45";
+export const authPrimaryButtonClass = "shiny-cta full focus:outline-none";
 
-export const authLinkClass =
-  "font-bold text-ww-accent hover:text-ww-accent-hover";
+export const authLinkClass = "link";

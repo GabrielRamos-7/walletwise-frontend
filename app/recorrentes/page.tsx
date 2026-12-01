@@ -11,7 +11,7 @@ export default async function Recorrentes() {
   ]);
 
   return (
-    <div className="font-mulish grid min-h-screen grid-cols-[248px_1fr] bg-ww-bg text-ww-text max-[767px]:grid-cols-1">
+    <div className="relative z-10 font-body grid min-h-screen grid-cols-[248px_1fr] text-ww-text max-[767px]:grid-cols-1">
       <Sidebar active="/recorrentes" />
 
       <RecorrentesScreen data={data} accounts={accounts} />

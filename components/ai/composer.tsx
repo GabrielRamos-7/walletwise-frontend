@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useState, type Ref, type RefObject } from "react";
+import { useLayoutEffect, type Ref, type RefObject } from "react";
+import { ArrowUp } from "lucide-react";
 
 const MIN_HEIGHT = 40;
 const MAX_HEIGHT = 180;
@@ -29,8 +30,6 @@ export function Composer({
   textareaRef: RefObject<HTMLTextAreaElement | null>;
   frameRef: Ref<HTMLDivElement>;
 }) {
-  const [focused, setFocused] = useState(false);
-
   // Measured after every change, including the reset to "" after a send.
   useLayoutEffect(() => {
     const textarea = textareaRef.current;
@@ -49,10 +48,7 @@ export function Composer({
         onClick={(event) => {
           if (event.target === event.currentTarget) textareaRef.current?.focus();
         }}
-        className={`flex cursor-text items-end gap-1.5 rounded-[28px] border bg-ww-card p-2 ${
-          focused ? "border-ww-border-hover" : "border-ww-border"
-        }`}
-        style={{ boxShadow: "0 10px 30px var(--ww-composer-shadow)" }}
+        className="composer"
       >
         <textarea
           ref={textareaRef}
@@ -61,8 +57,6 @@ export function Composer({
           placeholder="Pergunte algo..."
           value={value}
           onChange={(event) => onChange(event.target.value)}
-          onFocus={() => setFocused(true)}
-          onBlur={() => setFocused(false)}
           onKeyDown={(event) => {
             if (
               event.key === "Enter" &&
@@ -74,8 +68,16 @@ export function Composer({
             }
             if (event.key === "Escape") event.currentTarget.blur();
           }}
-          className="h-10 max-h-[180px] min-w-0 flex-1 resize-none border-none bg-transparent px-1 py-2.5 font-mulish text-[15px] leading-5 text-ww-text outline-none placeholder:overflow-hidden placeholder:text-ellipsis placeholder:whitespace-nowrap placeholder:text-ww-muted"
         />
+        <button
+          type="button"
+          aria-label="Enviar"
+          disabled={pending || value.trim().length === 0}
+          onClick={onSend}
+          className={`sendb ${!pending && value.trim() ? "on" : ""}`}
+        >
+          <ArrowUp size={18} aria-hidden />
+        </button>
       </div>
     </div>
   );

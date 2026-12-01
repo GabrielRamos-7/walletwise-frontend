@@ -7,10 +7,10 @@ import { transactionTypeLabels, type TransactionType } from "@/lib/labels";
  * derivation would only be a chance to disagree with the record.
  */
 const TONE: Record<TransactionType, string> = {
-  EXPENSE: "bg-ww-badge-expense-bg text-ww-badge-expense",
-  DEPOSIT: "bg-ww-badge-deposit-bg text-ww-badge-deposit",
-  INVESTMENT: "bg-ww-badge-investment-bg text-ww-badge-investment",
-  BANK_TRANSFER: "bg-ww-badge-transfer-bg text-ww-badge-transfer",
+  EXPENSE: "bg-rose-500/10 text-rose-300",
+  DEPOSIT: "bg-emerald-400/10 text-emerald-300",
+  INVESTMENT: "bg-purple-500/10 text-purple-300",
+  BANK_TRANSFER: "bg-cyan-400/10 text-cyan-300",
 };
 
 export function TipoBadge({ type }: { type: TransactionType }) {

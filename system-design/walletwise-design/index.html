@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walletwise · Entrar (design)</title>
+<link rel="icon" href="../shared-assets/favicon.ico">
+<!-- Mesmas dependências do comb2 (Aura Cloud + Ledger), por caminho relativo -->
+<script src="../shared-assets/tailwind-3.4.17.js"></script>
+<script src="../shared-assets/tailwind.config.js"></script>
+<script src="theme.js"></script>
+<script src="../shared-assets/iconify-icons.js"></script>
+<script src="../shared-assets/iconify-icon.min.js"></script>
+<link rel="stylesheet" href="../shared-assets/fonts.css">
+<link rel="stylesheet" href="../shared-assets/ledger.css">
+<script src="../shared-assets/gsap.min.js"></script>
+<script>
+(function () {
+  var S = function (b) { return '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">' + b + '</g>'; };
+  var L = {
+    "mail": S('<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>'),
+    "eye": S('<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>'),
+    "eye-off": S('<path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/>'),
+    "user": S('<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>'),
+    "arrow-left": S('<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>'),
+    "arrow-up-right": S('<path d="M7 7h10v10"/><path d="M7 17 17 7"/>'),
+    "circle-check": S('<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>'),
+    "triangle-alert": S('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+    "loader-circle": S('<path d="M21 12a9 9 0 1 1-6.219-8.56"/>'),
+    "sparkle": S('<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>')
+  };
+  var icons = {}; Object.keys(L).forEach(function (k) { icons[k] = { body: L[k] }; });
+  var add = function () { var I = customElements.get('iconify-icon'); I.addCollection({ prefix: 'lucide', width: 24, height: 24, icons: icons }); (window.IconifyPreload || []).forEach(function (c) { I.addCollection(c); }); };
+  if (customElements.get('iconify-icon')) add(); else customElements.whenDefined('iconify-icon').then(add);
+})();
+</script>
+<style>
+@property --wx { syntax: "<percentage>"; initial-value: 50%; inherits: false; }
+:root { --blend: .35; --acc: color-mix(in oklab, #22d3ee calc((1 - var(--blend)) * 100%), #34d399); --acc2: color-mix(in oklab, #2dd4bf calc((1 - var(--blend)) * 100%), #6ee7b7); --ease-out: cubic-bezier(0.25, 1, 0.5, 1); }
+html, body { min-height: 100%; background: #000; }
+body { font-family: 'Inter', sans-serif; overflow-x: hidden; }
+.font-geist { font-family: 'Geist', 'Inter', sans-serif !important; }
+::selection { background: color-mix(in oklab, var(--acc) 35%, transparent); color: #fff; }
+/* Aura Cloud (verbatim) */
+.schema-line { stroke-dasharray: 220; stroke-dashoffset: 220; }
+.orb-float { animation: orbFloat 6s ease-in-out infinite; } .orb-float-delay { animation: orbFloat 7.5s ease-in-out infinite; animation-delay: 1s; } .orb-float-delay-2 { animation: orbFloat 8.5s ease-in-out infinite; animation-delay: 2s; }
+@keyframes orbFloat { 0%,100% { transform: translateY(0) translateX(0); } 25% { transform: translateY(-10px) translateX(4px); } 50% { transform: translateY(6px) translateX(-6px); } 75% { transform: translateY(-6px) translateX(3px); } }
+.blob { animation: cbBlob 20s ease-in-out infinite alternate; } .blob-2 { animation-duration: 26s; animation-delay: -6s; } .blob-3 { animation-duration: 31s; animation-delay: -12s; }
+@keyframes cbBlob { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(60px,-40px,0) scale(1.15); } 100% { transform: translate3d(-40px,50px,0) scale(.95); } }
+@keyframes cbSpin { to { transform: rotate(360deg); } }
+@keyframes cbShimmer { to { background-position: 220% center; } }
+.cb-gradient-text { background: linear-gradient(100deg, var(--acc) 0%, #fff 45%, var(--acc2) 70%, var(--acc) 100%); background-size: 220% auto; -webkit-background-clip: text; background-clip: text; color: transparent; animation: cbShimmer 7s linear infinite; }
+.cb-acc { color: var(--acc); }
+.cb-spin { animation: cbSpin .9s linear infinite; }
+/* fundo animado: aurora + grão */
+.cb-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cb-aurora::before { content: ""; position: absolute; inset: -35%; background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(6,182,212,.20) 70deg, transparent 140deg, rgba(16,185,129,.17) 230deg, rgba(45,212,191,.12) 290deg, transparent 360deg); filter: blur(80px); animation: cbSpin 48s linear infinite; }
+.cb-dots::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(34,211,238,.5) 1px, transparent 1.6px); background-size: 26px 26px; -webkit-mask-image: radial-gradient(circle at var(--wx) var(--wy, 50%), #000, transparent 46%); mask-image: radial-gradient(circle at var(--wx) var(--wy, 50%), #000, transparent 46%); animation: cbWave 15s ease-in-out infinite alternate; }
+@keyframes cbWave { 0% { --wx: 8%; --wy: 18%; } 50% { --wx: 88%; --wy: 55%; } 100% { --wx: 30%; --wy: 92%; } }
+.cb-noise::after { content: ""; position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.cb-beams i { position: absolute; top: -45%; width: 1px; height: 38%; background: linear-gradient(to bottom, transparent, rgba(52,211,153,.9), rgba(34,211,238,.85), transparent); filter: drop-shadow(0 0 6px rgba(52,211,153,.8)); animation: cbBeam var(--d) linear var(--dl) infinite; }
+@keyframes cbBeam { to { transform: translateY(380%); } }
+/* troca de tela: blur-up em cascata */
+.view > * { animation: animationIn .75s var(--ease-out) both; }
+.view > *:nth-child(2) { animation-delay: .08s; } .view > *:nth-child(3) { animation-delay: .16s; } .view > *:nth-child(4) { animation-delay: .24s; } .view > *:nth-child(5) { animation-delay: .32s; }
+.view { display: flex; flex-direction: column; }
+/* campos */
+.f-wrap { position: relative; }
+.f-ic { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #6b7280; transition: color .3s; pointer-events: none; }
+.f-input { width: 100%; background: rgba(18,19,23,.85); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 16px 18px 16px 46px; font-size: 15px; color: #fff; outline: none; transition: border-color .3s, box-shadow .3s, background .3s; }
+.f-input::placeholder { color: #4b5563; }
+.f-input:hover { background: rgba(22,23,27,.95); }
+.f-input:focus { border-color: color-mix(in oklab, var(--acc) 60%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--acc) 12%, transparent), 0 0 30px -8px var(--acc); }
+.f-wrap:focus-within .f-ic { color: var(--acc); }
+.f-input[aria-invalid="true"] { border-color: rgba(244,63,94,.6); box-shadow: 0 0 0 4px rgba(244,63,94,.09); }
+.f-input.ok { border-color: rgba(16,185,129,.45); }
+.f-err { font-size: 13px; font-weight: 600; color: #fb7185; display: flex; gap: 6px; align-items: center; animation: animationIn .4s var(--ease-out) both; }
+.lbl { font-size: 13px; font-weight: 600; color: #cbd5e1; }
+.btn-ghost { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 17px; border-radius: 9999px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); font-size: 15px; font-weight: 600; color: #fff; transition: all .4s var(--ease-out); position: relative; overflow: hidden; }
+.btn-ghost:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.22); transform: translateY(-1px); }
+.btn-ghost:disabled { opacity: .5; pointer-events: none; }
+.shiny-cta.full { width: 100%; padding: 1.1rem 1.5rem; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
+.shiny-cta:disabled { opacity: .45; pointer-events: none; filter: grayscale(.4); animation-play-state: paused; }
+.link { font-weight: 700; color: var(--acc); transition: opacity .3s; cursor: pointer; background: none; border: 0; }
+.link:hover { opacity: .75; text-decoration: underline; text-underline-offset: 4px; }
+/* OTP */
+.otp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.otp input { width: 100%; min-width: 0; padding: 0; height: 62px; text-align: center; font: 500 24px 'Geist', sans-serif; color: #fff; background: rgba(18,19,23,.85); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; outline: none; transition: all .3s var(--ease-out); caret-color: var(--acc); }
+.otp input:focus { border-color: var(--acc); box-shadow: 0 0 0 4px color-mix(in oklab, var(--acc) 14%, transparent), 0 0 24px -6px var(--acc); transform: translateY(-2px); }
+.otp input.filled { border-color: color-mix(in oklab, var(--acc) 40%, transparent); background: color-mix(in oklab, var(--acc) 8%, #121317); }
+.otp.bad input { border-color: rgba(244,63,94,.6); animation: shake .45s; }
+@keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+/* regras de senha */
+.rule { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #6b7280; transition: color .3s; }
+.rule .dot { width: 16px; height: 16px; border-radius: 9999px; border: 1px solid rgba(255,255,255,.15); display: grid; place-items: center; font-size: 10px; transition: all .4s var(--ease-out); color: transparent; }
+.rule.met { color: #34d399; } .rule.met .dot { background: #10b981; border-color: #10b981; color: #000; box-shadow: 0 0 12px rgba(16,185,129,.6); transform: scale(1.1); }
+.strength i { height: 4px; flex: 1; border-radius: 9999px; background: rgba(255,255,255,.08); transition: background .4s, box-shadow .4s; }
+/* progresso do reset */
+.step i { height: 4px; width: 28px; border-radius: 9999px; background: rgba(255,255,255,.1); transition: all .5s var(--ease-out); }
+.step i.on { background: linear-gradient(90deg, #22d3ee, #34d399); box-shadow: 0 0 10px var(--acc); }
+/* sucesso */
+.check-ring { width: 84px; height: 84px; border-radius: 9999px; display: grid; place-items: center; border: 1px solid rgba(52,211,153,.35); background: radial-gradient(circle, rgba(16,185,129,.2), transparent 70%); position: relative; }
+.check-ring::before, .check-ring::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; border: 1px solid rgba(52,211,153,.4); animation: ringOut 2.4s ease-out infinite; }
+.check-ring::after { animation-delay: 1.2s; }
+@keyframes ringOut { from { transform: scale(1); opacity: .8; } to { transform: scale(2.2); opacity: 0; } }
+.check-ring svg path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .8s .2s var(--ease-out) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+/* dock de telas */
+#dock button { position: relative; z-index: 1; transition: color .3s; }
+#dock-thumb { position: absolute; top: 4px; bottom: 4px; border-radius: 9999px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); transition: all .5s var(--ease-out); }
+.cb-ripple-dot { position: absolute; border-radius: 9999px; pointer-events: none; background: rgba(255,255,255,.3); transform: scale(0); animation: cbRipple .7s ease-out forwards; }
+@keyframes cbRipple { to { transform: scale(4); opacity: 0; } }
+#toasts { position: fixed; right: 20px; bottom: 20px; z-index: 120; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.toast { animation: animationIn .5s var(--ease-out) both; transition: all .4s; } .toast.out { opacity: 0; transform: translateX(20px); filter: blur(6px); }
+.cb-cursor::after { content: "▍"; margin-left: 2px; color: var(--acc); animation: cbBlink 1s steps(2) infinite; } @keyframes cbBlink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; } }
+</style>
+<link rel="stylesheet" href="theme.css">
+</head>
+<body class="bg-black antialiased text-white selection:text-white">
+<canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+<div class="pointer-events-none fixed inset-0 z-[1] overflow-hidden">
+  <div class="blob blob-1 absolute top-[8%] left-[-10rem] w-[30rem] h-[30rem] rounded-full bg-cyan-600/10 blur-[140px]"></div>
+  <div class="blob blob-2 absolute top-[30%] right-[-10rem] w-[28rem] h-[28rem] rounded-full bg-emerald-600/10 blur-[140px]"></div>
+  <div class="blob blob-3 absolute bottom-[-8rem] left-[20%] w-[26rem] h-[26rem] rounded-full bg-teal-400/10 blur-[140px]"></div>
+</div>
+<div id="toasts"></div>
+
+<div class="relative z-10 grid min-h-screen grid-cols-1 lg:grid-cols-[minmax(560px,46%)_1fr]">
+
+  <!-- ============ ESQUERDA: formulário ============ -->
+  <div class="ww-left relative flex flex-col items-center justify-center px-6 py-16 sm:px-12 lg:px-[90px] bg-black/60 backdrop-blur-2xl lg:border-r lg:border-white/[0.06] overflow-hidden">
+    <div class="cb-bg cb-dots opacity-60"></div><div class="cb-bg cb-noise"></div>
+    <div class="absolute top-6 right-6 z-20 flex items-center gap-3 [animation:animationIn_0.8s_ease-out_0.2s_both]"><span class="h-eyebrow hidden sm:inline" style="font:700 10px/1 Geist,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-4)">Tema</span><div data-theme-slot></div></div>
+    <div class="absolute inset-y-0 right-0 w-px bg-gradient-to-b from-transparent via-cyan-400/40 to-transparent hidden lg:block"></div>
+
+    <div class="relative flex w-full max-w-[420px] flex-col gap-[36px]">
+      <!-- logo + progresso do reset -->
+      <div class="flex items-center justify-between gap-3 [animation:animationIn_0.8s_ease-out_0.1s_both]">
+        <a href="#login" class="text-[27px] tracking-[-0.02em] font-geist group inline-flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-400/20 to-emerald-400/20 border border-white/10 flex items-center justify-center transition-transform duration-500 group-hover:rotate-[20deg]"><iconify-icon icon="solar:infinity-linear" width="20" class="cb-acc"></iconify-icon></span>
+          <span><span class="font-semibold text-white">wallet</span><span class="font-light text-gray-500">wise</span></span>
+        </a>
+        <div id="step" class="step hidden gap-[6px]" role="progressbar" aria-valuemin="1" aria-valuemax="3"><i></i><i></i><i></i></div>
+      </div>
+
+      <div id="stage">
+
+      <!-- ---------- LOGIN ---------- -->
+      <section class="view gap-[36px]" data-view="login">
+        <div class="flex flex-col gap-[20px]">
+          <h1 class="font-geist font-light text-[48px] leading-[1.04] tracking-tight">Bem-<span class="cb-gradient-text">vindo</span></h1>
+          <p class="text-[16px] leading-[1.62] text-gray-400 font-light">Entre na sua conta para acompanhar suas finanças, organizar transações e manter seus objetivos em dia.</p>
+        </div>
+        <form class="flex flex-col gap-[32px]" novalidate data-form="login">
+          <div class="flex flex-col gap-[16px]">
+            <div class="flex flex-col gap-[8px]"><label class="lbl" for="l-email">E-mail</label>
+              <div class="f-wrap"><iconify-icon class="f-ic" icon="lucide:mail" width="18"></iconify-icon><input class="f-input" id="l-email" type="email" autocomplete="email" placeholder="voce@exemplo.com" data-v="email"></div><div class="f-err-slot"></div></div>
+            <div class="flex flex-col gap-[8px]"><div class="flex items-center justify-between"><label class="lbl" for="l-pass">Senha</label><button type="button" class="link text-[12px]" data-go="forgot-email">Esqueceu a senha?</button></div>
+              <div class="f-wrap"><iconify-icon class="f-ic" icon="lucide:lock" width="18"></iconify-icon><input class="f-input !pr-14" id="l-pass" type="password" autocomplete="current-password" placeholder="••••••••" data-v="required:Informe sua senha."><button type="button" class="absolute top-1/2 right-2 -translate-y-1/2 w-10 h-10 rounded-lg text-gray-500 hover:text-white transition-colors flex items-center justify-center" data-eye aria-label="Mostrar senha"><iconify-icon icon="lucide:eye" width="18"></iconify-icon></button></div><div class="f-err-slot"></div></div>
+            <div class="form-err"></div>
+          </div>
+          <div class="flex flex-col gap-[18px]">
+            <button type="submit" class="shiny-cta full focus:outline-none" data-ripple><span class="font-geist label">Entrar</span><iconify-icon icon="solar:arrow-right-linear" width="18"></iconify-icon></button>
+            <div class="flex items-center gap-[12px]"><span class="h-px flex-1 bg-gradient-to-r from-transparent to-white/15"></span><span class="text-[12px] font-semibold text-gray-500">ou</span><span class="h-px flex-1 bg-gradient-to-l from-transparent to-white/15"></span></div>
+            <button type="button" class="btn-ghost" data-google data-ripple><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 8 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>Entrar com Google</button>
+          </div>
+        </form>
+        <p class="text-[14px] text-gray-400">Ainda não tem uma conta? <button class="link text-white !font-bold hover:!text-white" data-go="register">Criar conta</button></p>
+      </section>
+
+      <!-- ---------- REGISTER ---------- -->
+      <section class="view gap-[26px] hidden" data-view="register">
+        <div class="flex flex-col gap-[14px]">
+          <h1 class="font-geist font-light text-[40px] leading-[1.05] tracking-tight">Criar <span class="cb-gradient-text">conta</span></h1>
+          <p class="text-[15px] leading-[1.55] text-gray-400 font-light">Cadastre-se para acompanhar suas finanças, organizar transações e manter seus objetivos em dia.</p>
+        </div>
+        <form class="flex flex-col gap-[24px]" novalidate data-form="register">
+          <div class="flex flex-col gap-[14px]">
+            <div class="flex flex-col gap-[6px]"><label class="lbl" for="r-name">Nome</label><div class="f-wrap"><iconify-icon class="f-ic" icon="lucide:user" width="18"></iconify-icon><input class="f-input" id="r-name" autocomplete="name" placeholder="Seu nome" data-v="name"></div><div class="f-err-slot"></div></div>
+            <div class="flex flex-col gap-[6px]"><label class="lbl" for="r-email">E-mail</label><div class="f-wrap"><iconify-icon class="f-ic" icon="lucide:mail" width="18"></iconify-icon><input class="f-input" id="r-email" type="email" autocomplete="email" placeholder="voce@exemplo.com" data-v="email"></div><div class="f-err-slot"></div></div>
+            <div class="flex flex-col gap-[6px]"><label class="lbl" for="r-pass">Senha</label><div class="f-wrap"><iconify-icon class="f-ic" icon="lucide:lock" width="18"></iconify-icon><input class="f-input !pr-14" id="r-pass" type="password" autocomplete="new-password" placeholder="••••••••" data-pass><button type="button" class="absolute top-1/2 right-2 -translate-y-1/2 w-10 h-10 rounded-lg text-gray-500 hover:text-white transition-colors flex items-center justify-center" data-eye aria-label="Mostrar senha"><iconify-icon icon="lucide:eye" width="18"></iconify-icon></button></div><div class="f-err-slot"></div><div data-rules></div></div>
+            <div class="flex flex-col gap-[6px]"><label class="lbl" for="r-conf">Confirmar senha</label><div class="f-wrap"><iconify-icon class="f-ic" icon="lucide:lock" width="18"></iconify-icon><input class="f-input" id="r-conf" type="password" autocomplete="new-password" placeholder="••••••••" data-confirm></div><div class="f-err-slot"></div></div>
+          </div>
+          <div class="flex flex-col gap-[16px]">
+            <button type="submit" class="shiny-cta full focus:outline-none" data-ripple><span class="font-geist label">Criar conta</span><iconify-icon icon="solar:arrow-right-linear" width="18"></iconify-icon></button>
+            <div class="flex items-center gap-[12px]"><span class="h-px flex-1 bg-gradient-to-r from-transparent to-white/15"></span><span class="text-[12px] font-semibold text-gray-500">ou</span><span class="h-px flex-1 bg-gradient-to-l from-transparent to-white/15"></span></div>
+            <button type="button" class="btn-ghost" data-google data-ripple>Cadastrar com Google</button>
+          </div>
+        </form>
+        <p class="text-[14px] text-gray-400">Já tem uma conta? <button class="link text-white !font-bold hover:!text-white" data-go="login">Entrar</button></p>
+      </section>
+
+      <!-- ---------- VERIFICAR E-MAIL ---------- -->
+      <section class="view gap-[36px] hidden" data-view="verify">
+        <div class="flex flex-col gap-[20px]"><h1 class="font-geist font-light text-[44px] leading-[1.05] tracking-tight">Confirme seu <span class="cb-gradient-text">e-mail</span></h1>
+          <p class="text-[16px] leading-[1.62] text-gray-400 font-light">Enviamos um código de 6 dígitos para <span class="font-semibold text-white" data-email-mask>v•••@exemplo.com</span>. Ele expira em 10 minutos.</p></div>
+        <form class="flex flex-col gap-[32px]" data-form="otp" data-next="verify-done" novalidate>
+          <div class="flex flex-col gap-[10px]"><div class="flex items-baseline justify-between"><span class="lbl">Código</span><button type="button" class="link text-[12px]" data-go="register">Alterar e-mail</button></div><div class="otp" data-otp></div><div class="f-err-slot"></div><p class="text-[12px] text-gray-600">Dica do protótipo: qualquer código serve; <span class="font-mono text-gray-400">000000</span> simula erro.</p></div>
+          <div class="flex flex-col gap-[20px]"><button type="submit" class="shiny-cta full focus:outline-none" disabled data-ripple><span class="font-geist label">Verificar código</span></button><div class="text-center text-[14px] text-gray-500" data-resend></div></div>
+        </form>
+      </section>
+      <section class="view gap-[36px] hidden" data-view="verify-done">
+        <div class="check-ring"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+        <div class="flex flex-col gap-[20px]"><h1 class="font-geist font-light text-[44px] leading-[1.05] tracking-tight">E-mail <span class="cb-gradient-text">confirmado</span></h1><p class="text-[16px] leading-[1.62] text-gray-400 font-light">Sua conta está pronta. Você já pode entrar e começar a organizar suas finanças.</p></div>
+        <button class="shiny-cta full focus:outline-none" data-go="login" data-ripple><span class="font-geist label">Ir para o login</span></button>
+      </section>
+
+      <!-- ---------- ESQUECEU A SENHA ---------- -->
+      <section class="view gap-[36px] hidden" data-view="forgot-email" data-step="0">
+        <div class="flex flex-col gap-[20px]"><h1 class="font-geist font-light text-[44px] leading-[1.05] tracking-tight">Esqueceu a <span class="cb-gradient-text">senha?</span></h1>
+          <p class="text-[16px] leading-[1.62] text-gray-400 font-light">Informe o e-mail da sua conta. Enviaremos um código de 6 dígitos para você criar uma nova senha.</p></div>
+        <form class="flex flex-col gap-[32px]" novalidate data-form="forgot-email">
+          <div class="flex flex-col gap-[8px]"><label class="lbl" for="f-email">E-mail</label><div class="f-wrap"><iconify-icon class="f-ic" icon="lucide:mail" width="18"></iconify-icon><input class="f-input" id="f-email" type="email" autocomplete="email" placeholder="seu@email.com" data-v="email"></div><div class="f-err-slot"></div></div>
+          <div class="flex flex-col gap-[22px]"><button type="submit" class="shiny-cta full focus:outline-none" data-ripple><span class="font-geist label">Enviar código</span></button>
+            <button type="button" class="link self-center text-[14px] inline-flex items-center gap-2" data-go="login"><iconify-icon icon="lucide:arrow-left" width="15"></iconify-icon>Voltar para o login</button></div>
+        </form>
+      </section>
+      <section class="view gap-[36px] hidden" data-view="forgot-code" data-step="1">
+        <div class="flex flex-col gap-[20px]"><h1 class="font-geist font-light text-[44px] leading-[1.05] tracking-tight">Verifique seu <span class="cb-gradient-text">e-mail</span></h1>
+          <p class="text-[16px] leading-[1.62] text-gray-400 font-light">Enviamos um código para <span class="font-semibold text-white" data-email-mask>v•••@exemplo.com</span>. Ele expira em 10 minutos.</p></div>
+        <form class="flex flex-col gap-[32px]" data-form="otp" data-next="forgot-password" novalidate>
+          <div class="flex flex-col gap-[10px]"><div class="flex items-baseline justify-between"><span class="lbl">Código</span><button type="button" class="link text-[12px]" data-go="forgot-email">Alterar e-mail</button></div><div class="otp" data-otp></div><div class="f-err-slot"></div></div>
+          <div class="flex flex-col gap-[20px]"><button type="submit" class="shiny-cta full focus:outline-none" disabled data-ripple><span class="font-geist label">Verificar código</span></button><div class="text-center text-[14px] text-gray-500" data-resend></div></div>
+        </form>
+      </section>
+      <section class="view gap-[32px] hidden" data-view="forgot-password" data-step="2">
+        <div class="flex flex-col gap-[20px]"><h1 class="font-geist font-light text-[44px] leading-[1.05] tracking-tight">Crie uma <span class="cb-gradient-text">nova senha</span></h1><p class="text-[16px] leading-[1.62] text-gray-400 font-light">Escolha uma senha diferente das que você já usou.</p></div>
+        <form class="flex flex-col gap-[28px]" novalidate data-form="forgot-password">
+          <div class="flex flex-col gap-[16px]">
+            <div class="flex flex-col gap-[8px]"><label class="lbl" for="n-pass">Nova senha</label><div class="f-wrap"><iconify-icon class="f-ic" icon="lucide:lock" width="18"></iconify-icon><input class="f-input !pr-16" id="n-pass" type="password" autocomplete="new-password" placeholder="••••••••" data-pass><button type="button" class="absolute top-1/2 right-2 -translate-y-1/2 h-9 px-3 rounded-lg text-[12px] font-bold text-gray-500 hover:text-white transition-colors" data-eye-text aria-label="Mostrar senhas">Mostrar</button></div><div class="f-err-slot"></div><div data-rules></div></div>
+            <div class="flex flex-col gap-[8px]"><label class="lbl" for="n-conf">Confirmar senha</label><div class="f-wrap"><iconify-icon class="f-ic" icon="lucide:lock" width="18"></iconify-icon><input class="f-input" id="n-conf" type="password" autocomplete="new-password" placeholder="••••••••" data-confirm></div><div class="f-err-slot"></div></div>
+          </div>
+          <button type="submit" class="shiny-cta full focus:outline-none" disabled data-ripple><span class="font-geist label">Redefinir senha</span></button>
+        </form>
+      </section>
+      <section class="view gap-[36px] hidden" data-view="forgot-done">
+        <div class="check-ring"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>
+        <div class="flex flex-col gap-[20px]"><h1 class="font-geist font-light text-[44px] leading-[1.05] tracking-tight">Senha <span class="cb-gradient-text">redefinida</span></h1><p class="text-[16px] leading-[1.62] text-gray-400 font-light">Sua senha foi alterada. Por segurança, encerramos as sessões abertas em outros dispositivos.</p></div>
+        <button class="shiny-cta full focus:outline-none" data-go="login" data-ripple><span class="font-geist label">Ir para o login</span></button>
+      </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ DIREITA: painel visual ============ -->
+  <div data-theme="dark" class="text-white relative hidden lg:flex items-center justify-center overflow-hidden p-10">
+    <div class="cb-bg cb-aurora"></div><div class="cb-bg cb-beams" id="beams"></div><div class="cb-bg cb-noise"></div>
+    <div class="absolute inset-0" style="background: radial-gradient(ellipse at 100% 100%, rgba(0,0,0,.7), transparent 60%)"></div>
+    <div id="stack" class="relative w-full max-w-[560px] aspect-square [animation:animationIn_1.2s_ease-out_0.4s_both]" style="perspective:1200px">
+      <svg class="absolute inset-0 w-full h-full" viewBox="0 0 560 560" fill="none" aria-hidden="true"><defs><linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#06B6D4" stop-opacity=".9"/><stop offset="1" stop-color="#2DD4BF" stop-opacity=".9"/></linearGradient><linearGradient id="hg2" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#34D399" stop-opacity=".9"/><stop offset="1" stop-color="#67E8F9" stop-opacity=".9"/></linearGradient></defs>
+        <path class="schema-line" d="M80 84C130 92 140 130 190 165" stroke="url(#hg1)" stroke-width="2"/><path class="schema-line" d="M482 70C440 92 430 130 380 165" stroke="url(#hg2)" stroke-width="2"/><path class="schema-line" d="M120 480C140 440 150 420 190 395" stroke="url(#hg1)" stroke-width="2"/><path class="schema-line" d="M470 470C450 440 420 420 380 395" stroke="url(#hg2)" stroke-width="2"/>
+        <circle class="hp-pulse" r="3.5" fill="#67e8f9"/><circle class="hp-pulse" r="3.5" fill="#6ee7b7"/><circle class="hp-pulse" r="3.5" fill="#22d3ee"/><circle class="hp-pulse" r="3.5" fill="#34d399"/></svg>
+      <div data-depth="34" class="absolute left-[3%] top-[5%]"><div class="orb-float relative w-24 h-24 rounded-full border border-white/10 bg-gradient-to-br from-white/10 to-white/[0.02] backdrop-blur-xl flex items-center justify-center"><div class="absolute inset-2.5 rounded-full border border-cyan-400/20"></div><iconify-icon icon="solar:layers-linear" width="30" class="text-cyan-300"></iconify-icon></div></div>
+      <div data-depth="26" class="absolute right-[4%] top-[2%]"><div class="orb-float-delay relative w-20 h-20 rounded-full border border-white/10 bg-gradient-to-br from-white/10 to-white/[0.02] backdrop-blur-xl flex items-center justify-center"><div class="absolute inset-2 rounded-full border border-emerald-400/20"></div><iconify-icon icon="solar:shield-linear" width="26" class="text-emerald-300"></iconify-icon></div></div>
+      <div data-depth="40" class="absolute left-[8%] bottom-[2%]"><div class="orb-float-delay-2 relative w-16 h-16 rounded-full border border-white/10 bg-gradient-to-br from-white/10 to-white/[0.02] backdrop-blur-xl flex items-center justify-center"><iconify-icon icon="solar:chart-linear" width="22" class="text-teal-300"></iconify-icon></div></div>
+      <div data-depth="12" class="absolute inset-x-[9%] top-[24%]">
+        <div id="tilt" class="relative rounded-3xl p-[1px] bg-gradient-to-b from-white/25 via-white/5 to-transparent shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)]">
+          <div id="spot" class="relative overflow-hidden rounded-3xl bg-[#0A0B0E]/85 backdrop-blur-xl p-6 border border-white/5">
+            <div class="absolute -top-16 -right-10 w-48 h-48 rounded-full bg-cyan-500/15 blur-3xl"></div><div class="absolute -bottom-16 -left-10 w-48 h-48 rounded-full bg-emerald-500/15 blur-3xl"></div>
+            <div class="relative flex items-center justify-between mb-5"><span class="text-[11px] uppercase tracking-[0.2em] text-gray-500">Saldo consolidado</span><span class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-400 font-medium"><span class="relative flex h-1.5 w-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span></span>ao vivo</span></div>
+            <div class="relative flex items-end gap-3 mb-6"><div class="font-geist font-light text-[2.6rem] leading-none tracking-tight" style="font-variant-numeric:tabular-nums"><span class="text-xl text-neutral-500 mr-1">R$</span><span id="metric" class="cb-gradient-text">0,00</span></div><span class="mb-1 flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-md px-2 py-1"><iconify-icon icon="lucide:arrow-up-right" width="11"></iconify-icon>12,5%</span></div>
+            <div class="relative flex items-end gap-1.5 h-16 mb-5" id="bars"></div>
+            <div class="relative space-y-2.5"><div class="h-2 rounded-full bg-white/5 overflow-hidden"><div class="bar-fill h-full w-[72%] bg-gradient-to-r from-cyan-500/70 to-teal-500/70 rounded-full"></div></div><div class="h-2 rounded-full bg-white/5 overflow-hidden"><div class="bar-fill h-full w-[48%] bg-gradient-to-r from-teal-500/70 to-emerald-500/70 rounded-full"></div></div></div>
+          </div>
+        </div>
+      </div>
+      <div data-depth="46" class="absolute left-[-2%] bottom-[10%]"><div class="stat-card rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-md w-40"><div class="text-[10px] uppercase tracking-[0.2em] text-gray-500 mb-3">Metas</div><div class="text-2xl font-geist font-light tracking-tight">8/10</div><div class="text-xs text-emerald-400">no caminho</div></div></div>
+      <div data-depth="52" class="absolute right-[-2%] bottom-[4%]"><div class="stat-card rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-md w-52"><div class="text-[10px] uppercase tracking-[0.2em] text-gray-500 mb-2">Log</div><div class="font-mono text-[11px] text-slate-400 h-8 leading-4 overflow-hidden cb-cursor" id="term"></div></div></div>
+    </div>
+    <div class="absolute left-10 bottom-24 right-10 flex items-end justify-between">
+      <div><p class="font-geist text-2xl font-light tracking-tight" id="cap-t">Suas finanças, com luz própria.</p><p class="text-sm text-gray-500 mt-1" id="cap-s">Tudo em um só lugar, claro como deveria ser.</p></div>
+      <div class="flex items-center gap-2 text-[11px] uppercase tracking-[0.2em] text-gray-500"><iconify-icon icon="solar:shield-linear" width="14" class="cb-acc"></iconify-icon>Protótipo de design</div>
+    </div>
+  </div>
+</div>
+
+<!-- dock: navegar entre as telas do protótipo -->
+<div data-theme="dark" class="text-white fixed bottom-5 left-1/2 -translate-x-1/2 z-50 max-w-[96vw] overflow-x-auto [animation:animationIn_1s_ease-out_1s_both]" style="scrollbar-width:none">
+  <div id="dock" class="relative flex items-center gap-1 p-1 rounded-full bg-black/70 backdrop-blur-xl border border-white/10 text-[11px] font-geist font-medium text-gray-400 whitespace-nowrap shadow-[0_10px_40px_-10px_rgba(0,0,0,.9)]"><span id="dock-thumb"></span></div>
+</div>
+<style>.tnum{font-variant-numeric:tabular-nums}</style><script>var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; var STATE = { intro: 0, burst: 0, scroll: 0, mix: 0.35 };
+var VS = 'attribute vec2 position; void main(){ gl_Position = vec4(position, 0.0, 1.0); }';
+var FS = `
+  precision highp float;
+  uniform vec2 u_resolution; uniform float u_time; uniform vec2 u_mouse;
+  uniform float u_intro; uniform float u_burst; uniform float u_scroll; uniform float u_mix;
+  float random(float n) { return fract(sin(n) * 43758.5453123); }
+  void main() {
+      vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+      vec2 p = uv;
+      vec2 center = vec2(0.55, 0.48);
+      vec2 mouse = u_mouse / u_resolution.xy;
+      mouse.y = 1.0 - mouse.y;
+      vec3 color = vec3(0.0);
+      vec3 gA = mix(vec3(0.02, 0.12, 0.15), vec3(0.02, 0.14, 0.10), u_mix);
+      vec3 gB = mix(vec3(0.02, 0.10, 0.12), vec3(0.01, 0.11, 0.08), u_mix);
+      float bgGlow = max(0.0, 1.0 - distance(p, vec2(-0.1, 0.5)));
+      color += gA * pow(bgGlow, 2.0) * 0.5 * u_intro;
+      float rightGlow = max(0.0, 1.0 - distance(p, vec2(1.08, 0.35)));
+      color += gB * pow(rightGlow, 2.0) * 0.35;
+      float particleNoise = fract(sin(dot(p + u_time * 0.015, vec2(12.9898, 78.233))) * 43758.5453);
+      color += vec3(0.6, 0.8, 1.0) * pow(particleNoise, 90.0) * 0.2 * u_intro;
+      float radial = distance(p, center);
+      float radialBurst = smoothstep(0.55, 0.0, radial);
+      color += vec3(0.05, 0.15, 0.18) * radialBurst * 0.4 * u_burst;
+      float ring1 = abs(radial - (0.08 + u_burst * 0.26));
+      float ring2 = abs(radial - (0.18 + u_burst * 0.32));
+      float burstRing = smoothstep(0.035, 0.0, ring1) + smoothstep(0.05, 0.0, ring2);
+      color += mix(vec3(0.40, 0.90, 0.95), vec3(0.45, 0.95, 0.75), u_mix) * burstRing * 0.22 * u_burst;
+      float globalDriftY = sin(p.x * 2.0 - u_time * 0.4) * 0.15;
+      float globalDriftX = cos(p.y * 1.5 + u_time * 0.3) * 0.05;
+      p.y += globalDriftY * p.x;
+      p.x += globalDriftX; p.x = max(p.x, 0.0);
+      p.y += sin((p.x + u_scroll * 0.65) * 8.0) * 0.015 * u_burst;
+      float lineCount = 45.0;
+      vec3 colDeepAqua = mix(vec3(0.05, 0.60, 0.65), vec3(0.02, 0.59, 0.41), u_mix);
+      vec3 colTeal = mix(vec3(0.10, 0.85, 0.75), vec3(0.20, 0.83, 0.60), u_mix);
+      vec3 colBrightCyan = mix(vec3(0.20, 0.95, 0.85), vec3(0.43, 0.91, 0.72), u_mix);
+      for(float i = 0.0; i < 45.0; i++) {
+          float seed = i / lineCount;
+          float speed = 0.05 + random(seed) * 0.1;
+          float phase = seed * 6.2831;
+          float startY = 0.5;
+          float strandDelay = random(seed + 5.0) * 0.4;
+          float localIntro = clamp((u_intro - strandDelay) * 1.6, 0.0, 1.0);
+          localIntro = localIntro * localIntro * (3.0 - 2.0 * localIntro);
+          float spread = pow(p.x, 1.2) * 0.7 * localIntro;
+          float wave1 = sin(p.x * (1.8 + random(seed)*1.2) - u_time * speed + phase);
+          float wave2 = cos(p.x * 2.5 + u_time * speed * 0.7 - phase * 1.1);
+          float explosionWave = sin((p.x * 10.0) - u_time * 2.0 + seed * 14.0) * 0.08 * u_burst * pow(p.x, 1.4);
+          float yPos = startY + (wave1 * 0.5 + wave2 * 0.3) * spread + explosionWave;
+          vec2 linePoint = vec2(p.x, yPos);
+          float distToMouse = distance(linePoint, mouse);
+          float hoverInfluence = smoothstep(0.4, 0.0, distToMouse);
+          float dy = mouse.y - yPos;
+          float ripple = sin(distToMouse * 12.0 - u_time * 3.0) * 0.03 * hoverInfluence;
+          yPos += dy * hoverInfluence * 0.4 * localIntro + ripple;
+          float centerPush = smoothstep(0.38, 0.0, distance(vec2(p.x, yPos), center));
+          yPos += (yPos - center.y) * centerPush * 0.45 * u_burst;
+          float distToLine = abs(p.y - yPos);
+          float thickness = 0.001 + p.x * 0.005 + u_burst * 0.002;
+          float intensity = 0.0007 / (distToLine + thickness);
+          float edgeFade = smoothstep(1.0, 0.1, p.x);
+          float lengthFade = smoothstep(u_intro * 1.5, (u_intro * 1.5) - 0.35, p.x);
+          vec3 lineColor = mix(colDeepAqua, colTeal, random(seed + 1.0));
+          lineColor = mix(lineColor, colBrightCyan, random(seed + 2.0) * 0.4);
+          lineColor += vec3(0.4, 0.9, 1.0) * centerPush * u_burst * 0.7;
+          float coreGlow = smoothstep(0.015, 0.0, distToLine);
+          lineColor += vec3(0.8, 0.9, 1.0) * coreGlow * 0.5;
+          color += lineColor * intensity * edgeFade * lengthFade * localIntro;
+      }
+      gl_FragColor = vec4(color, 1.0);
+  }`;
+var FLOWS = [];
+function flowField(canvas, st, box) {
+  var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return { start: function () {}, stop: function () {} };
+  function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+  var pa = gl.getAttribLocation(pr, 'position'); gl.enableVertexAttribArray(pa); gl.vertexAttribPointer(pa, 2, gl.FLOAT, false, 0, 0);
+  var U = {}; ['u_resolution', 'u_time', 'u_mouse', 'u_intro', 'u_burst', 'u_scroll', 'u_mix'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+  var scale = box ? 1 : .55;
+  var mx = innerWidth / 2, my = innerHeight / 2, tx = mx, ty = my;
+  window.addEventListener('pointermove', function (e) {
+    if (!box) { tx = e.clientX; ty = e.clientY; return; }
+    var r = canvas.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top;
+  }, { passive: true });
+  function resize() {
+    var w = box ? canvas.clientWidth : innerWidth, h = box ? canvas.clientHeight : innerHeight;
+    canvas.width = Math.max(2, Math.round(w * scale)); canvas.height = Math.max(2, Math.round(h * scale)); gl.viewport(0, 0, canvas.width, canvas.height);
+    if (reduced) draw(performance.now());
+  }
+  window.addEventListener('resize', resize);
+  var t0 = performance.now(), raf = 0, running = false;
+  function draw(time) {
+    mx += (tx - mx) * .04; my += (ty - my) * .04;
+    gl.uniform2f(U.u_resolution, canvas.width, canvas.height); gl.uniform1f(U.u_time, (time - t0) * 1e-3);
+    gl.uniform2f(U.u_mouse, mx * scale, my * scale);
+    gl.uniform1f(U.u_intro, reduced ? 1 : st.intro); gl.uniform1f(U.u_burst, st.burst); gl.uniform1f(U.u_scroll, st.scroll); gl.uniform1f(U.u_mix, STATE.mix);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+  function loop(time) { draw(time); raf = requestAnimationFrame(loop); }
+  var api = {
+    start: function () { if (running) return; running = true; resize(); if (reduced) draw(performance.now()); else raf = requestAnimationFrame(loop); },
+    stop: function () { running = false; cancelAnimationFrame(raf); }, isRunning: function () { return running; }
+  };
+  FLOWS.push(api); return api;
+}
+document.addEventListener('visibilitychange', function () { FLOWS.forEach(function (f) { if (document.hidden) { f._was = f.isRunning(); f.stop(); } else if (f._was) f.start(); }); });
+function burst(st) { if (reduced) return; gsap.killTweensOf(st, 'burst'); gsap.fromTo(st, { burst: 0 }, { burst: 1, duration: .9, ease: 'power2.out', yoyo: true, repeat: 1 }); }
+</script>
+
+<script>
+/* =====================================================================
+   walletwise · app de design (sem backend, sem autenticação real)
+   ===================================================================== */
+var app = (function () {
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* ---------- fundo WebGL (mesmo shader do comb2) ---------- */
+  gsap.to(STATE, { intro: 1, duration: 3.5, ease: 'power2.inOut' });
+  var bg = flowField($('#bg-canvas'), STATE, false); bg.start();
+  addEventListener('scroll', function () { STATE.scroll = scrollY / innerHeight; }, { passive: true });
+  (function beams() { var s = ''; for (var i = 0; i < 12; i++) s += '<i style="left:' + (6 + i * 8 + (i % 3) * 2) + '%;--d:' + (6 + (i * 7) % 6) + 's;--dl:-' + ((i * 3.7) % 10).toFixed(1) + 's"></i>'; $('#beams').innerHTML = s; })();
+
+  /* ---------- painel visual ---------- */
+  function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+  (function metric() { var el = $('#metric'); (function cycle() { var t0 = performance.now(); el.style.opacity = 1; (function step(now) { var p = Math.min((now - t0) / 2000, 1); el.textContent = (384920.5 * easeOutQuart(p)).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); if (p < 1) return requestAnimationFrame(step); setTimeout(function () { el.style.transition = 'opacity .5s'; el.style.opacity = 0; setTimeout(function () { el.style.transition = ''; cycle(); }, 600); }, 3000); })(t0); })(); })();
+  $('#bars').innerHTML = Array.apply(null, Array(14)).map(function (_, i) { return '<div class="flex-1 rounded-md bg-gradient-to-t ' + (i === 9 ? 'from-emerald-500 to-emerald-300' : 'from-cyan-600 to-emerald-400') + ' animate-bar-loop" style="height:' + (30 + (i * 53) % 70) + '%;animation-delay:' + i * 100 + 'ms"></div>'; }).join('');
+  var lines = ['> verificando sessão...', '> criptografia ponta a ponta', '> nenhum dado é armazenado', '> status: ok 200 · 18ms'], term = $('#term');
+  (function type(li, ci) { var l = lines[li]; term.textContent = l.slice(0, ci); if (ci < l.length) return setTimeout(function () { type(li, ci + 1); }, 30 + Math.random() * 25); setTimeout(function () { type((li + 1) % lines.length, 0); }, 1800); })(0, 0);
+  gsap.to($$('#stack .schema-line'), { strokeDashoffset: 0, duration: 1.6, stagger: .15, ease: 'power2.out', delay: .8 });
+  $$('#stack .hp-pulse').forEach(function (c, i) { var p = $$('#stack path.schema-line')[i], L = p.getTotalLength(), o = { t: 0 }; gsap.to(o, { t: 1, duration: 2.4 + i * .4, repeat: -1, ease: 'none', delay: 1.4 + i * .3, onUpdate: function () { var pt = p.getPointAtLength(o.t * L); c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); } }); });
+  $$('.bar-fill').forEach(function (f) { gsap.fromTo(f, { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, duration: 1.2, ease: 'power3.out', delay: 1 }); });
+  $$('.stat-card').forEach(function (c, i) { gsap.to(c, { y: i % 2 ? -18 : -10, repeat: -1, yoyo: true, duration: 2.8 + i * .2, ease: 'sine.inOut' }); });
+  var layers = $$('[data-depth]').map(function (el) { return { qx: gsap.quickTo(el, 'x', { duration: .9, ease: 'power3.out' }), qy: gsap.quickTo(el, 'y', { duration: .9, ease: 'power3.out' }), d: +el.getAttribute('data-depth') }; });
+  addEventListener('pointermove', function (e) { var nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5; layers.forEach(function (l) { l.qx(-nx * l.d); l.qy(-ny * l.d); }); });
+  (function tilt() { var el = $('#tilt'), sp = $('#spot'); el.addEventListener('pointermove', function (e) { var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; gsap.to(el, { rotateX: -y * 9, rotateY: x * 9, transformPerspective: 900, duration: .4, ease: 'power2.out' }); }); el.addEventListener('pointerleave', function () { gsap.to(el, { rotateX: 0, rotateY: 0, duration: .8, ease: 'power3.out' }); }); })();
+
+  /* ---------- utilidades ---------- */
+  function toast(msg, icon) {
+    var t = document.createElement('div');
+    t.className = 'toast flex items-center gap-3 pl-3 pr-5 py-3 rounded-2xl border border-white/10 bg-[#0A0B0E]/95 backdrop-blur-xl shadow-[0_20px_50px_-12px_rgba(0,0,0,.8)] text-sm text-slate-200 font-geist';
+    t.innerHTML = '<span class="w-8 h-8 rounded-full bg-emerald-500/10 border border-emerald-400/25 flex items-center justify-center cb-acc"><iconify-icon icon="' + (icon || 'lucide:circle-check') + '" width="16"></iconify-icon></span>' + msg;
+    $('#toasts').appendChild(t); setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 450); }, 3200);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-ripple]'); if (!b || b.disabled) return;
+    var r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), s = document.createElement('span'); s.className = 'cb-ripple-dot';
+    s.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px'; b.appendChild(s); setTimeout(function () { s.remove(); }, 750);
+  });
+  function setBusy(btn, busy, text) {
+    var l = $('.label', btn); if (!btn._t) btn._t = l.textContent;
+    btn.disabled = busy; l.textContent = busy ? text : btn._t;
+    var sp = $('.sp', btn); if (busy && !sp) { btn.insertAdjacentHTML('afterbegin', '<iconify-icon class="sp cb-spin" icon="lucide:loader-circle" width="18"></iconify-icon>'); } else if (!busy && sp) sp.remove();
+  }
+  function maskEmail(e) { var p = e.split('@'); return p.length < 2 ? e : p[0].charAt(0) + '•••@' + p[1]; }
+
+  /* ---------- validação ---------- */
+  var RULES = [['Pelo menos 8 caracteres', function (p) { return p.length >= 8; }], ['Uma letra maiúscula', function (p) { return /[A-Z]/.test(p); }], ['Um número', function (p) { return /\d/.test(p); }], ['No máximo 128 caracteres', function (p) { return p.length <= 128; }]];
+  function check(input) {
+    var v = input.getAttribute('data-v') || '', val = input.value.trim();
+    if (v === 'email') return !val ? 'Informe seu e-mail.' : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val) ? '' : 'Informe um e-mail válido.';
+    if (v === 'name') return val.length >= 2 ? '' : 'Informe seu nome completo.';
+    if (v.indexOf('required:') === 0) return val ? '' : v.slice(9);
+    if (input.hasAttribute('data-pass')) { var f = RULES.filter(function (r) { return !r[1](input.value); })[0]; return f ? 'A senha precisa atender a todas as regras.' : ''; }
+    if (input.hasAttribute('data-confirm')) { var pw = $('[data-pass]', input.closest('form')).value; return !input.value ? 'Confirme sua senha.' : input.value !== pw ? 'As senhas não coincidem.' : ''; }
+    return '';
+  }
+  function slot(input) { return $('.f-err-slot', input.closest('.flex-col')); }
+  function showErr(input, msg) {
+    input.setAttribute('aria-invalid', msg ? 'true' : 'false'); input.classList.toggle('ok', !msg && !!input.value);
+    var s = slot(input); s.innerHTML = msg ? '<p class="f-err" role="alert"><iconify-icon icon="lucide:triangle-alert" width="14"></iconify-icon>' + msg + '</p>' : '';
+  }
+  function validateForm(form) { var bad = null; $$('.f-input', form).forEach(function (i) { var m = check(i); showErr(i, m); if (m && !bad) bad = i; }); if (bad) { bad.focus(); gsap.fromTo(form, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1,.3)' }); } return !bad; }
+
+  /* ---------- regras de senha + olho ---------- */
+  $$('[data-rules]').forEach(function (host) {
+    host.innerHTML = '<div class="strength flex gap-1.5 pt-2"><i></i><i></i><i></i><i></i></div><ul class="flex flex-col gap-[7px] pt-3">' + RULES.map(function (r) { return '<li class="rule"><span class="dot">✓</span>' + r[0] + '</li>'; }).join('') + '</ul>';
+    var form = host.closest('form'), inp = $('[data-pass]', form), conf = $('[data-confirm]', form), sub = $('button[type=submit]', form), isReset = form.getAttribute('data-form') === 'forgot-password';
+    function upd() {
+      var met = RULES.map(function (r) { return r[1](inp.value); }); $$('.rule', host).forEach(function (li, i) { li.classList.toggle('met', met[i]); });
+      var n = met.filter(Boolean).length - (met[3] ? 1 : 0), col = ['#f43f5e', '#fbbf24', '#2dd4bf', '#34d399'][Math.max(0, Math.min(3, n)) ];
+      $$('.strength i', host).forEach(function (b, i) { var on = inp.value && i < Math.max(1, n + 0); b.style.background = on ? col : ''; b.style.boxShadow = on ? '0 0 8px ' + col : ''; });
+      if (isReset) { var ok = met.every(Boolean) && inp.value === conf.value; sub.disabled = !ok; if (conf.value) showErr(conf, check(conf)); }
+    }
+    inp.addEventListener('input', upd); if (conf) conf.addEventListener('input', function () { if (conf.value) showErr(conf, check(conf)); upd(); }); upd();
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-eye]');
+    if (b) { var i = $('input', b.parentNode), show = i.type === 'password'; i.type = show ? 'text' : 'password'; $('iconify-icon', b).setAttribute('icon', show ? 'lucide:eye-off' : 'lucide:eye'); return; }
+    var t = e.target.closest('[data-eye-text]');
+    if (t) { var f = t.closest('form'), sh = $('input', t.parentNode).type === 'password'; $$('.f-input', f).forEach(function (i) { i.type = sh ? 'text' : 'password'; }); t.textContent = sh ? 'Ocultar' : 'Mostrar'; }
+  });
+  $$('.f-input[data-v]').forEach(function (i) { i.addEventListener('blur', function () { if (i.value) showErr(i, check(i)); }); i.addEventListener('input', function () { if (i.getAttribute('aria-invalid') === 'true') showErr(i, check(i)); }); });
+
+  /* ---------- OTP ---------- */
+  var resendTimers = [];
+  $$('[data-otp]').forEach(function (box) {
+    box.innerHTML = [0, 1, 2, 3, 4, 5].map(function (i) { return '<input inputmode="numeric" maxlength="1" autocomplete="' + (i ? 'off' : 'one-time-code') + '" aria-label="Dígito ' + (i + 1) + '">'; }).join('');
+    var ins = $$('input', box), form = box.closest('form'), sub = $('button[type=submit]', form);
+    function code() { return ins.map(function (i) { return i.value; }).join(''); }
+    function sync() { ins.forEach(function (i) { i.classList.toggle('filled', !!i.value); }); sub.disabled = code().length < 6; box.classList.remove('bad'); $('.f-err-slot', box.parentNode).innerHTML = ''; if (code().length === 6) form.requestSubmit ? form.requestSubmit() : sub.click(); }
+    ins.forEach(function (inp, idx) {
+      inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, '').slice(-1); if (inp.value && ins[idx + 1]) ins[idx + 1].focus(); sync(); });
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Backspace' && !inp.value && ins[idx - 1]) { ins[idx - 1].focus(); ins[idx - 1].value = ''; sync(); } if (e.key === 'ArrowLeft' && ins[idx - 1]) ins[idx - 1].focus(); if (e.key === 'ArrowRight' && ins[idx + 1]) ins[idx + 1].focus(); });
+      inp.addEventListener('focus', function () { inp.select(); });
+      inp.addEventListener('paste', function (e) { var d = (e.clipboardData.getData('text') || '').replace(/\D/g, '').slice(0, 6); if (!d) return; e.preventDefault(); d.split('').forEach(function (c, i) { ins[i].value = c; }); (ins[Math.min(d.length, 5)]).focus(); sync(); });
+    });
+    box._reset = function () { ins.forEach(function (i) { i.value = ''; }); sync(); box.classList.remove('bad'); };
+    box._code = code; box._ins = ins;
+  });
+  function startResend(view) {
+    var host = $('[data-resend]', view); if (!host) return; clearInterval(resendTimers[0]); var s = 30;
+    function paint() { if (s > 0) host.innerHTML = 'Não recebeu? Reenviar em <span class="font-geist tnum text-gray-300">0:' + (s < 10 ? '0' : '') + s + '</span>'; else host.innerHTML = '<button type="button" class="link">Reenviar código</button>'; }
+    paint(); resendTimers[0] = setInterval(function () { if (s > 0) { s--; paint(); } else clearInterval(resendTimers[0]); }, 1000);
+    host.onclick = function (e) { if (e.target.closest('button')) { toast('Novo código enviado para ' + maskEmail(state.email)); $('[data-otp]', view)._reset(); $('[data-otp]', view)._ins[0].focus(); s = 30; startResend(view); } };
+  }
+
+  /* ---------- roteador ---------- */
+  var state = { email: 'voce@exemplo.com' };
+  var CAPS = {
+    login: ['Suas finanças, com luz própria.', 'Tudo em um só lugar, claro como deveria ser.'], register: ['Comece em menos de um minuto.', 'Crie sua conta e organize cada centavo.'],
+    verify: ['Falta só um passo.', 'Confirmar o e-mail mantém sua conta protegida.'], 'verify-done': ['Bem-vindo a bordo.', 'Sua conta está pronta para brilhar.'],
+    'forgot-email': ['Acontece com todo mundo.', 'Recupere o acesso com um código de 6 dígitos.'], 'forgot-code': ['Confira sua caixa de entrada.', 'O código expira em 10 minutos.'],
+    'forgot-password': ['Uma senha nova, mais forte.', 'Quanto mais regras atendidas, mais segura.'], 'forgot-done': ['Tudo certo por aqui.', 'Suas outras sessões foram encerradas.']
+  };
+  var DOCK = [['login', 'Entrar'], ['register', 'Criar conta'], ['verify', 'Confirmar e-mail'], ['forgot-email', 'Esqueci · e-mail'], ['forgot-code', 'Esqueci · código'], ['forgot-password', 'Nova senha'], ['forgot-done', 'Concluído']];
+  var dock = $('#dock');
+  dock.insertAdjacentHTML('beforeend', DOCK.map(function (d) { return '<button data-dock="' + d[0] + '" class="px-3.5 py-2 rounded-full hover:text-white">' + d[1] + '</button>'; }).join(''));
+  dock.addEventListener('click', function (e) { var b = e.target.closest('[data-dock]'); if (b) go(b.getAttribute('data-dock')); });
+  var cur = null;
+  function show(name) {
+    var v = $('[data-view="' + name + '"]') ? name : 'login'; cur = v;
+    $$('.view').forEach(function (s) { s.classList.toggle('hidden', s.getAttribute('data-view') !== v); });
+    var view = $('[data-view="' + v + '"]'), st = view.getAttribute('data-step'), sp = $('#step');
+    if (st !== null) { sp.classList.remove('hidden'); sp.classList.add('flex'); sp.setAttribute('aria-valuenow', +st + 1); sp.setAttribute('aria-label', 'Etapa ' + (+st + 1) + ' de 3'); $$('i', sp).forEach(function (i, n) { i.classList.toggle('on', n <= +st); }); } else { sp.classList.add('hidden'); sp.classList.remove('flex'); }
+    $$('[data-email-mask]', view).forEach(function (m) { m.textContent = maskEmail(state.email); });
+    $$('[data-otp]', view).forEach(function (o) { o._reset(); setTimeout(function () { o._ins[0].focus({ preventScroll: true }); }, 350); });
+    startResend(view);
+    var c = CAPS[v]; if (c) { gsap.fromTo(['#cap-t', '#cap-s'], { opacity: 0, y: 12, filter: 'blur(6px)' }, { opacity: 1, y: 0, filter: 'blur(0px)', duration: .7, stagger: .08, ease: 'power3.out' }); $('#cap-t').textContent = c[0]; $('#cap-s').textContent = c[1]; }
+    var th = $('#dock-thumb'), b = $('[data-dock="' + v + '"]', dock);
+    $$('[data-dock]', dock).forEach(function (x) { x.classList.toggle('text-white', x === b); }); if (b) { th.style.width = b.offsetWidth + 'px'; th.style.left = b.offsetLeft + 'px'; b.scrollIntoView({ inline: 'center', block: 'nearest' }); }
+    var f = $('.f-input', view); if (f) setTimeout(function () { f.focus({ preventScroll: true }); }, 350);
+  }
+  function go(name) { if (location.hash.slice(1) === name) show(name); else location.hash = name; }
+  addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+  document.addEventListener('click', function (e) { var g = e.target.closest('[data-go]'); if (g) { e.preventDefault(); go(g.getAttribute('data-go')); } });
+  addEventListener('resize', function () { if (cur) { var b = $('[data-dock="' + cur + '"]', dock), th = $('#dock-thumb'); th.style.width = b.offsetWidth + 'px'; th.style.left = b.offsetLeft + 'px'; } });
+
+  /* ---------- envio dos formulários (simulado) ---------- */
+  document.addEventListener('submit', function (e) {
+    var form = e.target, kind = form.getAttribute('data-form'); if (!kind) return; e.preventDefault();
+    var btn = $('button[type=submit]', form);
+    if (kind === 'otp') {
+      var box = $('[data-otp]', form), code = box._code(); if (code.length < 6 || btn.disabled && !box._busy) { if (code.length < 6) return; }
+      if (box._busy) return; box._busy = true; setBusy(btn, true, 'Verificando…');
+      setTimeout(function () {
+        box._busy = false; setBusy(btn, false);
+        if (code === '000000') { box.classList.add('bad'); $('.f-err-slot', box.parentNode).innerHTML = '<p class="f-err" role="alert"><iconify-icon icon="lucide:triangle-alert" width="14"></iconify-icon>Código incorreto. Confira o e-mail e tente novamente.</p>'; box._ins[5].focus(); btn.disabled = true; }
+        else go(form.getAttribute('data-next'));
+      }, 1000); return;
+    }
+    if (!validateForm(form)) return;
+    var email = $('input[type=email]', form); if (email) state.email = email.value.trim();
+    var labels = { login: 'Entrando…', register: 'Criando conta…', 'forgot-email': 'Enviando…', 'forgot-password': 'Salvando…' };
+    setBusy(btn, true, labels[kind]);
+    setTimeout(function () {
+      setBusy(btn, false);
+      if (kind === 'login') {
+        var pass = $('#l-pass').value;
+        if (/naoverificado/i.test(state.email)) return go('verify');
+        if (pass === 'errada') { $('.form-err', form).innerHTML = '<p class="f-err" role="alert"><iconify-icon icon="lucide:triangle-alert" width="14"></iconify-icon>E-mail ou senha incorretos.</p>'; gsap.fromTo(form, { x: -8 }, { x: 0, duration: .5, ease: 'elastic.out(1,.3)' }); return; }
+        $('.form-err', form).innerHTML = ''; toast('Login simulado: este protótipo é só design.', 'lucide:sparkle');
+      }
+      if (kind === 'register') go('verify');
+      if (kind === 'forgot-email') go('forgot-code');
+      if (kind === 'forgot-password') go('forgot-done');
+    }, 1100);
+  });
+  $$('[data-google]').forEach(function (b) { b.addEventListener('click', function () { b.disabled = true; var t = b.lastChild.textContent; b.lastChild.textContent = ' Conectando…'; setTimeout(function () { b.disabled = false; b.lastChild.textContent = t; toast('Google simulado: nenhuma conta foi acessada.', 'lucide:sparkle'); }, 1200); }); });
+
+  show(location.hash.slice(1) || "login"); var fix = function () { dispatchEvent(new Event("resize")); }; addEventListener("load", fix); if (document.fonts) document.fonts.ready.then(fix);
+  return { go: go, show: show };
+})();
+</script>
+</body>
+</html>

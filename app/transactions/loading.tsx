@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 function SummaryCard() {
   return (
-    <div className="flex flex-col gap-[7px] rounded-[12px] border border-ww-border bg-ww-card p-[22px]">
+    <div className="flex flex-col gap-[7px] card p-[22px]">
       <Skeleton className="h-[18px] w-[92px]" />
       <Skeleton className="h-[30px] w-[168px]" />
       <Skeleton className="h-4 w-[136px]" />
@@ -45,7 +45,7 @@ function TableRow() {
 
 export default function Loading() {
   return (
-    <div className="font-mulish grid min-h-screen grid-cols-[248px_1fr] bg-ww-bg text-ww-text max-[767px]:grid-cols-1">
+    <div className="relative z-10 font-body grid min-h-screen grid-cols-[248px_1fr] text-ww-text max-[767px]:grid-cols-1">
       <SidebarSkeleton active="/transactions" />
 
       <main className="flex min-w-0 flex-col gap-8 px-12 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-7 max-[767px]:pb-12">
@@ -99,7 +99,7 @@ export default function Loading() {
             </div>
           </div>
 
-          <div className="overflow-hidden overflow-x-auto rounded-[12px] border border-ww-border bg-ww-card max-[767px]:overflow-x-visible">
+          <div className="overflow-hidden overflow-x-auto card max-[767px]:overflow-x-visible">
             <div
               className={`${TRANSACTIONS_GRID} items-center border-b border-ww-border-soft px-6 py-[15px] max-[767px]:hidden`}
             >

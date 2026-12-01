@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { currentMonth } from "@/lib/transaction-filters";
 import type { ChartScope } from "@/lib/dashboard-filters";
 
@@ -15,29 +16,6 @@ export function shortMonth(month: string) {
 
 const MONTH_CELLS = Array.from({ length: 12 }, (_, index) => index);
 
-function CalendarIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-[13px]" aria-hidden>
-      <rect
-        x="3"
-        y="5"
-        width="18"
-        height="16"
-        rx="2.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      <path
-        d="M3 10h18M8 3v4M16 3v4"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 /**
  * The month-range popover shared by both charts: a 4×3 grid of one year, where
  * two clicks set the ends of the range. The first click parks a pending start
@@ -46,12 +24,10 @@ function CalendarIcon() {
 export function MonthRangePicker({
   scope,
   label,
-  width = 216,
   onChange,
 }: {
   scope: ChartScope;
   label: string;
-  width?: number;
   onChange: (scope: ChartScope) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -89,9 +65,9 @@ export function MonthRangePicker({
         aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => (open ? close() : setOpen(true))}
-        className="flex cursor-pointer items-center gap-2 rounded-[10px] border border-ww-border bg-ww-subtle px-2.5 py-1.5 text-[12px] font-bold text-ww-text-2 hover:border-ww-border-hover hover:text-ww-text"
+        className="flex items-center gap-2 whitespace-nowrap rounded-[10px] border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] font-bold text-gray-300 transition-colors hover:border-white/25 hover:text-white"
       >
-        <CalendarIcon />
+        <Calendar size={13} aria-hidden />
         {label}
       </button>
 
@@ -102,28 +78,25 @@ export function MonthRangePicker({
           <div
             role="dialog"
             aria-label="Escolher intervalo de meses"
-            style={{ width, boxShadow: "0 14px 32px var(--ww-shadow)" }}
-            className="absolute top-[calc(100%+6px)] right-0 z-40 flex flex-col gap-2.5 rounded-[12px] border border-ww-border-hover bg-ww-card p-3"
+            className="pop"
           >
-            <div className="flex items-center justify-between">
+            <div className="mb-3 flex items-center justify-between">
               <button
                 type="button"
                 aria-label="Ano anterior"
                 onClick={() => setYear((value) => value - 1)}
-                className="flex size-6 cursor-pointer items-center justify-center rounded-md text-[13px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
+                className="icon-btn"
               >
-                ‹
+                <ChevronLeft size={15} aria-hidden />
               </button>
-              <span className="text-[12px] font-extrabold text-ww-text">
-                {year}
-              </span>
+              <span className="font-geist text-sm font-semibold">{year}</span>
               <button
                 type="button"
                 aria-label="Próximo ano"
                 onClick={() => setYear((value) => value + 1)}
-                className="flex size-6 cursor-pointer items-center justify-center rounded-md text-[13px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
+                className="icon-btn"
               >
-                ›
+                <ChevronRight size={15} aria-hidden />
               </button>
             </div>
 
@@ -147,15 +120,7 @@ export function MonthRangePicker({
                     type="button"
                     disabled={future}
                     onClick={() => pick(month)}
-                    className={`rounded-[8px] py-1.5 text-[11px] font-bold capitalize ${
-                      isEnd
-                        ? "bg-ww-accent text-ww-on-accent"
-                        : inside
-                          ? "bg-ww-subtle text-ww-text-2"
-                          : future
-                            ? "cursor-not-allowed text-ww-disabled"
-                            : "cursor-pointer text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
-                    }`}
+                    className={`m capitalize ${isEnd ? "end" : inside ? "in" : ""}`}
                   >
                     {shortMonth(month)}
                   </button>
@@ -163,10 +128,10 @@ export function MonthRangePicker({
               })}
             </div>
 
-            <p className="text-[11px] text-ww-muted-2">
+            <p className="mt-3 text-center text-[11px] text-gray-500">
               {pendingStart
                 ? `De ${shortMonth(pendingStart)} até…`
-                : "Escolha o mês inicial"}
+                : "Clique em dois meses"}
             </p>
           </div>
         </>

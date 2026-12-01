@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { PencilIcon, RepeatIcon, Trash2Icon } from "lucide-react";
+import { PencilIcon, RepeatIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { TransactionFormModal } from "./transaction-form-modal";
 import { ConfirmDeleteDialog } from "./confirm-delete-dialog";
 import { TipoBadge } from "./tipo-badge";
@@ -88,15 +88,15 @@ function SortButton({
         aria-label={aria}
         title={aria}
         onClick={() => onToggle(column)}
-        className={`flex size-[22px] cursor-pointer items-center justify-center rounded-[7px] border p-0 text-[11px] leading-none transition-colors duration-150 ${
+        className={`flex size-[22px] items-center justify-center rounded-[7px] border text-[11px] leading-none transition-all duration-300 ${
           active
-            ? "border-ww-accent bg-ww-accent text-ww-on-accent"
-            : "border-ww-border bg-transparent text-ww-muted"
+            ? "border-transparent bg-gradient-to-br from-cyan-400 to-emerald-400 text-[#00110d] shadow-[0_0_14px_-2px_var(--acc)]"
+            : "border-white/10 text-gray-500 hover:border-white/30 hover:text-white"
         }`}
       >
         {glyph}
       </button>
-      <span className={active ? "text-ww-text" : "text-ww-muted"}>{label}</span>
+      <span className={active ? "text-white" : "text-gray-500"}>{label}</span>
     </div>
   );
 }
@@ -194,10 +194,10 @@ export function TransactionsTable({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setCategory(chip.value)}
-                className={`cursor-pointer rounded-full border px-[15px] py-[9px] text-[13px] font-bold ${
+                className={`rounded-full border px-[15px] py-[9px] text-[13px] font-bold transition-all duration-300 ${
                   active
-                    ? "border-ww-accent bg-ww-accent text-ww-on-accent"
-                    : "border-ww-border bg-transparent text-ww-muted"
+                    ? "border-transparent bg-gradient-to-r from-cyan-400 to-emerald-400 text-[#00110d] shadow-[0_0_18px_-4px_var(--acc)]"
+                    : "border-white/10 text-gray-400 hover:border-white/30 hover:text-white"
                 }`}
               >
                 {chip.label}
@@ -205,27 +205,35 @@ export function TransactionsTable({
             );
           })}
         </div>
-        <div className="flex w-[260px] flex-col gap-1.5">
+        <div className="flex w-[260px] flex-col gap-1.5 max-[767px]:w-full">
           <label
             htmlFor="tx-search"
-            className="text-[12px] font-semibold text-ww-text-2"
+            className="text-[12px] font-semibold text-gray-300"
           >
             Buscar
           </label>
-          <input
-            id="tx-search"
-            type="search"
-            placeholder="Descrição ou categoria"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            className="w-full rounded-[12px] border border-ww-border bg-ww-card px-[14px] py-[11px] text-[14px] text-ww-text focus:border-ww-accent focus:outline-none"
-          />
+          <div className="group relative">
+            <SearchIcon
+              size={15}
+              aria-hidden
+              className="absolute top-1/2 left-3.5 -translate-y-1/2 text-gray-500 transition-colors group-focus-within:text-[var(--acc)]"
+            />
+            <input
+              id="tx-search"
+              type="search"
+              autoComplete="off"
+              placeholder="Descrição ou categoria"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              className="f-input !py-[11px] !pl-10"
+            />
+          </div>
         </div>
       </div>
 
-      <div className="overflow-hidden overflow-x-auto rounded-[12px] border border-ww-border bg-ww-card max-[767px]:overflow-x-visible">
+      <div className="card overflow-hidden max-[767px]:overflow-visible">
         <div
-          className={`${GRID} border-b border-ww-border-soft px-6 py-[15px] text-[11px] font-bold tracking-[0.1em] text-ww-muted uppercase max-[767px]:hidden`}
+          className={`${GRID} items-center border-b border-white/[0.06] px-6 py-[15px] text-[11px] font-bold tracking-[0.1em] uppercase max-[767px]:hidden`}
         >
           <SortButton
             column="name"
@@ -233,9 +241,9 @@ export function TransactionsTable({
             sort={sort}
             onToggle={toggleSort}
           />
-          <div>Categoria</div>
-          <div className="max-[767px]:hidden">Tipo</div>
-          <div className="max-[1150px]:hidden">Método</div>
+          <div className="text-gray-500">Categoria</div>
+          <div className="text-gray-500 max-[767px]:hidden">Tipo</div>
+          <div className="text-gray-500 max-[1150px]:hidden">Método</div>
           <SortButton
             column="date"
             label="Data"
@@ -254,44 +262,49 @@ export function TransactionsTable({
           </div>
         </div>
 
-        {visible.map((row) => {
+        {visible.map((row, index) => {
           const amount = signedAmount(row);
           return (
             <div
               key={row.id}
-              className={`${GRID} items-center border-b border-ww-row-border px-6 py-[17px] hover:bg-ww-row-hover max-[767px]:px-[18px] max-[767px]:py-[15px]`}
+              className={`${GRID} items-center border-b border-white/[0.05] px-6 py-[17px] transition-colors hover:bg-white/[0.035] max-[767px]:px-[18px] max-[767px]:py-4`}
+              style={
+                index < 16
+                  ? { animation: `rowIn .5s cubic-bezier(.16,1,.3,1) ${index * 0.03}s both` }
+                  : undefined
+              }
             >
-              <div className="flex min-w-0 items-center gap-1.5 text-[14px] font-semibold text-ww-text">
+              <div className="flex min-w-0 items-center gap-1.5 text-[14px] font-semibold">
                 <span className="truncate max-[767px]:whitespace-normal">
                   {row.name}
                 </span>
                 {row.recurrentTransactionId && (
                   <RepeatIcon
                     aria-label="Transação recorrente"
-                    className="size-3.5 shrink-0 text-ww-muted"
+                    className="size-3.5 shrink-0 text-gray-500"
                   >
                     <title>Transação recorrente</title>
                   </RepeatIcon>
                 )}
               </div>
-              <div className="text-[13px] whitespace-nowrap text-ww-muted">
+              <div className="text-[13px] whitespace-nowrap text-gray-400 max-[767px]:hidden">
                 {categoryLabels[row.category]}
               </div>
               <div className="max-[767px]:hidden">
                 <TipoBadge type={row.type} />
               </div>
-              <div className="text-[13px] whitespace-nowrap text-ww-muted-2 max-[1150px]:hidden">
+              <div className="truncate text-[13px] text-gray-500 max-[1150px]:hidden max-[767px]:hidden">
                 {paymentMethodLabels[row.paymentMethod]}
               </div>
-              <div className="text-[13px] whitespace-nowrap text-ww-muted-2 tabular-nums max-[767px]:hidden">
+              <div className="tnum text-[13px] whitespace-nowrap text-gray-500 max-[767px]:hidden">
                 {formatDate(row.date)}
               </div>
               <div
-                className={`text-right text-[14px] font-bold whitespace-nowrap tabular-nums max-[767px]:col-start-2 max-[767px]:row-start-1 ${
-                  amount > 0 ? "text-ww-text" : "text-ww-muted-2"
+                className={`font-geist tnum text-right text-[14px] font-semibold whitespace-nowrap max-[767px]:col-start-2 max-[767px]:row-start-1 ${
+                  amount > 0 ? "text-emerald-300" : "text-gray-300"
                 }`}
               >
-                {amount < 0 ? "-" : "+"} {formatBRL(Math.abs(amount))}
+                {amount < 0 ? "−" : "+"} {formatBRL(Math.abs(amount))}
               </div>
 
               <div className="flex items-center justify-end gap-1.5 max-[767px]:col-start-2 max-[767px]:row-start-2">
@@ -300,7 +313,7 @@ export function TransactionsTable({
                   aria-label={`Editar ${row.name}`}
                   title="Editar"
                   onClick={() => setEditing(row)}
-                  className="flex size-[26px] cursor-pointer items-center justify-center rounded-lg text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
+                  className="icon-btn"
                 >
                   <PencilIcon className="size-[14px]" aria-hidden />
                 </button>
@@ -310,10 +323,13 @@ export function TransactionsTable({
                   aria-label={`Excluir ${row.name}`}
                   title="Excluir"
                   onClick={() => setConfirming(row)}
-                  className="flex size-[26px] cursor-pointer items-center justify-center rounded-lg text-ww-muted hover:bg-ww-subtle hover:text-ww-neg"
+                  className="icon-btn danger"
                 >
                   <Trash2Icon className="size-[14px]" aria-hidden />
                 </button>
+              </div>
+              <div className="col-start-1 row-start-2 hidden text-[12px] text-gray-500 max-[767px]:block">
+                {categoryLabels[row.category]} · {formatDate(row.date)}
               </div>
             </div>
           );
@@ -321,10 +337,13 @@ export function TransactionsTable({
 
         {visible.length === 0 && (
           <div className="flex flex-col items-center gap-2.5 px-6 py-16 text-center">
-            <div className="text-[16px] font-bold">
+            <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-gray-500">
+              <SearchIcon size={20} aria-hidden />
+            </span>
+            <div className="font-geist text-[17px] font-semibold">
               Nenhuma transação encontrada
             </div>
-            <div className="max-w-[340px] text-[14px] text-ww-muted">
+            <div className="max-w-[340px] text-[14px] text-gray-400">
               Ajuste a busca ou selecione outra categoria para ver seus
               lançamentos.
             </div>
@@ -334,7 +353,7 @@ export function TransactionsTable({
                 setCategory(ALL);
                 setQuery("");
               }}
-              className="mt-1.5 cursor-pointer rounded-[12px] border border-ww-border bg-ww-card px-[18px] py-[11px] text-[14px] font-bold text-ww-text hover:border-ww-border-hover"
+              className="btn-ghost mt-1.5"
             >
               Limpar filtros
             </button>
@@ -342,14 +361,14 @@ export function TransactionsTable({
         )}
 
         {visible.length > 0 && (
-          <div className="flex items-center justify-between gap-4 px-6 py-[15px] text-[13px] text-ww-muted-2">
+          <div className="flex items-center justify-between gap-4 px-6 py-[15px] text-[13px] text-gray-500">
             <div>
               {visible.length === 1
                 ? "1 transação"
                 : `${visible.length} transações`}
             </div>
             {/* Inert in the design too — kept for layout fidelity. */}
-            <span className="font-bold text-ww-link">Ver meses anteriores</span>
+            <span className="link">Ver meses anteriores</span>
           </div>
         )}
       </div>

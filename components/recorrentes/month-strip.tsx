@@ -34,18 +34,18 @@ export function MonthStrip({
   }
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-ww-border bg-ww-card px-6 py-5 max-[767px]:px-5">
+    <section className="card flex flex-col gap-4 px-6 py-5 max-[767px]:px-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[17px] font-extrabold tracking-[-0.01em]">
-          {formatMonthLabel(month)}
+        <h2 className="font-geist text-[17px] font-semibold tracking-[-0.01em]">
+          {formatMonthLabel(month).replace(" de", "")}
         </h2>
-        <div className="flex items-center gap-4 text-[12px] font-bold text-ww-muted">
+        <div className="flex items-center gap-4 text-[12px] font-bold text-gray-400">
           <span className="flex items-center gap-1.5">
-            <span aria-hidden className="size-2 rounded-full bg-ww-neg" />
+            <span aria-hidden className="size-2 rounded-full bg-rose-500" />
             Despesa
           </span>
           <span className="flex items-center gap-1.5">
-            <span aria-hidden className="size-2 rounded-full bg-ww-accent" />
+            <span aria-hidden className="size-2 rounded-full bg-emerald-400" />
             Ganho
           </span>
         </div>
@@ -71,15 +71,15 @@ export function MonthStrip({
               <li
                 key={iso}
                 title={title || undefined}
-                className={`flex flex-col items-center gap-1.5 rounded-lg pt-2 pb-2.5 ${
+                className={`flex flex-col items-center gap-1.5 rounded-lg pt-2 pb-2.5 transition-all duration-300 ${
                   isToday
-                    ? "bg-ww-accent text-ww-on-accent"
+                    ? "bg-gradient-to-b from-cyan-400 to-emerald-400 text-[#00110d] shadow-[0_0_20px_-4px_var(--acc)]"
                     : items.length > 0
-                      ? "bg-ww-subtle text-ww-text"
-                      : "text-ww-text-2"
+                      ? "cursor-default bg-white/[0.07] text-white hover:-translate-y-0.5 hover:bg-white/[0.13]"
+                      : "text-gray-400"
                 } ${isPast ? "opacity-45" : ""}`}
               >
-                <span className="text-[11px] font-extrabold tabular-nums">
+                <span className="tnum text-[11px] font-extrabold">
                   {day}
                 </span>
                 <span className="flex min-h-[27px] flex-col items-center gap-[3px]">
@@ -89,10 +89,10 @@ export function MonthStrip({
                       aria-hidden
                       className={`size-1.5 rounded-full ${
                         isToday
-                          ? "bg-ww-on-accent"
+                          ? "bg-black"
                           : item.type === "DEPOSIT"
-                            ? "bg-ww-accent"
-                            : "bg-ww-neg"
+                            ? "bg-emerald-400"
+                            : "bg-rose-500"
                       }`}
                     />
                   ))}

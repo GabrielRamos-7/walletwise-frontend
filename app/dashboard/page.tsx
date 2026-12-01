@@ -28,12 +28,13 @@ export default async function Dashboard({
   );
 
   return (
-    <div className="font-mulish grid min-h-screen grid-cols-[248px_minmax(0,1fr)_356px] bg-ww-bg text-ww-text max-[1239px]:grid-cols-[232px_1fr] max-[767px]:grid-cols-1">
+    <div className="relative z-10 font-body grid min-h-screen grid-cols-[248px_minmax(0,1fr)_356px] text-ww-text max-[1239px]:grid-cols-[232px_1fr] max-[767px]:grid-cols-1">
       <Sidebar active="/dashboard" />
 
       {hasAccounts ? (
         <>
-          <main className="flex min-w-0 flex-col gap-[18px] px-10 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-7 max-[767px]:pb-12">
+          <main className="relative flex min-w-0 flex-col gap-[18px] px-10 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-24 max-[767px]:pb-12">
+            <div className="cb-noise pointer-events-none absolute inset-0" />
             <BalanceHeader
               accounts={data.accounts}
               selectedAccountId={filter.accountId}

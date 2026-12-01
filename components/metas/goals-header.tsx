@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import { formatBRL } from "@/lib/format";
 
 export function GoalsHeader({
@@ -16,12 +17,14 @@ export function GoalsHeader({
 
   return (
     <header className="flex flex-wrap items-start justify-between gap-6">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-[32px] font-extrabold tracking-tight">Metas</h1>
-        <p className="max-w-[620px] text-[17px] text-pretty text-ww-text-2">
+      <div className="flex flex-col gap-3">
+        <h1 className="font-geist text-[40px] leading-none font-light tracking-tight">
+          Me<span className="cb-gradient-text">tas</span>
+        </h1>
+        <p className="max-w-[620px] text-[17px] text-pretty text-gray-300">
           {headline}
         </p>
-        <p className="text-[13px] text-ww-muted">
+        <p className="tnum text-[13px] text-gray-500">
           {formatBRL(totalCurrent)} acumulados de {formatBRL(totalTarget)} ·{" "}
           {percent}% do total desejado
         </p>
@@ -30,19 +33,10 @@ export function GoalsHeader({
       <button
         type="button"
         onClick={onNewGoal}
-        className="flex cursor-pointer items-center gap-2 rounded-[12px] bg-ww-accent px-5 py-3 text-[14px] font-bold text-ww-on-accent hover:bg-ww-accent-hover"
+        data-ripple
+        className="btn-primary flex items-center gap-2"
       >
-        <svg
-          viewBox="0 0 24 24"
-          className="size-4"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.6"
-          strokeLinecap="round"
-          aria-hidden
-        >
-          <path d="M12 5v14M5 12h14" />
-        </svg>
+        <Plus size={16} aria-hidden />
         Nova meta
       </button>
     </header>

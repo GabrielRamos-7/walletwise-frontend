@@ -19,7 +19,7 @@ export default async function Ai({ searchParams }: PageProps<"/ai">) {
   return (
     // Fixed to the viewport so only the thread scrolls - except on phones,
     // where the sidebar stacks above the chat as on every other page.
-    <div className="font-mulish grid h-screen grid-cols-[248px_280px_minmax(0,1fr)] overflow-hidden bg-ww-bg text-ww-text max-[1099px]:grid-cols-[248px_minmax(0,1fr)] max-[767px]:h-auto max-[767px]:grid-cols-1 max-[767px]:overflow-visible">
+    <div className="relative z-10 font-body grid h-screen grid-cols-[248px_280px_minmax(0,1fr)] overflow-hidden text-ww-text max-[1099px]:grid-cols-[248px_minmax(0,1fr)] max-[767px]:h-auto max-[767px]:grid-cols-1 max-[767px]:overflow-visible">
       <Sidebar active="/ai" />
       <AiScreen
         initialConversations={conversations}

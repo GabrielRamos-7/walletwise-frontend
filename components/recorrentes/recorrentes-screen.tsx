@@ -7,6 +7,7 @@ import type { Account } from "@/lib/api/accounts";
 import { toIsoDate } from "@/lib/format";
 import type { RecurrencesResponse, RecurrentTransaction } from "@/lib/recurrences";
 import { AgendaCard } from "./agenda-card";
+import { Plus } from "lucide-react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EmptyRecorrentes } from "./empty-recorrentes";
 import { ManageCard } from "./manage-card";
@@ -99,16 +100,19 @@ export function RecorrentesScreen({
   const hasRules = data.recurrentTransactions.length > 0;
 
   return (
-    <main className="flex min-w-0 flex-col gap-7 px-12 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-7 max-[767px]:pb-12">
+    <main className="relative flex min-w-0 flex-col gap-7 px-12 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-24 max-[767px]:pb-12">
+      <div className="cb-noise pointer-events-none absolute inset-0" />
       <div className="flex flex-wrap items-center justify-between gap-6">
-        <h1 className="text-[32px] font-extrabold tracking-[-0.025em]">
-          Transações recorrentes
+        <h1 className="font-geist text-[38px] leading-none font-light tracking-tight">
+          Transações <span className="cb-gradient-text">recorrentes</span>
         </h1>
         <button
           type="button"
           onClick={() => setForm({})}
-          className="cursor-pointer rounded-[12px] bg-ww-accent px-[18px] py-3 text-[14px] font-extrabold text-ww-on-accent hover:bg-ww-accent-hover"
+          data-ripple
+          className="btn-primary flex items-center gap-2"
         >
+          <Plus size={16} aria-hidden />
           Nova recorrência
         </button>
       </div>

@@ -16,21 +16,21 @@ const CHIPS = [
 
 export function EmptyRecorrentes({ onCreate }: { onCreate: () => void }) {
   return (
-    <section className="flex flex-col items-start gap-[22px] rounded-2xl border border-ww-border bg-ww-card px-10 py-12 max-[767px]:px-6 max-[767px]:py-9">
+    <section className="card flex flex-col items-start gap-[22px] px-10 py-12 max-[767px]:px-6 max-[767px]:py-9">
       <span
         aria-hidden
-        className="flex size-[46px] items-center justify-center rounded-[14px] border border-ww-border bg-ww-subtle text-ww-accent-ink"
+        className="cb-acc flex size-[46px] items-center justify-center rounded-[14px] border border-white/10 bg-white/[0.05]"
       >
         <RepeatIcon className="size-[22px]" strokeWidth={1.8} />
       </span>
 
       <div className="flex flex-col gap-2.5">
-        <h2 className="text-[24px] font-extrabold tracking-[-0.02em]">
+        <h2 className="font-geist text-[26px] font-light tracking-[-0.02em]">
           Nenhuma transação recorrente ainda.
         </h2>
-        <p className="max-w-[560px] text-[14px] leading-[1.6] text-pretty text-ww-text-2">
+        <p className="max-w-[560px] text-[14px] leading-[1.6] text-pretty text-gray-300">
           Cadastre despesas e ganhos que se repetem todo mês ou todo ano. O
-          Wallet Wise lança cada valor na data certa e mostra seus próximos
+          walletwise lança cada valor na data certa e mostra seus próximos
           pagamentos.
         </p>
       </div>
@@ -39,7 +39,7 @@ export function EmptyRecorrentes({ onCreate }: { onCreate: () => void }) {
         {CHIPS.map((chip) => (
           <li
             key={chip.label}
-            className="flex items-center gap-2 rounded-full border border-ww-border px-[13px] py-[7px] text-[12px] font-semibold text-ww-text-2"
+            className="flex items-center gap-2 rounded-full border border-white/10 px-[13px] py-[7px] text-[12px] font-semibold text-gray-300"
           >
             <span
               aria-hidden
@@ -54,7 +54,8 @@ export function EmptyRecorrentes({ onCreate }: { onCreate: () => void }) {
       <button
         type="button"
         onClick={onCreate}
-        className="cursor-pointer rounded-[12px] bg-ww-accent px-5 py-[13px] text-[13px] font-extrabold text-ww-on-accent hover:bg-ww-accent-hover"
+        data-ripple
+        className="btn-primary"
       >
         Criar primeira recorrência
       </button>

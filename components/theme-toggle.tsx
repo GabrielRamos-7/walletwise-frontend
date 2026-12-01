@@ -51,31 +51,15 @@ export function ThemeToggle() {
       aria-label="Alternar tema"
       aria-checked={isLight}
       onClick={() => setTheme(isLight ? "dark" : "light")}
-      className="relative h-[28px] w-[54px] shrink-0 cursor-pointer rounded-full border border-ww-border bg-ww-subtle p-0 transition-colors duration-[260ms] hover:border-ww-border-hover"
+      className="ww-switch"
     >
-      <span
-        aria-hidden
-        className="absolute top-1/2 left-[9px] -translate-y-1/2 text-[11px] leading-none text-ww-muted-2 transition-opacity duration-[260ms]"
-        style={{ opacity: isLight ? 0 : 1 }}
-      >
+      <span className="ww-sun" aria-hidden>
         ☀
       </span>
-      <span
-        aria-hidden
-        className="absolute top-1/2 right-[9px] -translate-y-1/2 text-[11px] leading-none text-ww-muted-2 transition-opacity duration-[260ms]"
-        style={{ opacity: isLight ? 1 : 0 }}
-      >
+      <span className="ww-moon" aria-hidden>
         ☾
       </span>
-      <span
-        aria-hidden
-        className="absolute top-[3px] left-[3px] size-[20px] rounded-full bg-ww-accent"
-        style={{
-          transform: `translateX(${isLight ? "0px" : "26px"})`,
-          boxShadow: "0 2px 6px var(--ww-shadow)",
-          transition: "transform 320ms cubic-bezier(0.34, 1.36, 0.64, 1)",
-        }}
-      />
+      <span className="ww-knob" aria-hidden />
     </button>
   );
 }

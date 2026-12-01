@@ -27,14 +27,10 @@ export function StatusFilters({
               type="button"
               aria-pressed={selected}
               onClick={() => onSelect(filter.id)}
-              className={`cursor-pointer rounded-full border px-[15px] py-2 text-[13px] font-semibold ${
-                selected
-                  ? "border-ww-accent bg-ww-card text-ww-text"
-                  : "border-ww-border bg-transparent text-ww-muted hover:border-ww-border-hover hover:text-ww-text"
-              }`}
+              className="chip"
             >
-              {filter.label}{" "}
-              <span className="text-ww-muted-2">{counts[filter.id]}</span>
+              {filter.label}
+              <span>{counts[filter.id]}</span>
             </button>
           );
         })}
@@ -42,10 +38,10 @@ export function StatusFilters({
         {pending && <FetchingBadge />}
       </div>
 
-      <p className="flex items-center gap-2 text-[12px] text-ww-muted-2">
+      <p className="flex items-center gap-2 text-[12px] text-gray-500">
         <span
           aria-hidden
-          className="inline-block h-3.5 w-0.5 rounded-[1px] bg-ww-text-2"
+          className="inline-block h-3.5 w-0.5 rounded-[1px] bg-gray-300"
         />
         a marca mostra onde você deveria estar hoje
       </p>

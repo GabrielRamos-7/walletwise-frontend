@@ -27,7 +27,7 @@ function GoalRow() {
 
 export default function Loading() {
   return (
-    <div className="font-mulish grid min-h-screen grid-cols-[248px_1fr] bg-ww-bg text-ww-text max-[767px]:grid-cols-1">
+    <div className="relative z-10 font-body grid min-h-screen grid-cols-[248px_1fr] text-ww-text max-[767px]:grid-cols-1">
       <SidebarSkeleton active="/metas" />
 
       <main className="flex min-w-0 flex-col gap-[26px] px-10 pt-10 pb-18 max-[767px]:px-[22px] max-[767px]:pt-7 max-[767px]:pb-12">
@@ -52,7 +52,7 @@ export default function Loading() {
           <Skeleton className="h-4 w-[254px]" />
         </div>
 
-        <div className="overflow-hidden rounded-2xl border border-ww-border bg-ww-card">
+        <div className="overflow-hidden card">
           {Array.from({ length: 5 }).map((_, index) => (
             <GoalRow key={index} />
           ))}

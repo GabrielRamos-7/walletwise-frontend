@@ -57,15 +57,15 @@ function FormPanel({
   onSave: () => void;
   onCancel: () => void;
 }) {
-  const fieldClass =
-    "w-full box-border rounded-[11px] border border-ww-border bg-ww-bg px-3 py-2.5 text-[13px] text-ww-text focus:border-ww-accent focus:outline-none";
+  const fieldClass = "f-input !py-[10px]";
 
   return (
     <div
-      className="ww-rise flex flex-col gap-3 rounded-[12px] border bg-ww-subtle p-3.5"
-      style={{
-        borderColor: accent ? "var(--ww-accent)" : "var(--ww-border)",
-      }}
+      className={`ww-rise flex flex-col gap-3 rounded-[14px] border p-3.5 ${
+        accent
+          ? "border-[color:var(--acc)]/50 bg-white/[0.03]"
+          : "border-white/10 bg-white/[0.02]"
+      }`}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           event.preventDefault();
@@ -78,13 +78,13 @@ function FormPanel({
       }}
     >
       {title && (
-        <span className="text-[12px] font-bold text-ww-text-2">{title}</span>
+        <span className="text-[12px] font-bold text-gray-300">{title}</span>
       )}
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-[11px] font-semibold text-ww-muted">Valor</label>
+        <label className="text-[11px] font-semibold text-gray-400">Valor</label>
         <div className="relative">
-          <span className="absolute top-1/2 left-3 -translate-y-1/2 text-[13px] text-ww-muted">
+          <span className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[13px] text-gray-400">
             R$
           </span>
           <input
@@ -96,13 +96,13 @@ function FormPanel({
             onChange={(event) =>
               onAmount(event.target.value.replace(/[^0-9,.]/g, ""))
             }
-            className={`${fieldClass} pl-9 tabular-nums`}
+            className={`${fieldClass} tnum !pl-10`}
           />
         </div>
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <label className="text-[11px] font-semibold text-ww-muted">Conta</label>
+        <label className="text-[11px] font-semibold text-gray-400">Conta</label>
         <select
           value={accountId}
           onChange={(event) => onAccount(event.target.value)}
@@ -121,14 +121,14 @@ function FormPanel({
           type="button"
           disabled={saving}
           onClick={onSave}
-          className="flex-1 cursor-pointer rounded-[10px] bg-ww-accent py-2.5 text-[13px] font-extrabold text-ww-on-accent disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn-sm pri flex-1"
         >
           {saving ? "Salvando..." : "Salvar"}
         </button>
         <button
           type="button"
           onClick={onCancel}
-          className="cursor-pointer rounded-[10px] border border-ww-border px-4 py-2.5 text-[13px] font-bold text-ww-text-2 hover:border-ww-border-hover"
+          className="btn-sm sec"
         >
           Cancelar
         </button>
@@ -276,10 +276,10 @@ export function ContributionLedger({
   const accountNames = new Map(accounts.map((a) => [a.id, a.name]));
 
   return (
-    <section className="flex flex-col gap-3.5 rounded-2xl border border-ww-border bg-ww-card p-5">
+    <section className="card flex flex-col gap-3.5 p-5">
       <div className="flex items-center justify-between">
-        <h3 className="text-[14px] font-extrabold">Contribuições</h3>
-        <span className="text-[12px] text-ww-muted-2">
+        <h3 className="font-geist text-[15px] font-semibold">Contribuições</h3>
+        <span className="text-[12px] text-gray-500">
           {entries.length} {entries.length === 1 ? "lançamento" : "lançamentos"}
         </span>
       </div>
@@ -311,7 +311,8 @@ export function ContributionLedger({
               ? "Cadastre uma conta antes de registrar contribuições"
               : undefined
           }
-          className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-ww-accent text-[13px] font-extrabold text-ww-on-accent hover:bg-ww-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+          data-ripple
+          className="btn-primary flex h-10 w-full items-center justify-center gap-2 !py-0 disabled:cursor-not-allowed disabled:opacity-50"
         >
           <svg
             viewBox="0 0 24 24"
@@ -329,7 +330,7 @@ export function ContributionLedger({
       )}
 
       {status && !removed && (
-        <p className="ww-rise flex items-center gap-2 text-[12px] font-semibold text-ww-accent-ink">
+        <p className="ww-rise cb-acc flex items-center gap-2 text-[12px] font-semibold">
           <svg
             viewBox="0 0 24 24"
             className="size-3.5"
@@ -347,8 +348,8 @@ export function ContributionLedger({
       )}
 
       {removed && (
-        <div className="ww-rise flex items-center justify-between gap-3 rounded-[11px] border border-ww-border bg-ww-subtle px-3 py-2.5">
-          <span className="flex items-center gap-2 text-[12px] text-ww-text-2">
+        <div className="ww-rise flex items-center justify-between gap-3 rounded-[11px] border border-white/10 bg-white/[0.04] px-3 py-2.5">
+          <span className="flex items-center gap-2 text-[12px] text-gray-300">
             <svg
               viewBox="0 0 24 24"
               className="size-3.5 shrink-0"
@@ -366,7 +367,7 @@ export function ContributionLedger({
           <button
             type="button"
             onClick={undo}
-            className="shrink-0 cursor-pointer text-[12px] font-bold text-ww-link hover:text-ww-link-hover"
+            className="link shrink-0 !text-[12px]"
           >
             Desfazer
           </button>
@@ -374,7 +375,7 @@ export function ContributionLedger({
       )}
 
       {entries.length === 0 ? (
-        <p className="py-3 text-[12px] leading-[1.6] text-ww-muted">
+        <p className="py-3 text-[12px] leading-[1.6] text-gray-400">
           Nenhuma contribuição registrada. O primeiro aporte define o ritmo desta
           meta.
         </p>
@@ -383,7 +384,7 @@ export function ContributionLedger({
           {entries.map((entry, index) => {
             if (editId === entry.id) {
               return (
-                <li key={entry.id} className="border-t border-ww-row-border py-2">
+                <li key={entry.id} className="border-t border-white/[0.07] py-2">
                   <FormPanel
                     title={`Editar contribuição de ${formatDate(entry.date)}`}
                     accounts={accounts}
@@ -406,16 +407,16 @@ export function ContributionLedger({
             return (
               <li
                 key={entry.id}
-                className="grid grid-cols-[52px_1fr_auto] items-center gap-2 border-t border-ww-row-border py-2"
+                className="led-row"
               >
-                <span className="text-[12px] font-bold text-ww-muted-2">
+                <span className="text-[12px] font-bold text-gray-500">
                   {formatDate(entry.date).slice(0, 5)}
                 </span>
-                <span className="truncate text-[12px] text-ww-muted">
+                <span className="truncate text-[12px] text-gray-400">
                   {accountNames.get(entry.accountId) ?? "Conta removida"}
                 </span>
                 <span className="flex items-center gap-1">
-                  <span className="mr-1 text-[13px] font-extrabold text-ww-accent-ink tabular-nums">
+                  <span className="cb-acc tnum mr-1 text-[13px] font-extrabold">
                     + {formatBRL(Number(entry.amount))}
                   </span>
 
@@ -432,7 +433,7 @@ export function ContributionLedger({
                       setAmount(entry.amount.replace(".", ","));
                       setAccountId(entry.accountId);
                     }}
-                    className="flex size-[26px] cursor-pointer items-center justify-center rounded-lg text-ww-muted hover:bg-ww-subtle hover:text-ww-text disabled:cursor-not-allowed disabled:opacity-40"
+                    className="icon-btn disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <PencilIcon className="size-[14px]" aria-hidden />
                   </button>
@@ -443,7 +444,7 @@ export function ContributionLedger({
                     title="Excluir"
                     disabled={locked}
                     onClick={() => remove(entry, index)}
-                    className="flex size-[26px] cursor-pointer items-center justify-center rounded-lg text-ww-muted hover:bg-ww-subtle hover:text-ww-neg disabled:cursor-not-allowed disabled:opacity-40"
+                    className="icon-btn danger disabled:cursor-not-allowed disabled:opacity-35"
                   >
                     <Trash2Icon className="size-[14px]" aria-hidden />
                   </button>
@@ -454,11 +455,11 @@ export function ContributionLedger({
         </ul>
       )}
 
-      <div className="flex items-center justify-between border-t border-ww-border-soft pt-3">
-        <span className="text-[10px] font-bold tracking-[0.08em] text-ww-muted-2 uppercase">
-          Total registrado
+      <div className="flex items-center justify-between border-t border-white/10 pt-3">
+        <span className="text-[10px] font-bold tracking-[0.08em] text-gray-500 uppercase">
+          Total contribuído
         </span>
-        <span className="text-[14px] font-extrabold tabular-nums">
+        <span className="tnum text-[14px] font-extrabold">
           {formatBRL(total)}
         </span>
       </div>

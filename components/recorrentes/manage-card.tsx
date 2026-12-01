@@ -15,7 +15,7 @@ type Handlers = {
 };
 
 const ACTION =
-  "flex h-7 cursor-pointer items-center justify-center rounded-lg px-[9px] disabled:cursor-not-allowed disabled:opacity-60";
+  "flex h-7 cursor-pointer items-center justify-center rounded-lg px-[9px] transition-all duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60";
 
 function signedAmount(rule: RecurrentTransaction) {
   const value = Number(rule.amount);
@@ -28,7 +28,7 @@ function Row({ rule, ...handlers }: { rule: RecurrentTransaction } & Handlers) {
 
   return (
     <li
-      className={`grid items-center gap-3 border-t border-ww-row-border py-2.5 ${
+      className={`grid items-center gap-3 border-t border-white/[0.06] py-2.5 transition-colors hover:bg-white/[0.03] ${
         paused
           ? "grid-cols-[minmax(0,1fr)_auto_auto]"
           : "grid-cols-[minmax(0,1fr)_auto_auto_auto]"
@@ -36,19 +36,23 @@ function Row({ rule, ...handlers }: { rule: RecurrentTransaction } & Handlers) {
     >
       <div className={`flex min-w-0 flex-col gap-0.5 ${paused ? "opacity-55" : ""}`}>
         <span className="truncate text-[14px] font-bold">{rule.name}</span>
-        <span className="text-[12px] text-ww-muted">{frequencyLabel(rule)}</span>
+        <span className="text-[12px] text-gray-500">{frequencyLabel(rule)}</span>
       </div>
 
       {!paused && (
-        <span className="flex items-center gap-1.5 rounded-full bg-ww-badge-deposit-bg px-[9px] py-[3px] text-[11px] font-extrabold text-ww-badge-deposit max-[560px]:hidden">
-          <span aria-hidden className="size-1.5 rounded-full bg-ww-badge-deposit" />
+        <span className="flex items-center gap-1.5 rounded-full bg-emerald-400/10 px-[9px] py-[3px] text-[11px] font-extrabold text-emerald-300 max-[560px]:hidden">
+          <span aria-hidden className="size-1.5 rounded-full bg-emerald-400" />
           Ativa
         </span>
       )}
 
       <span
-        className={`min-w-[120px] text-right text-[14px] font-extrabold tabular-nums max-[560px]:min-w-0 ${
-          paused ? "text-ww-muted" : "text-ww-text"
+        className={`font-geist tnum min-w-[120px] text-right text-[14px] font-semibold max-[560px]:min-w-0 ${
+          paused
+            ? "text-gray-500"
+            : rule.type === "RECURRENT_DEPOSIT"
+              ? "text-emerald-300"
+              : ""
         }`}
       >
         {signedAmount(rule)}
@@ -62,7 +66,7 @@ function Row({ rule, ...handlers }: { rule: RecurrentTransaction } & Handlers) {
             aria-label={`Retomar ${rule.name}`}
             disabled={pending}
             onClick={() => handlers.onResume(rule)}
-            className={`${ACTION} bg-ww-accent text-ww-on-accent hover:bg-ww-accent-hover`}
+            className={`${ACTION} bg-gradient-to-r from-cyan-400 to-emerald-400 text-[#00110d] shadow-[0_0_16px_-4px_var(--acc)]`}
           >
             <ResumeRecurrenceIcon className="size-4" />
           </button>
@@ -73,7 +77,7 @@ function Row({ rule, ...handlers }: { rule: RecurrentTransaction } & Handlers) {
             aria-label={`Pausar ${rule.name}`}
             disabled={pending}
             onClick={() => handlers.onPause(rule)}
-            className={`${ACTION} bg-ww-subtle text-ww-text-2 hover:text-ww-text`}
+            className={`${ACTION} bg-white/[0.06] text-gray-300 hover:text-white`}
           >
             <PauseRecurrenceIcon className="size-4" />
           </button>
@@ -83,7 +87,7 @@ function Row({ rule, ...handlers }: { rule: RecurrentTransaction } & Handlers) {
           title="Editar"
           aria-label={`Editar ${rule.name}`}
           onClick={() => handlers.onEdit(rule)}
-          className={`${ACTION} bg-ww-subtle text-ww-text-2 hover:text-ww-text`}
+          className={`${ACTION} bg-white/[0.06] text-gray-300 hover:text-white`}
         >
           <PencilIcon className="size-3.5" />
         </button>
@@ -92,7 +96,7 @@ function Row({ rule, ...handlers }: { rule: RecurrentTransaction } & Handlers) {
           title="Excluir"
           aria-label={`Excluir ${rule.name}`}
           onClick={() => handlers.onDelete(rule)}
-          className={`${ACTION} bg-ww-subtle text-ww-danger`}
+          className={`${ACTION} bg-white/[0.06] text-rose-400 hover:bg-rose-500/15`}
         >
           <Trash2Icon className="size-3.5" />
         </button>
@@ -103,7 +107,7 @@ function Row({ rule, ...handlers }: { rule: RecurrentTransaction } & Handlers) {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="pb-2 text-[12px] font-bold tracking-[0.08em] text-ww-muted uppercase">
+    <div className="pb-2 text-[12px] font-bold tracking-[0.08em] text-gray-500 uppercase">
       {children}
     </div>
   );
@@ -121,15 +125,15 @@ export function ManageCard({
   const paused = rules.filter((rule) => !rule.active);
 
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-ww-border bg-ww-card px-6 py-5 max-[767px]:px-5">
-      <h2 className="text-[17px] font-extrabold tracking-[-0.01em]">
+    <section className="card flex flex-col gap-3 px-6 py-5 max-[767px]:px-5">
+      <h2 className="font-geist text-[17px] font-semibold tracking-[-0.01em]">
         Gerenciar
       </h2>
 
       <div>
         <SectionLabel>Ativas · {active.length}</SectionLabel>
         {active.length === 0 ? (
-          <p className="border-t border-ww-row-border py-3 text-[13px] text-ww-muted">
+          <p className="border-t border-white/[0.06] py-3 text-[13px] text-gray-500">
             Todas as recorrências estão pausadas.
           </p>
         ) : (

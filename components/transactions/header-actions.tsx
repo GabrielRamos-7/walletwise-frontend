@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Plus } from "lucide-react";
 import { AccountSelect } from "./account-select";
 import { TransactionFormModal } from "./transaction-form-modal";
 import type { AccountSummary } from "@/lib/api/transactions";
@@ -27,8 +28,10 @@ export function HeaderActions({
             ? "Cadastre uma conta antes de lançar transações"
             : undefined
         }
-        className="cursor-pointer rounded-[12px] bg-ww-accent px-[18px] py-3 text-[14px] font-bold text-ww-on-accent hover:bg-ww-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+        data-ripple
+        className="btn-primary flex !h-[46px] items-center gap-2 disabled:cursor-not-allowed disabled:opacity-50"
       >
+        <Plus size={16} aria-hidden />
         Nova transação
       </button>
 

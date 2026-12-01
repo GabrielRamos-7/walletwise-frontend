@@ -21,17 +21,18 @@ export default async function Transactions({
   const data = await getTransactions(toApiQuery(filter, account));
 
   return (
-    <div className="font-mulish grid min-h-screen grid-cols-[248px_1fr] bg-ww-bg text-ww-text max-[767px]:grid-cols-1">
+    <div className="relative z-10 font-body grid min-h-screen grid-cols-[248px_1fr] text-ww-text max-[767px]:grid-cols-1">
       <Sidebar active="/transactions" />
 
       <main
         data-tx-main
-        className="flex min-w-0 flex-col gap-8 px-12 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-7 max-[767px]:pb-12"
+        className="relative flex min-w-0 flex-col gap-8 px-12 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-24 max-[767px]:pb-12"
       >
+        <div className="cb-noise pointer-events-none absolute inset-0" />
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <div className="flex flex-col gap-3">
-            <h1 className="text-[32px] font-extrabold tracking-tight">
-              Transações
+          <div className="flex flex-col gap-4">
+            <h1 className="font-geist text-[40px] leading-none font-light tracking-tight">
+              Transa<span className="cb-gradient-text">ções</span>
             </h1>
             <DateFilters filter={filter} />
           </div>

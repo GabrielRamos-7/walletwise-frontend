@@ -27,7 +27,7 @@ function AccountRow() {
 
 function SummaryBox() {
   return (
-    <div className="flex items-center gap-3.5 rounded-2xl border border-ww-border bg-ww-card p-5">
+    <div className="flex items-center gap-3.5 card p-5">
       <Skeleton className="size-[38px] shrink-0 rounded-[10px]" />
       <div className="flex min-w-0 flex-col gap-1">
         <Skeleton className="h-[18px] w-[124px]" />
@@ -51,10 +51,11 @@ function RailRow() {
 
 export default function Loading() {
   return (
-    <div className="font-mulish grid min-h-screen grid-cols-[248px_minmax(0,1fr)_356px] bg-ww-bg text-ww-text max-[1239px]:grid-cols-[232px_1fr] max-[767px]:grid-cols-1">
+    <div className="relative z-10 font-body grid min-h-screen grid-cols-[248px_minmax(0,1fr)_356px] text-ww-text max-[1239px]:grid-cols-[232px_1fr] max-[767px]:grid-cols-1">
       <SidebarSkeleton active="/dashboard" />
 
-      <main className="flex min-w-0 flex-col gap-[18px] px-10 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-7 max-[767px]:pb-12">
+      <main className="relative flex min-w-0 flex-col gap-[18px] px-10 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-24 max-[767px]:pb-12">
+            <div className="cb-noise pointer-events-none absolute inset-0" />
         {/* BalanceHeader */}
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex flex-col gap-2">
@@ -72,7 +73,7 @@ export default function Loading() {
         </header>
 
         {/* AccountsCard */}
-        <section className="flex flex-col rounded-2xl border border-ww-border bg-ww-card">
+        <section className="flex flex-col card">
           <header className="flex items-center justify-between px-5 pt-[18px] pb-3">
             <h2 className="text-[13px] font-extrabold text-ww-text">Contas</h2>
             <Skeleton className="h-3.5 w-[124px]" />
@@ -92,7 +93,7 @@ export default function Loading() {
 
         <div className="grid grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-[18px] max-[1023px]:grid-cols-1">
           {/* CashflowChart */}
-          <section className="flex flex-col gap-4 rounded-2xl border border-ww-border bg-ww-card p-5">
+          <section className="flex flex-col gap-4 card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-[17px] font-extrabold tracking-[-0.01em]">
                 Ganhos e Despesas
@@ -114,7 +115,7 @@ export default function Loading() {
           </section>
 
           {/* CategoryChart */}
-          <section className="flex flex-col gap-4 rounded-2xl border border-ww-border bg-ww-card p-5">
+          <section className="flex flex-col gap-4 card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-[17px] font-extrabold tracking-[-0.01em]">
                 Gastos por categoria

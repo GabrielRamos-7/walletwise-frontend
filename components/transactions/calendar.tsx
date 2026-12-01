@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { formatDayMonth, toIsoDate } from "@/lib/format";
+import { createPortal } from "react-dom";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { toIsoDate } from "@/lib/format";
 
 const WEEKDAYS = ["D", "S", "T", "Q", "Q", "S", "S"];
 
@@ -91,18 +93,18 @@ function MonthNav({
         type="button"
         aria-label="Mês anterior"
         onClick={onPrev}
-        className="size-7 cursor-pointer rounded-lg text-[14px] font-bold text-ww-text-2 hover:bg-ww-subtle"
+        className="icon-btn"
       >
-        ‹
+        <ChevronLeft size={15} aria-hidden />
       </button>
-      <div className="text-[13px] font-extrabold text-ww-text">{label}</div>
+      <div className="font-geist text-sm font-semibold">{label}</div>
       <button
         type="button"
         aria-label="Próximo mês"
         onClick={onNext}
-        className="size-7 cursor-pointer rounded-lg text-[14px] font-bold text-ww-text-2 hover:bg-ww-subtle"
+        className="icon-btn"
       >
-        ›
+        <ChevronRight size={15} aria-hidden />
       </button>
     </div>
   );
@@ -120,7 +122,7 @@ function Grid({
       {WEEKDAYS.map((weekday, index) => (
         <div
           key={`wd-${index}`}
-          className="pb-1 text-center text-[10px] font-bold text-ww-muted-2"
+          className="mb-1 text-center text-[10px] font-bold text-gray-500"
         >
           {weekday}
         </div>
@@ -131,7 +133,7 @@ function Grid({
           type="button"
           disabled={cell.disabled}
           data-iso={cell.iso ?? undefined}
-          className={`flex items-center justify-center text-[12px] ${cellHeight} ${cell.className}`}
+          className={`${cellHeight} ${cell.className}`}
           style={cell.style}
         >
           {cell.label}
@@ -207,11 +209,8 @@ export function RangeCalendar({
       iso: day.iso,
       disabled: day.future,
       className: [
-        day.future
-          ? "cursor-not-allowed text-ww-disabled"
-          : "cursor-pointer text-ww-text-3",
-        edge ? "bg-ww-accent font-extrabold text-ww-on-accent" : "font-semibold",
-        !edge && inRange ? "bg-ww-range-fill" : "",
+        "m",
+        edge ? "end" : inRange ? "in" : "",
       ]
         .filter(Boolean)
         .join(" "),
@@ -226,10 +225,11 @@ export function RangeCalendar({
       role="dialog"
       aria-label="Selecionar intervalo de datas"
       data-popover="cal"
-      className="absolute top-[calc(100%+6px)] right-0 z-30 flex w-[292px] flex-col gap-3 rounded-[14px] border border-ww-border bg-ww-card p-[14px]"
-      style={{ boxShadow: "0 18px 40px var(--ww-shadow)" }}
+      className="pop !right-auto !left-0 !w-[290px]"
     >
-      <MonthNav label={monthLabel} onPrev={prev} onNext={next} />
+      <div className="mb-3">
+        <MonthNav label={monthLabel} onPrev={prev} onNext={next} />
+      </div>
 
       {/* One delegated handler beats 35 closures rebuilt on every render. */}
       <div
@@ -238,39 +238,26 @@ export function RangeCalendar({
           if (iso) pick(iso);
         }}
       >
-        <Grid cells={cells} cellHeight="h-8" />
+        <Grid cells={cells} cellHeight="!py-2" />
       </div>
 
-      <div className="flex flex-col gap-[10px] border-t border-ww-border pt-[10px]">
-        <div className="flex items-center justify-between gap-[10px]">
-          <div className="text-[11px] text-ww-muted">
-            {draftStart && draftEnd
-              ? `${formatDayMonth(draftStart)} até ${formatDayMonth(draftEnd)}`
-              : draftStart
-                ? "Selecione a data final"
-                : "Selecione a data inicial"}
-          </div>
-          <button
-            type="button"
-            onClick={() => {
-              setDraftStart(null);
-              setDraftEnd(null);
-              onClear();
-            }}
-            className="cursor-pointer px-0.5 py-1 text-[11px] font-bold text-ww-neg"
-          >
-            Limpar
-          </button>
-        </div>
+      <div className="mt-4 flex gap-2">
+        <button
+          type="button"
+          onClick={() => {
+            setDraftStart(null);
+            setDraftEnd(null);
+            onClear();
+          }}
+          className="btn-ghost flex-1 !py-2 !text-[12px]"
+        >
+          Limpar
+        </button>
         <button
           type="button"
           disabled={!canApply}
           onClick={() => canApply && onApply(draftStart!, draftEnd!)}
-          className={
-            canApply
-              ? "h-9 w-full cursor-pointer rounded-[10px] bg-ww-accent text-[13px] font-extrabold text-ww-on-accent"
-              : "h-9 w-full cursor-not-allowed rounded-[10px] bg-ww-subtle text-[13px] font-extrabold text-ww-disabled"
-          }
+          className="btn-primary flex-1 !py-2 !text-[12px] disabled:pointer-events-none disabled:opacity-45"
         >
           Aplicar
         </button>
@@ -322,18 +309,16 @@ export function SingleDateCalendar({
       iso: day.iso,
       disabled: blocked,
       className: [
-        "rounded-lg",
-        blocked
-          ? "cursor-not-allowed text-ww-disabled"
-          : "cursor-pointer text-ww-text-3",
-        picked
-          ? "bg-ww-accent font-extrabold text-ww-on-accent"
-          : "font-semibold",
+        "m",
+        picked ? "end" : "",
       ].join(" "),
     };
   });
 
-  return (
+  // Portalled: dialogs animate with a transform and a blur, and either makes
+  // them the containing block of a `fixed` child, which would throw the
+  // viewport coordinates computed by the caller off.
+  return createPortal(
     <div
       role="dialog"
       aria-label="Selecionar data"
@@ -342,11 +327,14 @@ export function SingleDateCalendar({
         const iso = (event.target as HTMLElement).dataset.iso;
         if (iso) onPick(iso);
       }}
-      className="fixed z-50 flex w-[260px] flex-col gap-3 rounded-[14px] border border-ww-border bg-ww-card p-[14px]"
-      style={{ boxShadow: "0 18px 40px var(--ww-shadow)", ...style }}
+      className="pop !fixed !z-[130] !w-[260px]"
+      style={style}
     >
-      <MonthNav label={monthLabel} onPrev={prev} onNext={next} />
-      <Grid cells={cells} cellHeight="h-[30px]" />
-    </div>
+      <div className="mb-3">
+        <MonthNav label={monthLabel} onPrev={prev} onNext={next} />
+      </div>
+      <Grid cells={cells} cellHeight="!py-1.5" />
+    </div>,
+      document.body,
   );
 }

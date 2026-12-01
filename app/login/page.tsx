@@ -9,7 +9,9 @@ import { authClient } from "@/lib/auth-client";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { loginSchema, type LoginValues } from "@/lib/validations/auth";
 import { GoogleIcon } from "@/components/google-icon";
+import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { FieldError } from "@/components/field-error";
+import { AuthHeading, AuthShell } from "@/components/auth/auth-shell";
 
 export default function Login() {
   const router = useRouter();
@@ -62,46 +64,31 @@ export default function Login() {
     }
   }
 
+  const [showPassword, setShowPassword] = useState(false);
+
   return (
-    <div className="font-mulish grid min-h-screen grid-cols-1 bg-ww-bg lg:grid-cols-[minmax(560px,46%)_1fr]">
-      {/* Left: form */}
-      <div className="flex flex-col items-center justify-center px-6 py-16 sm:px-12 lg:px-[100px] lg:py-0">
-        <div className="flex w-full max-w-[420px] flex-col gap-[40px]">
-          {/* Logo lockup */}
-          <div className="flex items-center">
-            <span className="text-[27px] tracking-[-0.02em]">
-              <span className="font-bold text-ww-text">wallet</span>
-              <span className="font-normal text-ww-muted">wise</span>
-            </span>
-          </div>
+    <AuthShell>
+      <section className="view gap-[36px]">
+        <AuthHeading title="Bem-vindo">
+          Entre na sua conta para acompanhar suas finanças, organizar
+          transações e manter seus objetivos em dia.
+        </AuthHeading>
 
-          {/* Heading */}
-          <div className="flex flex-col gap-[22px]">
-            <h1 className="text-[44px] font-extrabold leading-[1.05] tracking-[-0.03em] text-ww-text">
-              Bem-vindo
-            </h1>
-            <p className="text-[16px] leading-[1.62] text-ww-muted">
-              Entre na sua conta para acompanhar suas finanças, organizar
-              transações e manter seus objetivos em dia.
-            </p>
-          </div>
-
-          {/* noValidate: react-hook-form + zod own the validation and messages,
-              so the browser's native bubbles would only get in the way. */}
-          <form
-            onSubmit={handleSubmit(onSubmit)}
-            noValidate
-            className="flex flex-col gap-[40px]"
-          >
-            {/* Fields */}
-            <div className="flex flex-col gap-[16px]">
-              <div className="flex flex-col gap-[8px]">
-                <label
-                  htmlFor="email"
-                  className="text-[13px] font-semibold text-ww-label"
-                >
-                  E-mail
-                </label>
+        {/* noValidate: react-hook-form + zod own the validation and messages,
+            so the browser's native bubbles would only get in the way. */}
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          noValidate
+          className="flex flex-col gap-[32px]"
+        >
+          {/* Fields */}
+          <div className="flex flex-col gap-[16px]">
+            <div className="flex flex-col gap-[8px]">
+              <label htmlFor="email" className="lbl">
+                E-mail
+              </label>
+              <div className="f-wrap">
+                <Mail className="f-ic" size={18} aria-hidden />
                 <input
                   id="email"
                   type="email"
@@ -110,29 +97,26 @@ export default function Login() {
                   aria-describedby={errors.email ? "email-error" : undefined}
                   placeholder="voce@exemplo.com"
                   {...register("email")}
-                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-[16px] text-[15px] text-ww-text placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
+                  className="f-input"
                 />
-                <FieldError id="email-error" message={errors.email?.message} />
               </div>
+              <FieldError id="email-error" message={errors.email?.message} />
+            </div>
 
-              <div className="flex flex-col gap-[8px]">
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="password"
-                    className="text-[13px] font-semibold text-ww-label"
-                  >
-                    Senha
-                  </label>
-                  <Link
-                    href="/esqueceu-senha"
-                    className="text-[12px] font-semibold text-ww-accent hover:text-ww-accent-hover"
-                  >
-                    Esqueceu a senha?
-                  </Link>
-                </div>
+            <div className="flex flex-col gap-[8px]">
+              <div className="flex items-center justify-between">
+                <label htmlFor="password" className="lbl">
+                  Senha
+                </label>
+                <Link href="/esqueceu-senha" className="link text-[12px]">
+                  Esqueceu a senha?
+                </Link>
+              </div>
+              <div className="f-wrap">
+                <Lock className="f-ic" size={18} aria-hidden />
                 <input
                   id="password"
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
                   aria-invalid={!!errors.password}
                   aria-describedby={
@@ -140,65 +124,75 @@ export default function Login() {
                   }
                   placeholder="••••••••"
                   {...register("password")}
-                  className="w-full rounded-[12px] border border-ww-border bg-ww-surface px-[18px] py-[16px] text-[15px] text-ww-text placeholder:text-ww-placeholder focus:border-ww-accent focus:outline-none aria-invalid:border-red-400"
+                  className="f-input !pr-14"
                 />
-                <FieldError
-                  id="password-error"
-                  message={errors.password?.message}
-                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                  onClick={() => setShowPassword((value) => !value)}
+                  className="absolute top-1/2 right-2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-lg text-gray-500 transition-colors hover:text-white"
+                >
+                  {showPassword ? (
+                    <EyeOff size={18} aria-hidden />
+                  ) : (
+                    <Eye size={18} aria-hidden />
+                  )}
+                </button>
               </div>
-
-              {formError && (
-                <p role="alert" className="text-[13px] text-red-400">
-                  {formError}
-                </p>
-              )}
+              <FieldError
+                id="password-error"
+                message={errors.password?.message}
+              />
             </div>
 
-            {/* Actions */}
-            <div className="flex flex-col gap-[18px]">
-              <button
-                type="submit"
-                disabled={pending}
-                className="w-full rounded-[12px] bg-ww-accent p-[17px] text-[15px] font-bold text-ww-on-accent hover:bg-ww-accent-hover disabled:opacity-60"
-              >
+            {formError && (
+              <p role="alert" className="f-err">
+                {formError}
+              </p>
+            )}
+          </div>
+
+          {/* Actions */}
+          <div className="flex flex-col gap-[18px]">
+            <button
+              type="submit"
+              disabled={pending}
+              data-ripple
+              className="shiny-cta full focus:outline-none"
+            >
+              <span className="font-geist">
                 {isSubmitting ? "Entrando..." : "Entrar"}
-              </button>
+              </span>
+              {!isSubmitting && <ArrowRight size={18} aria-hidden />}
+            </button>
 
-              <div className="flex items-center gap-[12px]">
-                <span className="h-px flex-1 bg-ww-divider" />
-                <span className="text-[12px] font-semibold text-ww-meta">ou</span>
-                <span className="h-px flex-1 bg-ww-divider" />
-              </div>
-
-              <button
-                type="button"
-                onClick={handleGoogle}
-                disabled={pending}
-                className="flex w-full items-center justify-center gap-[12px] rounded-[12px] border border-ww-border bg-ww-surface p-[20px] text-[16px] font-bold text-ww-text hover:border-ww-border-hover disabled:opacity-60"
-              >
-                <GoogleIcon />
-                Entrar com Google
-              </button>
+            <div className="flex items-center gap-[12px]">
+              <span className="h-px flex-1 bg-gradient-to-r from-transparent to-white/15" />
+              <span className="text-[12px] font-semibold text-gray-500">ou</span>
+              <span className="h-px flex-1 bg-gradient-to-l from-transparent to-white/15" />
             </div>
-          </form>
 
-          {/* Footer */}
-          <p className="text-[14px] text-ww-muted">
-            Ainda não tem uma conta?{" "}
-            <Link href="/register" className="font-bold text-ww-text">
-              Criar conta
-            </Link>
-          </p>
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={handleGoogle}
+              disabled={pending}
+              data-ripple
+              className="btn-ghost"
+            >
+              <GoogleIcon />
+              Entrar com Google
+            </button>
+          </div>
+        </form>
 
-      {/* Right: image panel placeholder */}
-      <div className="hidden items-end bg-ww-panel p-[48px] lg:flex">
-        <span className="text-[12px] font-bold uppercase tracking-[0.14em] text-ww-muted-2">
-          Imagem
-        </span>
-      </div>
-    </div>
+        {/* Footer */}
+        <p className="text-[14px] text-gray-400">
+          Ainda não tem uma conta?{" "}
+          <Link href="/register" className="link !font-bold !text-white">
+            Criar conta
+          </Link>
+        </p>
+      </section>
+    </AuthShell>
   );
 }

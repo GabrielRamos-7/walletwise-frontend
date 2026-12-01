@@ -60,13 +60,8 @@ export function GoalIconTile({
   return (
     <span
       aria-hidden
-      className="flex shrink-0 items-center justify-center rounded-[10px]"
-      style={{
-        width: size,
-        height: size,
-        color: tint,
-        background: `color-mix(in oklab, ${tint} 14%, var(--ww-subtle))`,
-      }}
+      className="gtile"
+      style={{ width: size, height: size, ["--gc" as string]: tint }}
     >
       <GoalGlyph icon={icon} size={Math.round(size * 0.53)} />
     </span>

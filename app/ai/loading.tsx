@@ -7,7 +7,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 export default function Loading() {
   return (
-    <div className="font-mulish grid h-screen grid-cols-[248px_280px_minmax(0,1fr)] overflow-hidden bg-ww-bg text-ww-text max-[1099px]:grid-cols-[248px_minmax(0,1fr)] max-[767px]:h-auto max-[767px]:grid-cols-1 max-[767px]:overflow-visible">
+    <div className="relative z-10 font-body grid h-screen grid-cols-[248px_280px_minmax(0,1fr)] overflow-hidden text-ww-text max-[1099px]:grid-cols-[248px_minmax(0,1fr)] max-[767px]:h-auto max-[767px]:grid-cols-1 max-[767px]:overflow-visible">
       <SidebarSkeleton active="/ai" />
 
       <aside className="flex flex-col gap-[18px] border-r border-ww-border-soft px-3 pt-8 pb-5 max-[1099px]:hidden">

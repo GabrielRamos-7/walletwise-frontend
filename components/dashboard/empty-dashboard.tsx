@@ -26,8 +26,8 @@ function DisabledChartCard({
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col gap-3 rounded-2xl border border-ww-border bg-ww-card p-5">
-      <h2 className="text-[17px] font-extrabold tracking-[-0.01em] text-ww-muted">
+    <section className="card flex flex-col gap-3 p-5">
+      <h2 className="font-geist text-[17px] font-semibold tracking-[-0.01em] text-gray-400">
         {title}
       </h2>
       <p className="text-[12px] text-ww-muted-2">
@@ -43,16 +43,15 @@ export function EmptyDashboard() {
 
   return (
     <>
-      <main className="flex min-w-0 flex-col gap-[18px] px-10 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-7 max-[767px]:pb-12">
+      <main className="relative flex min-w-0 flex-col gap-[18px] px-10 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-24 max-[767px]:pb-12">
+            <div className="cb-noise pointer-events-none absolute inset-0" />
         <header className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex flex-col gap-2">
-            <span className="text-[12px] font-bold tracking-[0.12em] text-ww-muted uppercase">
-              Saldo total
-            </span>
-            <span className="text-[40px] leading-none font-extrabold tracking-[-0.03em] text-ww-disabled tabular-nums">
+            <span className="h-eyebrow !text-[12px]">Saldo total</span>
+            <span className="font-geist tnum text-[44px] leading-none font-light tracking-[-0.03em] text-gray-500">
               {formatBRL(0)}
             </span>
-            <span className="text-[13px] text-ww-muted">
+            <span className="text-[13px] text-gray-400">
               Nenhuma conta conectada ainda
             </span>
           </div>
@@ -60,13 +59,14 @@ export function EmptyDashboard() {
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="cursor-pointer rounded-[12px] bg-ww-accent px-5 py-3 text-[14px] font-bold text-ww-on-accent hover:bg-ww-accent-hover"
+            data-ripple
+            className="btn-primary"
           >
             Criar primeira conta
           </button>
         </header>
 
-        <section className="flex flex-col items-start gap-[22px] rounded-2xl border border-ww-border bg-ww-card px-[34px] py-10">
+        <section className="card flex flex-col items-start gap-[22px] px-[34px] py-10">
           <span
             aria-hidden
             className="flex size-[46px] items-center justify-center rounded-[14px] border border-ww-border bg-ww-subtle text-ww-accent-ink"
@@ -92,10 +92,10 @@ export function EmptyDashboard() {
           </span>
 
           <div className="flex flex-col gap-2.5">
-            <h1 className="text-[24px] font-extrabold tracking-[-0.02em]">
+            <h1 className="font-geist text-[26px] font-light tracking-[-0.02em]">
               Crie sua primeira conta
             </h1>
-            <p className="max-w-[560px] text-[14px] leading-[1.65] text-pretty text-ww-text-2">
+            <p className="max-w-[560px] text-[14px] leading-[1.65] font-light text-pretty text-gray-300">
               {ACCOUNT_HELP}
             </p>
           </div>
@@ -119,7 +119,8 @@ export function EmptyDashboard() {
           <button
             type="button"
             onClick={() => setModalOpen(true)}
-            className="cursor-pointer rounded-[12px] bg-ww-accent px-5 py-[13px] text-[13px] font-extrabold text-ww-on-accent hover:bg-ww-accent-hover"
+            data-ripple
+            className="btn-primary"
           >
             Criar conta
           </button>
@@ -167,8 +168,10 @@ export function EmptyDashboard() {
         </div>
       </main>
 
-      <aside className="flex min-w-0 flex-col gap-3 border-l border-ww-border-soft px-8 pt-10 pb-16 max-[1239px]:border-t max-[1239px]:border-l-0 max-[1239px]:px-10 max-[767px]:px-5">
-        <h2 className="text-[15px] font-extrabold">Transações</h2>
+      <aside
+        id="recent"
+        className="relative flex min-w-0 flex-col gap-3 border-l border-white/[0.06] bg-black/30 px-8 pt-10 pb-16 backdrop-blur-xl max-[1239px]:border-t max-[1239px]:border-l-0 max-[1239px]:px-10 max-[767px]:px-5">
+        <h2 className="font-geist text-[16px] font-semibold">Transações</h2>
 
         <div className="flex flex-col items-center gap-2.5 rounded-xl border border-dashed border-ww-border px-5 py-9 text-center">
           <span aria-hidden className="text-ww-muted-2">

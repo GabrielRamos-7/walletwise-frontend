@@ -133,14 +133,14 @@ export default function ForgotPassword() {
   return (
     <AuthShell aside={step < 3 ? <StepProgress step={step} /> : null}>
       {step === 0 && (
-        <form onSubmit={submitEmail} noValidate className="flex flex-col gap-[40px]">
+        <form onSubmit={submitEmail} noValidate className="flex flex-col gap-[32px]">
           <AuthHeading title="Esqueceu a senha?">
             Informe o e-mail da sua conta. Enviaremos um código de 6 dígitos
             para você criar uma nova senha.
           </AuthHeading>
 
           <div className="flex flex-col gap-[8px]">
-            <label htmlFor="reset-email" className="text-[13px] font-semibold text-ww-label">
+            <label htmlFor="reset-email" className="lbl">
               E-mail
             </label>
             <input
@@ -156,10 +156,10 @@ export default function ForgotPassword() {
               }}
               aria-invalid={!!emailError}
               aria-describedby={emailError ? "reset-email-error" : undefined}
-              className={authInputClass}
+              className={`${authInputClass} !pl-[18px]`}
             />
             {emailError && (
-              <p id="reset-email-error" role="alert" className="text-[13px] font-semibold text-red-400">
+              <p id="reset-email-error" role="alert" className="f-err">
                 {emailError}
               </p>
             )}
@@ -187,17 +187,17 @@ export default function ForgotPassword() {
             if (codeFull) verifyCode(code.join(""));
           }}
           noValidate
-          className="flex flex-col gap-[40px]"
+          className="flex flex-col gap-[32px]"
         >
           <AuthHeading title="Verifique seu e-mail">
             Enviamos um código para{" "}
-            <span className="font-bold text-ww-text">{maskEmail(normalizedEmail)}</span>.
+            <span className="font-semibold text-white">{maskEmail(normalizedEmail)}</span>.
             Ele expira em 10 minutos.
           </AuthHeading>
 
           <div className="flex flex-col gap-[10px]">
             <div className="flex items-baseline justify-between">
-              <label htmlFor="reset-code-0" className="text-[13px] font-semibold text-ww-label">
+              <label htmlFor="reset-code-0" className="lbl">
                 Código
               </label>
               <button
@@ -206,7 +206,7 @@ export default function ForgotPassword() {
                   setEmailError("");
                   setStep(0);
                 }}
-                className="text-[12px] font-semibold text-ww-accent hover:text-ww-accent-hover"
+                className="link text-[12px]"
               >
                 Alterar e-mail
               </button>
@@ -225,7 +225,7 @@ export default function ForgotPassword() {
               describedBy={codeError ? "reset-code-error" : undefined}
             />
             {codeError && (
-              <p id="reset-code-error" role="alert" className="text-[13px] font-semibold text-red-400">
+              <p id="reset-code-error" role="alert" className="f-err">
                 {codeError}
               </p>
             )}
@@ -245,14 +245,14 @@ export default function ForgotPassword() {
       )}
 
       {step === 2 && (
-        <form onSubmit={submitPassword} noValidate className="flex flex-col gap-[40px]">
+        <form onSubmit={submitPassword} noValidate className="flex flex-col gap-[32px]">
           <AuthHeading title="Crie uma nova senha">
             Escolha uma senha diferente das que você já usou.
           </AuthHeading>
 
           <div className="flex flex-col gap-[16px]">
             <div className="flex flex-col gap-[8px]">
-              <label htmlFor="new-password" className="text-[13px] font-semibold text-ww-label">
+              <label htmlFor="new-password" className="lbl">
                 Nova senha
               </label>
               <div className="relative">
@@ -269,19 +269,19 @@ export default function ForgotPassword() {
                   }}
                   aria-invalid={!!passwordError}
                   aria-describedby={passwordError ? "new-password-error password-rules" : "password-rules"}
-                  className={`${authInputClass} pr-[64px]`}
+                  className={`${authInputClass} !pl-[18px] !pr-[64px]`}
                 />
                 <button
                   type="button"
                   onClick={() => setShow((s) => !s)}
                   aria-label={show ? "Ocultar senhas" : "Mostrar senhas"}
-                  className="absolute top-1/2 right-[8px] h-[36px] -translate-y-1/2 rounded-[8px] px-[10px] text-[12px] font-bold text-ww-muted hover:text-ww-text"
+                  className="absolute top-1/2 right-[8px] h-[36px] -translate-y-1/2 rounded-[8px] px-[10px] text-[12px] font-bold text-gray-500 transition-colors hover:text-white"
                 >
                   {show ? "Ocultar" : "Mostrar"}
                 </button>
               </div>
               {passwordError && (
-                <p id="new-password-error" role="alert" className="text-[13px] font-semibold text-red-400">
+                <p id="new-password-error" role="alert" className="f-err">
                   {passwordError}
                 </p>
               )}
@@ -289,7 +289,7 @@ export default function ForgotPassword() {
             </div>
 
             <div className="flex flex-col gap-[8px]">
-              <label htmlFor="confirm-password" className="text-[13px] font-semibold text-ww-label">
+              <label htmlFor="confirm-password" className="lbl">
                 Confirmar senha
               </label>
               <input
@@ -301,10 +301,10 @@ export default function ForgotPassword() {
                 onChange={(e) => setConfirm(e.target.value)}
                 aria-invalid={mismatch}
                 aria-describedby={mismatch ? "confirm-password-error" : undefined}
-                className={authInputClass}
+                className={`${authInputClass} !pl-[18px]`}
               />
               {mismatch && (
-                <p id="confirm-password-error" role="alert" className="text-[13px] font-semibold text-red-400">
+                <p id="confirm-password-error" role="alert" className="f-err">
                   As senhas não coincidem.
                 </p>
               )}
@@ -322,7 +322,7 @@ export default function ForgotPassword() {
       )}
 
       {step === 3 && (
-        <div className="flex flex-col gap-[40px]">
+        <div className="flex flex-col gap-[32px]">
           <AuthHeading title="Senha redefinida">
             Sua senha foi alterada. Por segurança, encerramos as sessões
             abertas em outros dispositivos.

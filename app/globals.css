@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
+@import "./design.css";
+@import "./auth.css";
+
+/* system-design/ holds standalone HTML design-system pages (with their own
+   Tailwind CDN classes and asset urls); keep them out of this app's CSS scan. */
+@source not "../system-design";
 
 /* The Wallet Wise theme switch stamps data-theme on <html>, so the dark variant
    keys off that rather than a .dark class. Dark is the default: anything that is
@@ -12,7 +18,7 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-mulish: var(--font-mulish-sans);
+  --font-body: var(--font-body-sans);
   --font-heading: var(--font-sans);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -77,6 +83,9 @@
   --color-ww-disabled: var(--ww-disabled);
   --color-ww-accent: var(--ww-accent);
   --color-ww-accent-hover: var(--ww-accent-hover);
+  --color-ww-accent-2: var(--ww-accent-2);
+  --color-ww-pop: var(--ww-pop);
+  --color-ww-bar: var(--ww-bar);
   --color-ww-accent-ink: var(--ww-accent-ink);
   --color-ww-on-accent: var(--ww-on-accent);
   --color-ww-link: var(--ww-link);
@@ -117,6 +126,27 @@
   --color-ww-meta: var(--ww-meta);
 }
 
+/* The design remapped these palette steps to theme variables (design.css defines
+   --c-white, --g400, ...), so `text-white`, `bg-white/5`, `text-gray-400` and the
+   cyan/emerald/rose accents flip with the theme. Same remap here, which lets
+   markup copied from the design resolve identically in both themes. */
+@theme {
+  --color-white: rgb(var(--c-white));
+  --color-black: rgb(var(--c-black));
+  --color-gray-200: rgb(var(--g200));
+  --color-gray-300: rgb(var(--g300));
+  --color-gray-400: rgb(var(--g400));
+  --color-gray-500: rgb(var(--g500));
+  --color-gray-600: rgb(var(--g600));
+  --color-cyan-300: rgb(var(--cy300));
+  --color-cyan-400: rgb(var(--cy400));
+  --color-emerald-300: rgb(var(--em300));
+  --color-emerald-400: rgb(var(--em400));
+  --color-rose-300: rgb(var(--ro300));
+  --color-rose-400: rgb(var(--ro400));
+  --color-teal-300: rgb(var(--te300));
+}
+
 /* Popovers and menus rise 4px into place as they fade in. */
 @theme {
   --animate-ww-rise: ww-rise 150ms ease;
@@ -132,26 +162,32 @@
 /* Dark is the default theme; light is opt-in via data-theme. */
 :root {
   --ww-bg: #000000;
-  --ww-card: #0c0c0f;
-  --ww-subtle: #16161c;
-  --ww-row-hover: #101014;
-  --ww-border: #1f1f26;
-  --ww-border-soft: #1a1a20;
-  --ww-row-border: #141418;
-  --ww-border-hover: #33333c;
+  /* Surfaces are glass: translucent so the ambient aurora behind the page shows
+     through. --ww-pop is the opaque counterpart for anything that floats over
+     content (menus, dialogs, drawers) and must stay legible. */
+  --ww-card: rgba(10, 11, 14, 0.36);
+  --ww-pop: rgba(10, 11, 14, 0.97);
+  --ww-bar: rgba(10, 11, 14, 0.14);
+  --ww-subtle: rgba(255, 255, 255, 0.06);
+  --ww-row-hover: rgba(255, 255, 255, 0.04);
+  --ww-border: rgba(255, 255, 255, 0.1);
+  --ww-border-soft: rgba(255, 255, 255, 0.07);
+  --ww-row-border: rgba(255, 255, 255, 0.05);
+  --ww-border-hover: rgba(255, 255, 255, 0.2);
   --ww-text: #ffffff;
   --ww-text-2: #c9c9d1;
   --ww-text-3: #e6e6ec;
   --ww-muted: #8a8a94;
   --ww-muted-2: #7a7a84;
   --ww-disabled: #3a3a44;
-  --ww-accent: #22d3ee;
-  --ww-accent-hover: #67e8f9;
-  --ww-accent-ink: #22d3ee;
+  --ww-accent: var(--acc);
+  --ww-accent-hover: color-mix(in oklab, var(--acc) 82%, #fff);
+  --ww-accent-2: var(--acc2);
+  --ww-accent-ink: var(--acc);
   --ww-on-accent: #04141a;
-  --ww-link: #22d3ee;
-  --ww-link-hover: #67e8f9;
-  --ww-neg: #a78bfa;
+  --ww-link: var(--acc);
+  --ww-link-hover: color-mix(in oklab, var(--acc) 80%, #fff);
+  --ww-neg: rgb(var(--ro400));
   --ww-danger: #f87171;
   --ww-success: #4ade20;
   --ww-range-fill: #12303a;
@@ -160,7 +196,7 @@
   --ww-composer-shadow: rgba(0, 0, 0, 0.5);
   --ww-placeholder: #4a4a52;
   --ww-meta: #55555e;
-  --ww-skeleton: #1f1f26;
+  --ww-skeleton: rgba(255, 255, 255, 0.07);
   --ww-badge-expense: #fca5a5;
   --ww-badge-expense-bg: rgba(248, 113, 113, 0.14);
   --ww-badge-deposit: #6ee7b7;
@@ -199,13 +235,15 @@
 
 [data-theme="light"] {
   --ww-bg: #fafafa;
-  --ww-card: #ffffff;
-  --ww-subtle: #f4f4f5;
-  --ww-row-hover: #fafafa;
-  --ww-border: #e4e4e7;
-  --ww-border-soft: #ededf0;
-  --ww-row-border: #f1f1f3;
-  --ww-border-hover: #d4d4d8;
+  --ww-card: rgba(255, 255, 255, 0.5);
+  --ww-pop: rgba(255, 255, 255, 0.98);
+  --ww-bar: rgba(255, 255, 255, 0.22);
+  --ww-subtle: rgba(24, 24, 27, 0.05);
+  --ww-row-hover: rgba(24, 24, 27, 0.04);
+  --ww-border: rgba(24, 24, 27, 0.1);
+  --ww-border-soft: rgba(24, 24, 27, 0.07);
+  --ww-row-border: rgba(24, 24, 27, 0.05);
+  --ww-border-hover: rgba(24, 24, 27, 0.2);
   --ww-text: #18181b;
   --ww-text-2: #3f3f46;
   --ww-text-3: #27272a;
@@ -217,7 +255,7 @@
   --ww-accent-ink: #0e7490;
   --ww-link: #0e7490;
   --ww-link-hover: #155e75;
-  --ww-neg: #7c3aed;
+  --ww-neg: rgb(var(--ro400));
   --ww-danger: #dc2626;
   --ww-success: #16a34a;
   --ww-range-fill: #cffafe;
@@ -226,7 +264,7 @@
   --ww-composer-shadow: rgba(24, 24, 27, 0.08);
   --ww-placeholder: #a1a1aa;
   --ww-meta: #71717a;
-  --ww-skeleton: #e4e4e7;
+  --ww-skeleton: rgba(24, 24, 27, 0.08);
   --ww-badge-expense: #b91c1c;
   --ww-badge-expense-bg: #fee2e2;
   --ww-badge-deposit: #047857;
@@ -399,9 +437,18 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground;
+    background-color: var(--ww-bg);
+    /* Portalled content (date pickers) renders outside the page wrappers that
+       set font-body, so the body carries it too. */
+    font-family: var(--font-body-sans), ui-sans-serif, system-ui, sans-serif;
   }
   html {
     @apply font-sans;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-geist-sans), var(--font-body-sans), sans-serif;
   }
 }

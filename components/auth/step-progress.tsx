@@ -7,15 +7,10 @@ export function StepProgress({ step }: { step: number }) {
       aria-valuemin={1}
       aria-valuemax={3}
       aria-valuenow={step + 1}
-      className="flex gap-[6px]"
+      className="step flex gap-[6px]"
     >
       {[0, 1, 2].map((i) => (
-        <div
-          key={i}
-          className={`h-[4px] w-[28px] rounded-full transition-colors duration-[240ms] ${
-            i <= step ? "bg-ww-accent" : "bg-ww-border"
-          }`}
-        />
+        <i key={i} className={i <= step ? "on" : ""} />
       ))}
     </div>
   );

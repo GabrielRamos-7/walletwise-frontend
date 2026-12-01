@@ -44,18 +44,18 @@ export function AgendaCard({
   }
 
   return (
-    <section className="flex flex-col rounded-2xl border border-ww-border bg-ww-card px-6 py-5 max-[767px]:px-5">
-      <h2 className="pb-1.5 text-[17px] font-extrabold tracking-[-0.01em]">
+    <section className="card flex flex-col px-6 py-5 max-[767px]:px-5">
+      <h2 className="font-geist pb-1.5 text-[17px] font-semibold tracking-[-0.01em]">
         Agenda
       </h2>
 
       {days.size === 0 ? (
-        <p className="py-6 text-center text-[13px] text-ww-muted">
+        <p className="py-6 text-center text-[13px] text-gray-500">
           Nenhum pagamento restante neste mês.
         </p>
       ) : (
         <ul>
-          {[...days].map(([iso, items]) => {
+          {[...days].map(([iso, items], dayIndex) => {
             const isToday = iso === todayIso;
             // Money in before money out on a shared day.
             const sorted = [...items].sort(
@@ -66,16 +66,19 @@ export function AgendaCard({
             return (
               <li
                 key={iso}
-                className="grid grid-cols-[52px_1fr] gap-3.5 border-t border-ww-row-border py-3 first:border-t-0"
+                className="grid grid-cols-[52px_1fr] gap-3.5 border-t border-white/[0.06] py-3 first:border-t-0"
+                style={{
+                  animation: `animationIn .6s var(--ease-out) ${dayIndex * 0.06}s both`,
+                }}
               >
                 <div
-                  className={`flex size-[52px] flex-col items-center justify-center rounded-[12px] ${
+                  className={`flex size-[52px] flex-col items-center justify-center rounded-[12px] transition-transform duration-500 hover:scale-105 ${
                     isToday
-                      ? "bg-ww-accent text-ww-on-accent"
-                      : "bg-ww-subtle text-ww-text"
+                      ? "bg-gradient-to-br from-cyan-400 to-emerald-400 text-[#00110d] shadow-[0_0_22px_-4px_var(--acc)]"
+                      : "bg-white/[0.06]"
                   }`}
                 >
-                  <span className="text-[18px] leading-none font-extrabold tabular-nums">
+                  <span className="font-geist tnum text-[18px] leading-none font-semibold">
                     {Number(iso.slice(8, 10))}
                   </span>
                   <span className="mt-1 text-[10px] font-bold uppercase">
@@ -84,7 +87,7 @@ export function AgendaCard({
                 </div>
 
                 <div className="flex min-w-0 flex-col gap-1.5">
-                  <span className="text-[12px] font-bold text-ww-muted">
+                  <span className="text-[12px] font-bold text-gray-500">
                     {relativeLabel(iso, todayIso)}
                   </span>
                   {sorted.map((item) => {
@@ -104,7 +107,11 @@ export function AgendaCard({
                             {item.name}
                           </span>
                         </span>
-                        <span className="shrink-0 text-[14px] font-bold text-ww-text tabular-nums">
+                        <span
+                          className={`tnum shrink-0 text-[14px] font-bold ${
+                            item.type === "DEPOSIT" ? "text-emerald-300" : ""
+                          }`}
+                        >
                           {formatSigned(item.type === "DEPOSIT" ? value : -value)}
                         </span>
                       </div>

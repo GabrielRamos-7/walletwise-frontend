@@ -8,7 +8,7 @@ import { Skeleton } from "@/components/ui/skeleton";
  */
 function ListCard({ rows }: { rows: number }) {
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-ww-border bg-ww-card px-6 py-5">
+    <div className="flex flex-col gap-4 card px-6 py-5">
       <Skeleton className="h-5 w-[110px]" />
       {Array.from({ length: rows }).map((_, index) => (
         <div key={index} className="grid grid-cols-[52px_1fr] items-center gap-3.5">
@@ -25,7 +25,7 @@ function ListCard({ rows }: { rows: number }) {
 
 export default function Loading() {
   return (
-    <div className="font-mulish grid min-h-screen grid-cols-[248px_1fr] bg-ww-bg text-ww-text max-[767px]:grid-cols-1">
+    <div className="relative z-10 font-body grid min-h-screen grid-cols-[248px_1fr] text-ww-text max-[767px]:grid-cols-1">
       <SidebarSkeleton active="/recorrentes" />
 
       <main className="flex min-w-0 flex-col gap-7 px-12 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-7 max-[767px]:pb-12">
@@ -37,7 +37,7 @@ export default function Loading() {
         </div>
 
         <div className="flex flex-col gap-5">
-          <div className="flex flex-wrap items-center gap-9 rounded-2xl border border-ww-border bg-ww-card px-7 py-6">
+          <div className="flex flex-wrap items-center gap-9 card px-7 py-6">
             <Skeleton className="size-[190px] rounded-full" />
             <div className="grid flex-[1_1_320px] grid-cols-2 gap-x-7 gap-y-[22px]">
               {Array.from({ length: 4 }).map((_, index) => (
@@ -54,7 +54,7 @@ export default function Loading() {
             </div>
           </div>
 
-          <div className="flex flex-col gap-4 rounded-2xl border border-ww-border bg-ww-card px-6 py-5">
+          <div className="flex flex-col gap-4 card px-6 py-5">
             <Skeleton className="h-5 w-[160px]" />
             <Skeleton className="h-[62px] w-full rounded-lg" />
           </div>

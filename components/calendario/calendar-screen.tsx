@@ -149,7 +149,8 @@ export function CalendarScreen({
   }
 
   return (
-    <main className="flex min-w-0 flex-col gap-[26px] px-12 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-7 max-[767px]:pb-12">
+    <main className="relative flex min-w-0 flex-col gap-6 px-12 pt-10 pb-16 max-[767px]:px-3 max-[767px]:pt-24 max-[767px]:pb-12">
+      <div className="cb-noise pointer-events-none absolute inset-0" />
       <CalendarHeader
         month={data.month}
         pending={isPending}

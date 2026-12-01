@@ -56,7 +56,7 @@ function RenameField({
           finish(null);
         }
       }}
-      className="h-9 w-full rounded-[10px] border border-ww-border-hover bg-ww-subtle px-2.5 text-[14px] font-semibold text-ww-text outline-none"
+      className="f-input !h-9 !px-2.5 !py-0 !text-[14px] !font-semibold"
     />
   );
 }
@@ -75,16 +75,14 @@ function ItemMenu({
     <div
       role="menu"
       data-keep
-      className="absolute top-[38px] right-1 z-30 flex w-[172px] animate-ww-rise flex-col rounded-[12px] border border-ww-border bg-ww-card p-1.5"
-      style={{ boxShadow: "0 18px 40px var(--ww-shadow)" }}
+      className="cmenu"
     >
       <button
         type="button"
         role="menuitem"
         onClick={onRename}
-        className="flex cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 py-[9px] text-left text-[13px] font-bold text-ww-text hover:bg-ww-subtle"
       >
-        <PencilIcon className="size-3.5 text-ww-muted" aria-hidden />
+        <PencilIcon className="size-3.5 text-gray-400" aria-hidden />
         Renomear
       </button>
       <button
@@ -92,7 +90,7 @@ function ItemMenu({
         role="menuitem"
         disabled={disabled}
         onClick={onDelete}
-        className="flex cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 py-[9px] text-left text-[13px] font-bold text-ww-danger hover:bg-ww-subtle disabled:cursor-not-allowed disabled:opacity-50"
+        className="dg"
       >
         <Trash2Icon className="size-3.5" aria-hidden />
         Excluir
@@ -158,7 +156,7 @@ export function ConversationList({
   return (
     <>
       <div className="flex h-[26px] items-center justify-between px-2">
-        <div className="text-[15px] font-extrabold tracking-[-0.01em]">
+        <div className="font-geist text-[17px] font-semibold tracking-[-0.01em]">
           Conversas
         </div>
         <button
@@ -166,7 +164,7 @@ export function ConversationList({
           aria-label={searchOpen ? "Fechar busca" : "Buscar conversas"}
           aria-pressed={searchOpen}
           onClick={() => onToggleSearch(!searchOpen)}
-          className="grid size-8 cursor-pointer place-items-center rounded-[9px] text-ww-muted hover:bg-ww-card hover:text-ww-text"
+          className="icon-btn !size-8"
         >
           <SearchIcon className="size-[17px]" aria-hidden />
         </button>
@@ -175,9 +173,12 @@ export function ConversationList({
       <button
         type="button"
         onClick={onNew}
-        className={`flex h-[42px] shrink-0 cursor-pointer items-center gap-2.5 rounded-[12px] border border-ww-border px-3 text-left text-[14px] font-bold text-ww-text hover:border-ww-border-hover ${
-          activeId === null ? "bg-ww-card" : "bg-transparent"
-        }`}
+        className="btn-ghost flex h-[42px] shrink-0 items-center justify-center gap-2.5 !rounded-[12px] !py-0 !text-[14px]"
+        style={
+          activeId === null
+            ? { borderColor: "color-mix(in oklab, var(--acc) 45%, transparent)" }
+            : undefined
+        }
       >
         <SquarePenIcon className="size-4" aria-hidden />
         Nova conversa
@@ -194,7 +195,7 @@ export function ConversationList({
           onKeyDown={(event) => {
             if (event.key === "Escape") onToggleSearch(false);
           }}
-          className="h-[38px] w-full shrink-0 rounded-[10px] border border-ww-border bg-ww-subtle px-3 text-[13px] text-ww-text outline-none placeholder:text-ww-muted"
+          className="f-input !h-[38px] !py-0 !text-[13px] shrink-0"
         />
       )}
 
@@ -203,14 +204,14 @@ export function ConversationList({
         className="-mx-1 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto px-1"
       >
         {needle && groups.length === 0 && (
-          <div className="px-2.5 text-[13px] text-ww-muted">
+          <div className="px-2.5 text-[13px] text-gray-400">
             Nenhuma conversa encontrada.
           </div>
         )}
 
         {groups.map((group) => (
           <div key={group.label} className="flex flex-col gap-0.5">
-            <div className="px-2.5 pb-1.5 text-[12px] font-bold text-ww-muted-2">
+            <div className="cg">
               {group.label}
             </div>
 
@@ -235,17 +236,13 @@ export function ConversationList({
                 <div
                   key={conversation.id}
                   data-keep={menuOpen || undefined}
-                  className="group relative"
+                  className={`ci ${active ? "on" : ""}`}
                 >
                   <button
                     type="button"
                     aria-current={active ? "page" : undefined}
                     onClick={() => onSelect(conversation.id)}
-                    className={`block w-full cursor-pointer truncate rounded-[10px] py-[9px] pr-9 pl-2.5 text-left text-[14px] hover:bg-ww-card hover:text-ww-text ${
-                      active
-                        ? "bg-ww-card font-bold text-ww-text"
-                        : "bg-transparent font-medium text-ww-text-2"
-                    }`}
+                    className="t h-full text-left"
                   >
                     {titleOf(conversation)}
                   </button>
@@ -256,9 +253,7 @@ export function ConversationList({
                     aria-haspopup="menu"
                     aria-expanded={menuOpen}
                     onClick={() => setMenuId(menuOpen ? null : conversation.id)}
-                    className={`absolute top-1/2 right-1.5 grid size-7 -translate-y-1/2 cursor-pointer place-items-center rounded-[8px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text focus-visible:opacity-100 group-hover:opacity-100 ${
-                      active || menuOpen ? "opacity-100" : "opacity-0"
-                    }`}
+                    className="more"
                   >
                     <EllipsisIcon className="size-4" aria-hidden />
                   </button>

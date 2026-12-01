@@ -45,20 +45,18 @@ function SpanBar({ span }: { span: PlacedSpan }) {
   return (
     <div
       aria-hidden
-      className={`pointer-events-none absolute flex h-[18px] items-center gap-1.5 px-1.5 text-[11px] font-bold ${
-        span.kind === "event" ? "text-ww-text" : "text-ww-text-2"
-      }`}
+      className={`sbar ${span.kind === "event" ? "ev" : ""}`}
       style={spanStyle(span)}
     >
-      <span
-        className="size-1.5 shrink-0 rounded-full"
+      <i
+        className="dot"
         style={
           span.kind === "event"
             ? { background: color }
             : { boxShadow: `inset 0 0 0 1.5px ${color}` }
         }
       />
-      <span className="truncate">{span.name}</span>
+      <span className="t">{span.name}</span>
     </div>
   );
 }
@@ -90,13 +88,8 @@ function DayCell({
 
   if (!day.inMonth) {
     return (
-      <div
-        className="flex rounded-[10px] p-1.5"
-        style={{ minHeight, boxShadow: "inset 0 0 0 1px var(--ww-row-border)" }}
-      >
-        <span className="ml-auto flex h-6 min-w-6 items-center justify-center px-1 text-[12px] font-bold text-ww-disabled tabular-nums">
-          {day.day}
-        </span>
+      <div className="dcell out" style={{ minHeight }}>
+        <span className="dnum ml-auto">{day.day}</span>
       </div>
     );
   }
@@ -109,18 +102,8 @@ function DayCell({
     <div
       data-keep
       onClick={(event) => onSelect(day.iso, event.currentTarget)}
-      className={`group relative flex cursor-pointer flex-col rounded-[10px] p-1.5 transition-[box-shadow,background-color] duration-150 ${
-        selected
-          ? "shadow-[inset_0_0_0_1.5px_var(--ww-accent)]"
-          : "shadow-[inset_0_0_0_1px_var(--ww-border-soft)] hover:shadow-[inset_0_0_0_1px_var(--ww-border-hover)]"
-      }`}
-      style={{
-        minHeight,
-        background:
-          items.length > 0
-            ? "color-mix(in oklab, var(--ww-accent) 7%, var(--ww-card))"
-            : "var(--ww-card)",
-      }}
+      className={`dcell ${items.length > 0 ? "has" : ""} ${selected ? "sel" : ""}`}
+      style={{ minHeight }}
     >
       <div className="flex h-6 items-center justify-between">
         <button
@@ -131,20 +114,12 @@ function DayCell({
             event.stopPropagation();
             onMenuToggle(day.iso);
           }}
-          className={`flex size-6 cursor-pointer items-center justify-center rounded-lg border border-ww-border bg-ww-card text-ww-text-2 hover:border-ww-accent hover:text-ww-text ${
-            menuOpen
-              ? "opacity-100"
-              : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-          }`}
+          className="addb"
         >
           <PlusIcon className="size-3.5" />
         </button>
         <span
-          className={`flex h-6 min-w-6 items-center justify-center rounded-full px-1 text-[12px] tabular-nums ${
-            isToday
-              ? "bg-ww-accent font-extrabold text-ww-on-accent"
-              : "font-bold text-ww-text-2"
-          }`}
+          className={`dnum ${isToday ? "today" : ""}`}
         >
           {day.day}
         </span>
@@ -156,13 +131,15 @@ function DayCell({
             <span
               key={item.id}
               aria-hidden
-              className={`size-1.5 rounded-full ${
-                item.type === "DEPOSIT" ? "bg-ww-accent" : "bg-ww-muted-2"
-              }`}
+              className="dot"
+              style={{
+                background:
+                  item.type === "DEPOSIT" ? "var(--acc)" : "var(--ink-4)",
+              }}
             />
           ))}
           {items.length > MAX_DOTS && (
-            <span className="text-[10px] font-bold text-ww-muted">
+            <span className="text-[10px] font-bold text-gray-400">
               +{items.length - MAX_DOTS}
             </span>
           )}
@@ -172,7 +149,7 @@ function DayCell({
       {items.length > 0 && !menuOpen && (
         <span
           role="tooltip"
-          className="pointer-events-none absolute bottom-[calc(100%+6px)] left-1/2 z-20 hidden -translate-x-1/2 rounded-[9px] bg-ww-text px-2.5 py-1.5 text-[11px] font-bold whitespace-nowrap text-ww-bg group-hover:block"
+          className="dtip"
         >
           {items.length} {items.length === 1 ? "lançamento" : "lançamentos"} ·{" "}
           {formatSigned(Number(entry!.total))}
@@ -217,12 +194,9 @@ export function MonthGrid({
   return (
     // No overflow wrapper: it would clip the "+" menu and the day tooltips.
     <div className="flex min-w-0 flex-col gap-1.5">
-      <div className="grid grid-cols-7 gap-1.5">
+      <div className="cal-head">
         {WEEKDAYS.map((label) => (
-          <div
-            key={label}
-            className="flex h-[34px] items-center justify-center rounded-lg bg-ww-card text-[12px] font-bold text-ww-muted"
-          >
+          <div key={label} className="wd">
             {label}
           </div>
         ))}
@@ -232,7 +206,7 @@ export function MonthGrid({
         const { placed, laneCount } = placeSpans(week, spans);
 
         return (
-          <div key={week[0].iso} className="relative grid grid-cols-7 gap-1.5">
+          <div key={week[0].iso} className="week">
             {week.map((day, column) => (
               <DayCell
                 key={day.iso}

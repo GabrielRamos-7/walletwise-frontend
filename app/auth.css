@@ -1,0 +1,88 @@
+/* walletwise auth screens: ported from system-design/walletwise-design/index.html.
+   Everything that would collide with the app shell (.f-input, .btn-ghost, .link ...)
+   is nested under .ww-auth. */
+@property --wx { syntax: "<percentage>"; initial-value: 50%; inherits: false; }
+@keyframes cbWave { 0% { --wx: 8%; --wy: 18%; } 50% { --wx: 88%; --wy: 55%; } 100% { --wx: 30%; --wy: 92%; } }
+@keyframes cbBeam { to { transform: translateY(380%); } }
+@keyframes shake { 20%,60% { transform: translateX(-6px); } 40%,80% { transform: translateX(6px); } }
+@keyframes ringOut { from { transform: scale(1); opacity: .8; } to { transform: scale(2.2); opacity: 0; } }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes cbRipple { to { transform: scale(4); opacity: 0; } }
+@keyframes cbBlink { 50% { opacity: 0; } }
+.schema-line { stroke-dasharray: 220; stroke-dashoffset: 220; }
+.orb-float { animation: orbFloat 6s ease-in-out infinite; } .orb-float-delay { animation: orbFloat 7.5s ease-in-out infinite; animation-delay: 1s; } .orb-float-delay-2 { animation: orbFloat 8.5s ease-in-out infinite; animation-delay: 2s; }
+.cb-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cb-dots::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(34,211,238,.5) 1px, transparent 1.6px); background-size: 26px 26px; -webkit-mask-image: radial-gradient(circle at var(--wx) var(--wy, 50%), #000, transparent 46%); mask-image: radial-gradient(circle at var(--wx) var(--wy, 50%), #000, transparent 46%); animation: cbWave 15s ease-in-out infinite alternate; }
+.cb-beams i { position: absolute; top: -45%; width: 1px; height: 38%; background: linear-gradient(to bottom, transparent, rgba(52,211,153,.9), rgba(34,211,238,.85), transparent); filter: drop-shadow(0 0 6px rgba(52,211,153,.8)); animation: cbBeam var(--d) linear var(--dl) infinite; }
+.cb-ripple-dot { position: absolute; border-radius: 9999px; pointer-events: none; background: rgba(255,255,255,.3); transform: scale(0); animation: cbRipple .7s ease-out forwards; }
+.cb-cursor::after { content: "▍"; margin-left: 2px; color: var(--acc); animation: cbBlink 1s steps(2) infinite; }
+.ww-auth {
+  .cb-aurora::before { content: ""; position: absolute; inset: -35%; background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(6,182,212,.20) 70deg, transparent 140deg, rgba(16,185,129,.17) 230deg, rgba(45,212,191,.12) 290deg, transparent 360deg); filter: blur(80px); animation: cbSpin 48s linear infinite; }
+  .cb-noise::after { content: ""; position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+  .view > * { animation: animationIn .75s var(--ease-out) both; }
+  .view > *:nth-child(2) { animation-delay: .08s; } .view > *:nth-child(3) { animation-delay: .16s; } .view > *:nth-child(4) { animation-delay: .24s; } .view > *:nth-child(5) { animation-delay: .32s; }
+  .view { display: flex; flex-direction: column; }
+  .f-wrap { position: relative; }
+  .f-ic { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); color: #6b7280; transition: color .3s; pointer-events: none; }
+  .f-input { width: 100%; background: rgba(18,19,23,.85); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; padding: 16px 18px 16px 46px; font-size: 15px; color: #fff; outline: none; transition: border-color .3s, box-shadow .3s, background .3s; }
+  .f-input::placeholder { color: #4b5563; }
+  .f-input:hover { background: rgba(22,23,27,.95); }
+  .f-input:focus { border-color: color-mix(in oklab, var(--acc) 60%, transparent); box-shadow: 0 0 0 4px color-mix(in oklab, var(--acc) 12%, transparent), 0 0 30px -8px var(--acc); }
+  .f-wrap:focus-within .f-ic { color: var(--acc); }
+  .f-input[aria-invalid="true"] { border-color: rgba(244,63,94,.6); box-shadow: 0 0 0 4px rgba(244,63,94,.09); }
+  .f-input.ok { border-color: rgba(16,185,129,.45); }
+  .f-err { font-size: 13px; font-weight: 600; color: #fb7185; display: flex; gap: 6px; align-items: center; animation: animationIn .4s var(--ease-out) both; }
+  .lbl { font-size: 13px; font-weight: 600; color: #cbd5e1; }
+  .btn-ghost { width: 100%; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 17px; border-radius: 9999px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.03); font-size: 15px; font-weight: 600; color: #fff; transition: all .4s var(--ease-out); position: relative; overflow: hidden; }
+  .btn-ghost:hover { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.22); transform: translateY(-1px); }
+  .btn-ghost:disabled { opacity: .5; pointer-events: none; }
+  .shiny-cta.full { width: 100%; padding: 1.1rem 1.5rem; font-size: 1rem; display: flex; align-items: center; justify-content: center; gap: 10px; }
+  .shiny-cta:disabled { opacity: .45; pointer-events: none; filter: grayscale(.4); animation-play-state: paused; }
+  .link { font-weight: 700; color: var(--acc); transition: opacity .3s; cursor: pointer; background: none; border: 0; }
+  .link:hover { opacity: .75; text-decoration: underline; text-underline-offset: 4px; }
+  .otp { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; width: 100%; }
+  .otp input { width: 100%; min-width: 0; padding: 0; height: 62px; text-align: center; font: 500 24px var(--font-geist-sans), sans-serif; color: #fff; background: rgba(18,19,23,.85); border: 1px solid rgba(255,255,255,.09); border-radius: 14px; outline: none; transition: all .3s var(--ease-out); caret-color: var(--acc); }
+  .otp input:focus { border-color: var(--acc); box-shadow: 0 0 0 4px color-mix(in oklab, var(--acc) 14%, transparent), 0 0 24px -6px var(--acc); transform: translateY(-2px); }
+  .otp input.filled { border-color: color-mix(in oklab, var(--acc) 40%, transparent); background: color-mix(in oklab, var(--acc) 8%, #121317); }
+  .otp.bad input { border-color: rgba(244,63,94,.6); animation: shake .45s; }
+  .rule { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; color: #6b7280; transition: color .3s; }
+  .rule .dot { width: 16px; height: 16px; border-radius: 9999px; border: 1px solid rgba(255,255,255,.15); display: grid; place-items: center; font-size: 10px; transition: all .4s var(--ease-out); color: transparent; }
+  .rule.met { color: #34d399; } .rule.met .dot { background: #10b981; border-color: #10b981; color: #000; box-shadow: 0 0 12px rgba(16,185,129,.6); transform: scale(1.1); }
+  .strength i { height: 4px; flex: 1; border-radius: 9999px; background: rgba(255,255,255,.08); transition: background .4s, box-shadow .4s; }
+  .step i { height: 4px; width: 28px; border-radius: 9999px; background: rgba(255,255,255,.1); transition: all .5s var(--ease-out); }
+  .step i.on { background: linear-gradient(90deg, #22d3ee, #34d399); box-shadow: 0 0 10px var(--acc); }
+  .check-ring { width: 84px; height: 84px; border-radius: 9999px; display: grid; place-items: center; border: 1px solid rgba(52,211,153,.35); background: radial-gradient(circle, rgba(16,185,129,.2), transparent 70%); position: relative; }
+  .check-ring::before, .check-ring::after { content: ""; position: absolute; inset: 0; border-radius: 9999px; border: 1px solid rgba(52,211,153,.4); animation: ringOut 2.4s ease-out infinite; }
+  .check-ring::after { animation-delay: 1.2s; }
+  .check-ring svg path { stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .8s .2s var(--ease-out) forwards; }
+}
+
+/* the .shiny-cta button (from ledger.css) */
+@property --gradient-angle { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@property --gradient-angle-offset { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+@property --gradient-percent { syntax: "<percentage>"; initial-value: 20%; inherits: false; }
+@property --gradient-shine { syntax: "<color>"; initial-value: #34d399; inherits: false; }
+.shiny-cta {
+  --gradient-angle: 0deg; --gradient-angle-offset: 0deg; --gradient-percent: 20%; --gradient-shine: #34d399;
+  position: relative; overflow: hidden; border-radius: 9999px; padding: 1.25rem 2.5rem;
+  font-size: 1.125rem; line-height: 1.2; font-weight: 500; color: #ffffff;
+  background: linear-gradient(#000000, #000000) padding-box, conic-gradient(from calc(var(--gradient-angle) - var(--gradient-angle-offset)), transparent 0%, #059669 5%, var(--gradient-shine) 15%, #059669 30%, transparent 40%, transparent 100%) border-box;
+  border: 2px solid transparent; box-shadow: inset 0 0 0 1px #1a1818; outline: none;
+  transition: all 0.3s; cursor: pointer; isolation: isolate; font-family: var(--font-geist-sans), sans-serif; z-index: 0;
+  animation: border-spin 2.5s linear infinite;
+}
+@keyframes border-spin { to { --gradient-angle: 360deg; } }
+.shiny-cta:active { transform: translateY(1px); }
+[data-theme="light"] .shiny-cta { color: #fff; }
+@keyframes barCycle {
+  0% { transform: scaleY(0); opacity: 0; }
+  20% { transform: scaleY(1); opacity: 1; }
+  80% { transform: scaleY(1); opacity: 1; }
+  95% { transform: scaleY(0); opacity: 0; }
+  100% { transform: scaleY(0); opacity: 0; }
+}
+.animate-bar-loop { transform-origin: bottom; animation: barCycle 6s cubic-bezier(0.33, 1, 0.68, 1) infinite; }
+@keyframes orbFloat { 0%,100% { transform: translateY(0) translateX(0); } 25% { transform: translateY(-10px) translateX(4px); } 50% { transform: translateY(6px) translateX(-6px); } 75% { transform: translateY(-6px) translateX(3px); } }
+@keyframes stat-float { from { transform: translateY(0); } to { transform: translateY(-12px); } }
+@keyframes schema-draw { to { stroke-dashoffset: 0; } }
+@keyframes bar-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }

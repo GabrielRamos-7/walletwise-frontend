@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurora Ledger · Design System (comb2)</title>
+<meta name="description" content="Aurora Ledger: fusão criativa de Aura Cloud (ciano, WebGL, vidro) com Ledger (esmeralda, Geist, laser).">
+<link rel="icon" href="../shared-assets/favicon.ico">
+
+<!-- ============ Dependências reaproveitadas dos dois design systems (caminhos relativos, funciona em file://) ============ -->
+<!-- Aura Cloud: Tailwind Play CDN 3.4.17, iconify-icon 3.0.0, GSAP 3.12.7 + ScrollTrigger -->
+<script src="../shared-assets/tailwind-3.4.17.js"></script>
+<!-- Ledger: tailwind.config.js (utilitários 3D rotate-x/y/z), ícones pré-carregados, fonts.css (Inter + Geist embutidas), ledger.css, animate-on-scroll.js -->
+<script src="../shared-assets/tailwind.config.js"></script>
+<script src="../shared-assets/iconify-icons.js"></script>
+<script src="../shared-assets/iconify-icon.min.js"></script>
+<link rel="stylesheet" href="../shared-assets/fonts.css">
+<link rel="stylesheet" href="../shared-assets/ledger.css">
+<script src="../shared-assets/animate-on-scroll.js"></script>
+<script src="../shared-assets/gsap.min.js"></script>
+<script src="../shared-assets/ScrollTrigger.min.js"></script>
+<script>
+  // Ícones: coleção solar do Aura + extras lucide (mesmos traços 1.5/2) + preload do Ledger
+  (function () {
+    var S = function (b) { return '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">' + b + '</g>'; };
+    var lucide = {
+      "search": S('<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>'),
+      "x": S('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>'),
+      "plus": S('<path d="M5 12h14"/><path d="M12 5v14"/>'),
+      "arrow-up-right": S('<path d="M7 7h10v10"/><path d="M7 17 17 7"/>'),
+      "arrow-down-right": S('<path d="m7 7 10 10"/><path d="M17 7v10H7"/>'),
+      "bell": S('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
+      "wallet": S('<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>'),
+      "credit-card": S('<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>'),
+      "info": S('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'),
+      "triangle-alert": S('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>'),
+      "circle-check": S('<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>'),
+      "loader-circle": S('<path d="M21 12a9 9 0 1 1-6.219-8.56"/>'),
+      "copy": S('<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>'),
+      "eye": S('<path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/>'),
+      "chevron-right": S('<path d="m9 18 6-6-6-6"/>'),
+      "chevron-down": S('<path d="m6 9 6 6 6-6"/>'),
+      "trending-down": S('<path d="M16 17h6v-6"/><path d="m22 17-8.5-8.5-5 5L2 7"/>'),
+      "sparkle": S('<path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/>'),
+      "command": S('<path d="M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3"/>')
+    };
+    var icons = {}; Object.keys(lucide).forEach(function (k) { icons[k] = { body: lucide[k] }; });
+    var add = function () {
+      var I = customElements.get("iconify-icon"); if (!I) return;
+      I.addCollection({ prefix: "lucide", width: 24, height: 24, icons: icons });
+      (window.IconifyPreload || []).forEach(function (c) { I.addCollection(c); });
+    };
+    if (customElements.get("iconify-icon")) add(); else customElements.whenDefined("iconify-icon").then(add);
+  })();
+</script>
+
+<style>
+/* =====================================================================
+   AURORA LEDGER · estilos próprios (somam-se a ledger.css + Tailwind)
+   Trechos copiados verbatim do Aura Cloud: orb-float, schema-line, reveal-word
+   ===================================================================== */
+@property --wx { syntax: "<percentage>"; initial-value: 50%; inherits: false; }
+@property --wy { syntax: "<percentage>"; initial-value: 50%; inherits: false; }
+
+:root {
+  --blend: 0;                                   /* 0 = Aura (ciano) · 1 = Ledger (esmeralda) */
+  --acc:  color-mix(in oklab, #22d3ee calc((1 - var(--blend)) * 100%), #34d399);
+  --acc2: color-mix(in oklab, #2dd4bf calc((1 - var(--blend)) * 100%), #6ee7b7);
+  --acc-rgb-a: 6, 182, 212;
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-ledger: cubic-bezier(0.33, 1, 0.68, 1);
+}
+html { scroll-behavior: smooth; background-color: #000; scroll-padding-top: 90px; }
+body { overflow-x: hidden; background: #000; }
+::selection { background: color-mix(in oklab, var(--acc) 35%, transparent); color: #fff; }
+::-webkit-scrollbar { width: 8px; } ::-webkit-scrollbar-track { background: #000; }
+::-webkit-scrollbar-thumb { background: #1f2937; border-radius: 4px; } ::-webkit-scrollbar-thumb:hover { background: #374151; }
+
+/* --- Aura Cloud (verbatim) --- */
+.schema-line { stroke-dasharray: 220; stroke-dashoffset: 220; }
+.orb-float { animation: orbFloat 6s ease-in-out infinite; }
+.orb-float-delay { animation: orbFloat 7.5s ease-in-out infinite; animation-delay: 1s; }
+.orb-float-delay-2 { animation: orbFloat 8.5s ease-in-out infinite; animation-delay: 2s; }
+@keyframes orbFloat {
+  0%, 100% { transform: translateY(0px) translateX(0px); }
+  25% { transform: translateY(-10px) translateX(4px); }
+  50% { transform: translateY(6px) translateX(-6px); }
+  75% { transform: translateY(-6px) translateX(3px); }
+}
+.reveal-word, .reveal-feature-word { transform: translateY(110%); }
+
+/* --- Novo: tokens utilitários --- */
+.font-geist { font-family: 'Geist', 'Inter', ui-sans-serif, system-ui, sans-serif !important; }
+.tnum { font-variant-numeric: tabular-nums; }
+.cb-gradient-text {
+  background: linear-gradient(100deg, var(--acc) 0%, #fff 45%, var(--acc2) 70%, var(--acc) 100%);
+  background-size: 220% auto; -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: cbShimmer 7s linear infinite;
+}
+@keyframes cbShimmer { to { background-position: 220% center; } }
+.cb-acc { color: var(--acc); }
+.cb-acc-bg { background: color-mix(in oklab, var(--acc) 12%, transparent); border-color: color-mix(in oklab, var(--acc) 30%, transparent); }
+.cb-hr { height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent); }
+
+/* ===================== FUNDOS DE SEÇÃO ANIMADOS ===================== */
+.cb-sec { position: relative; isolation: isolate; padding: 8rem 0; }
+.cb-bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: -1;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+          mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent); }
+.cb-bg.cb-full { -webkit-mask-image: none; mask-image: none; }
+/* 1 · Aurora: cone de luz rotativo + deriva de rádios */
+.cb-aurora::before { content: ""; position: absolute; inset: -35%;
+  background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(6,182,212,.20) 70deg, transparent 140deg, rgba(16,185,129,.17) 230deg, rgba(45,212,191,.12) 290deg, transparent 360deg);
+  filter: blur(80px); animation: cbSpin 48s linear infinite; }
+.cb-aurora::after { content: ""; position: absolute; inset: 0;
+  background: radial-gradient(40% 32% at 18% 22%, rgba(34,211,238,.13), transparent 70%), radial-gradient(36% 30% at 82% 74%, rgba(52,211,153,.12), transparent 70%);
+  animation: cbDrift 16s ease-in-out infinite alternate; }
+@keyframes cbSpin { to { transform: rotate(360deg); } }
+@keyframes cbDrift { from { transform: translate3d(-3%, -2%, 0) scale(1); } to { transform: translate3d(3%, 3%, 0) scale(1.12); } }
+/* 2 · Horizonte: grid em perspectiva correndo */
+.cb-horizon::before { content: ""; position: absolute; left: -60%; right: -60%; bottom: -8%; height: 80%;
+  background-image: linear-gradient(rgba(52,211,153,.26) 1px, transparent 1px), linear-gradient(90deg, rgba(34,211,238,.26) 1px, transparent 1px);
+  background-size: 72px 72px; transform: perspective(520px) rotateX(64deg); transform-origin: 50% 100%;
+  animation: cbGrid 3.2s linear infinite;
+  -webkit-mask-image: linear-gradient(to top, #000 8%, transparent 80%); mask-image: linear-gradient(to top, #000 8%, transparent 80%); }
+.cb-horizon::after { content: ""; position: absolute; left: 0; right: 0; bottom: 18%; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(52,211,153,.7), rgba(34,211,238,.7), transparent); box-shadow: 0 0 30px 4px rgba(52,211,153,.25); }
+@keyframes cbGrid { to { background-position: 0 72px, 0 0; } }
+/* 3 · Pontos em onda: matriz de pontos com foco luminoso à deriva */
+.cb-dots::before, .cb-dots::after { content: ""; position: absolute; inset: 0; background-size: 26px 26px; }
+.cb-dots::before { background-image: radial-gradient(rgba(34,211,238,.55) 1px, transparent 1.6px);
+  -webkit-mask-image: radial-gradient(circle at var(--wx) var(--wy), #000, transparent 46%); mask-image: radial-gradient(circle at var(--wx) var(--wy), #000, transparent 46%);
+  animation: cbWave 15s ease-in-out infinite alternate; }
+.cb-dots::after { background-image: radial-gradient(rgba(52,211,153,.5) 1px, transparent 1.6px); background-position: 13px 13px;
+  -webkit-mask-image: radial-gradient(circle at var(--wx) var(--wy), #000, transparent 40%); mask-image: radial-gradient(circle at var(--wx) var(--wy), #000, transparent 40%);
+  animation: cbWave 15s ease-in-out infinite alternate-reverse; }
+@keyframes cbWave { 0% { --wx: 8%; --wy: 18%; } 50% { --wx: 88%; --wy: 55%; } 100% { --wx: 30%; --wy: 92%; } }
+/* 4 · Feixes laser (JS injeta <i>) */
+.cb-beams::before { content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 120px); }
+.cb-beams i { position: absolute; top: -45%; left: var(--x); width: 1px; height: 38%;
+  background: linear-gradient(to bottom, transparent, rgba(52,211,153,.95), rgba(34,211,238,.9), transparent);
+  filter: drop-shadow(0 0 6px rgba(52,211,153,.8)); animation: cbBeam var(--d) linear var(--dl) infinite; }
+@keyframes cbBeam { to { transform: translateY(380%); } }
+/* 5 · Anéis de pulso (burst do Aura) */
+.cb-rings i { position: absolute; left: 50%; top: 50%; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 9999px;
+  border: 1px solid rgba(34,211,238,.35); animation: cbRing 9s cubic-bezier(.2,.6,.3,1) var(--dl) infinite; opacity: 0; }
+.cb-rings i:nth-child(even) { border-color: rgba(52,211,153,.3); }
+@keyframes cbRing { 0% { transform: scale(.4); opacity: 0; } 15% { opacity: .9; } 100% { transform: scale(14); opacity: 0; } }
+/* 6 · Grão de filme sobre tudo */
+.cb-noise::after { content: ""; position: absolute; inset: 0; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+.blob { animation: cbBlob 20s ease-in-out infinite alternate; }
+.blob-2 { animation-duration: 26s; animation-delay: -6s; } .blob-3 { animation-duration: 31s; animation-delay: -12s; }
+@keyframes cbBlob { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(60px,-40px,0) scale(1.15); } 100% { transform: translate3d(-40px,50px,0) scale(.95); } }
+
+/* ===================== COMPORTAMENTOS ===================== */
+/* cabeçalho de seção: régua + eyebrow */
+.cb-eyebrow { display: flex; align-items: center; gap: .5rem; font: 600 .75rem/1 'Geist', sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--acc); }
+.cb-eyebrow::before { content: ""; width: 1.5rem; height: 1px; background: var(--acc); box-shadow: 0 0 10px var(--acc); transform-origin: left; animation: cbRule 1.2s var(--ease-out) both; }
+@keyframes cbRule { from { transform: scaleX(0); } }
+/* spotlight que segue o cursor */
+.cb-spot { position: relative; overflow: hidden; }
+.cb-spot::before { content: ""; position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity .5s; pointer-events: none;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), color-mix(in oklab, var(--acc) 20%, transparent), transparent 65%); }
+.cb-spot:hover::before { opacity: 1; }
+.cb-spot > * { position: relative; z-index: 1; }
+/* brilho que atravessa o botão no hover */
+.cb-sheen { position: relative; overflow: hidden; }
+.cb-sheen::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; transform: skewX(-20deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent); transition: left .8s var(--ease-out); pointer-events: none; }
+.cb-sheen:hover::after { left: 130%; }
+/* ripple */
+.cb-ripple-dot { position: absolute; border-radius: 9999px; pointer-events: none; background: rgba(255,255,255,.35); transform: scale(0); animation: cbRipple .7s ease-out forwards; }
+@keyframes cbRipple { to { transform: scale(4); opacity: 0; } }
+/* spinner */
+.cb-spin { animation: cbSpin .9s linear infinite; }
+/* tooltip */
+.cb-tip { position: relative; display: inline-flex; }
+.cb-tip > .cb-tip-body { position: absolute; z-index: 60; pointer-events: none; opacity: 0; white-space: nowrap;
+  transition: opacity .25s var(--ease-out), transform .35s var(--ease-out), filter .25s; filter: blur(4px);
+  background: #1a1b20; color: #e5e7eb; font: 500 12px/1.3 'Geist', sans-serif; padding: 7px 11px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,.1); box-shadow: 0 10px 30px -8px rgba(0,0,0,.8), 0 0 18px -6px color-mix(in oklab, var(--acc) 50%, transparent); }
+.cb-tip > .cb-tip-body::after { content: ""; position: absolute; width: 8px; height: 8px; background: #1a1b20; border: inherit; transform: rotate(45deg); }
+.cb-tip[data-pos="top"] > .cb-tip-body { bottom: calc(100% + 10px); left: 50%; transform: translate(-50%, 6px) scale(.96); }
+.cb-tip[data-pos="top"] > .cb-tip-body::after { bottom: -5px; left: calc(50% - 4px); border-top: 0; border-left: 0; }
+.cb-tip[data-pos="bottom"] > .cb-tip-body { top: calc(100% + 10px); left: 50%; transform: translate(-50%, -6px) scale(.96); }
+.cb-tip[data-pos="bottom"] > .cb-tip-body::after { top: -5px; left: calc(50% - 4px); border-bottom: 0; border-right: 0; }
+.cb-tip[data-pos="left"] > .cb-tip-body { right: calc(100% + 10px); top: 50%; transform: translate(6px, -50%) scale(.96); }
+.cb-tip[data-pos="left"] > .cb-tip-body::after { right: -5px; top: calc(50% - 4px); border-bottom: 0; border-left: 0; }
+.cb-tip[data-pos="right"] > .cb-tip-body { left: calc(100% + 10px); top: 50%; transform: translate(-6px, -50%) scale(.96); }
+.cb-tip[data-pos="right"] > .cb-tip-body::after { left: -5px; top: calc(50% - 4px); border-top: 0; border-right: 0; }
+.cb-tip:hover > .cb-tip-body, .cb-tip:focus-within > .cb-tip-body { opacity: 1; filter: blur(0); }
+.cb-tip[data-pos="top"]:hover > .cb-tip-body, .cb-tip[data-pos="top"]:focus-within > .cb-tip-body, .cb-tip[data-pos="bottom"]:hover > .cb-tip-body, .cb-tip[data-pos="bottom"]:focus-within > .cb-tip-body { transform: translate(-50%, 0) scale(1); }
+.cb-tip[data-pos="left"]:hover > .cb-tip-body, .cb-tip[data-pos="left"]:focus-within > .cb-tip-body, .cb-tip[data-pos="right"]:hover > .cb-tip-body, .cb-tip[data-pos="right"]:focus-within > .cb-tip-body { transform: translate(0, -50%) scale(1); }
+.cb-tip-rich { white-space: normal !important; width: 220px; padding: 14px !important; border-radius: 16px !important; }
+/* range */
+.cb-range { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 9999px; outline: none; cursor: pointer;
+  background: linear-gradient(90deg, #22d3ee, #2dd4bf, #34d399); }
+.cb-range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; border-radius: 9999px; background: #000; border: 2px solid #fff;
+  box-shadow: 0 0 0 4px rgba(255,255,255,.08), 0 0 18px var(--acc); transition: transform .25s var(--ease-out); }
+.cb-range:active::-webkit-slider-thumb { transform: scale(1.25); }
+.cb-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 9999px; background: #000; border: 2px solid #fff; box-shadow: 0 0 18px var(--acc); }
+/* checkbox custom */
+.cb-check { appearance: none; width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(255,255,255,.2); background: rgba(255,255,255,.04); display: inline-grid; place-items: center; cursor: pointer; transition: all .3s var(--ease-out); }
+.cb-check:hover { border-color: var(--acc); }
+.cb-check::after { content: ""; width: 10px; height: 6px; border-left: 2px solid #000; border-bottom: 2px solid #000; transform: rotate(-45deg) scale(0) translate(1px,-1px); transition: transform .3s var(--ease-out); }
+.cb-check:checked { background: var(--acc); border-color: var(--acc); box-shadow: 0 0 14px color-mix(in oklab, var(--acc) 55%, transparent); }
+.cb-check:checked::after { transform: rotate(-45deg) scale(1) translate(1px,-1px); }
+.cb-check:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px; }
+.cb-check:disabled { opacity: .35; cursor: not-allowed; }
+/* trilho deslizante (segmented / nav) */
+.cb-seg { position: relative; }
+.cb-seg-thumb { position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 8px; background: rgba(255,255,255,.1); box-shadow: 0 0 0 1px rgba(255,255,255,.08) inset; transition: transform .5s var(--ease-out), width .5s var(--ease-out); pointer-events: none; }
+.cb-seg.cb-seg-acc .cb-seg-thumb { background: color-mix(in oklab, var(--acc) 85%, #000); box-shadow: 0 0 18px color-mix(in oklab, var(--acc) 45%, transparent); }
+.cb-seg button { position: relative; z-index: 1; }
+/* modal / drawer */
+.cb-overlay { position: fixed; inset: 0; z-index: 100; display: none; }
+.cb-overlay.is-on { display: flex; }
+.cb-overlay .cb-scrim { position: absolute; inset: 0; background: rgba(0,0,0,.7); backdrop-filter: blur(10px); opacity: 0; transition: opacity .4s; }
+.cb-overlay.is-open .cb-scrim { opacity: 1; }
+.cb-overlay .cb-panel { position: relative; opacity: 0; transform: translateY(30px) scale(.97); filter: blur(8px); transition: all .55s var(--ease-out); }
+.cb-overlay.is-open .cb-panel { opacity: 1; transform: none; filter: blur(0); }
+.cb-overlay.cb-drawer { justify-content: flex-end; }
+.cb-overlay.cb-drawer .cb-panel { transform: translateX(60px); height: 100%; }
+.cb-overlay.cb-drawer.is-open .cb-panel { transform: none; }
+/* toast */
+#cb-toasts { position: fixed; right: 20px; bottom: 20px; z-index: 120; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+.cb-toast { animation: animationIn .5s var(--ease-out) both; transition: all .4s; }
+.cb-toast.out { opacity: 0; transform: translateX(20px); filter: blur(6px); }
+/* barra de progresso de scroll + trilho de seções */
+#cb-progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 70; transform-origin: left; transform: scaleX(0);
+  background: linear-gradient(90deg, #22d3ee, var(--acc), #34d399); box-shadow: 0 0 12px var(--acc); }
+#cb-rail { position: fixed; right: 18px; top: 50%; transform: translateY(-50%); z-index: 45; display: none; flex-direction: column; gap: 14px; }
+@media (min-width: 1280px) { #cb-rail { display: flex; } }
+#cb-rail a { position: relative; width: 8px; height: 8px; border-radius: 9999px; background: rgba(255,255,255,.18); transition: all .4s var(--ease-out); }
+#cb-rail a:hover { background: #fff; transform: scale(1.4); }
+#cb-rail a.on { background: var(--acc); box-shadow: 0 0 12px var(--acc); transform: scale(1.5); }
+#cb-rail a span { position: absolute; right: 18px; top: 50%; transform: translate(6px,-50%); opacity: 0; white-space: nowrap; font: 600 10px/1 'Geist'; letter-spacing: .14em; text-transform: uppercase; color: #fff; transition: all .3s; pointer-events: none; }
+#cb-rail a:hover span { opacity: 1; transform: translate(0,-50%); }
+/* nav indicador */
+#cb-navind { position: absolute; bottom: 10px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #22d3ee, #34d399); box-shadow: 0 0 10px var(--acc); transition: left .5s var(--ease-out), width .5s var(--ease-out), opacity .3s; opacity: 0; }
+/* hero */
+.cb-scrollcue span { display: block; width: 1px; height: 38px; background: linear-gradient(to bottom, transparent, var(--acc)); animation: cbCue 2.2s ease-in-out infinite; transform-origin: top; }
+@keyframes cbCue { 0% { transform: scaleY(0); opacity: 0; } 40% { transform: scaleY(1); opacity: 1; } 100% { transform: scaleY(1) translateY(20px); opacity: 0; } }
+.cb-mask-x { -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+.cb-marquee { display: flex; width: max-content; animation: marquee-rtl 40s linear infinite; }
+.cb-marquee:hover { animation-play-state: paused; }
+.cb-cursor::after { content: "▍"; margin-left: 2px; color: var(--acc); animation: cbBlink 1s steps(2) infinite; }
+@keyframes cbBlink { 50% { opacity: 0; } }
+/* spec tables */
+.cb-spec { display: grid; grid-template-columns: 112px 1fr; gap: 0; font-size: 12px; line-height: 1.55; }
+.cb-spec > dt { padding: 9px 12px 9px 0; color: #6b7280; font: 600 10px/1.7 'Geist'; letter-spacing: .16em; text-transform: uppercase; border-top: 1px solid rgba(255,255,255,.06); }
+.cb-spec > dd { margin: 0; padding: 8px 0; color: #cbd5e1; border-top: 1px solid rgba(255,255,255,.06); }
+.cb-spec code, .cb-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; color: #a5f3fc; background: rgba(255,255,255,.04); padding: 1px 6px; border-radius: 6px; }
+.cb-pre { font: 11.5px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace; color: #cbd5e1; white-space: pre-wrap; overflow-x: auto; }
+.cb-pre .k { color: #67e8f9; } .cb-pre .v { color: #6ee7b7; } .cb-pre .c { color: #6b7280; }
+/* demos de easing */
+.cb-race .dot { position: absolute; top: 50%; left: 0; width: 12px; height: 12px; margin-top: -6px; border-radius: 9999px; background: var(--acc); box-shadow: 0 0 14px var(--acc); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body class="bg-black antialiased text-white font-sans selection:text-white">
+<style type="text/tailwindcss">
+  @layer components {
+    .cb-card  { @apply rounded-2xl border border-white/10 bg-white/[0.03] backdrop-blur-md; }
+    .cb-stage { @apply rounded-2xl border border-white/5 bg-black/55 backdrop-blur-md p-6 md:p-8; }
+    .cb-h3    { @apply text-[11px] uppercase tracking-[0.22em] text-gray-400 mb-5 font-medium; }
+    .cb-wrap  { @apply max-w-[90rem] mx-auto px-6 md:px-12; }
+    .cb-title { font-family: 'Geist','Inter',sans-serif; @apply font-light text-4xl md:text-6xl tracking-tight leading-[1.05] text-white; }
+    .cb-lead  { @apply mt-5 text-lg text-slate-400 font-light leading-relaxed max-w-2xl; }
+    .cb-compo { @apply grid grid-cols-1 xl:grid-cols-12 gap-8 items-start mb-28; }
+  }
+</style>
+
+<div id="cb-progress"></div>
+<div id="cb-toasts"></div>
+
+<!-- ===== Fundo global WebGL (flow field do Aura Cloud, com mistura ciano → esmeralda) ===== -->
+<canvas id="bg-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+<div class="pointer-events-none fixed inset-0 z-[1] overflow-hidden">
+  <div class="blob blob-1 absolute top-[8%] left-[-10rem] w-[30rem] h-[30rem] rounded-full bg-cyan-600/10 blur-[140px]"></div>
+  <div class="blob blob-2 absolute top-[30%] right-[-10rem] w-[28rem] h-[28rem] rounded-full bg-emerald-600/10 blur-[140px]"></div>
+  <div class="blob blob-3 absolute bottom-[-8rem] left-[20%] w-[26rem] h-[26rem] rounded-full bg-teal-400/10 blur-[140px]"></div>
+</div>
+
+<!-- trilho lateral de seções -->
+<nav id="cb-rail" aria-label="Seções">
+  <a href="#hero"><span>Início</span></a><a href="#tipografia"><span>Tipografia</span></a><a href="#cores"><span>Cores</span></a>
+  <a href="#componentes"><span>Componentes</span></a><a href="#icones"><span>Ícones</span></a><a href="#animacoes"><span>Animações</span></a>
+</nav>
+
+<!-- ===================== NAVBAR (pílula do Aura + CTA do Ledger) ===================== -->
+<div id="cb-nav" class="fixed top-0 inset-x-0 z-50 w-full px-4 pt-4 md:px-12 md:pt-6 max-w-[90rem] mx-auto [animation:animationIn_0.8s_ease-out_0.1s_both]">
+  <div class="relative rounded-full p-[1px] bg-gradient-to-b from-white/20 via-white/5 to-transparent w-full transition-all duration-500 hover:from-white/30">
+    <header class="relative flex items-center justify-between px-6 py-4 rounded-full bg-black/40 backdrop-blur-xl w-full border border-white/5 shadow-[0_0_30px_rgba(255,255,255,0.02)]">
+      <a href="#hero" class="flex items-center gap-2 z-20 group">
+        <iconify-icon icon="solar:infinity-linear" width="22" height="22" class="opacity-80 group-hover:opacity-100 transition-all duration-500 group-hover:rotate-180 cb-acc"></iconify-icon>
+        <span class="text-sm font-medium tracking-wide font-geist">Aurora<span class="text-gray-500"> Ledger</span></span>
+      </a>
+      <nav id="cb-links" class="hidden lg:flex items-center gap-10 text-xs tracking-widest font-medium text-gray-400 uppercase relative">
+        <a href="#tipografia" class="hover:text-white transition-colors duration-300">Tipografia</a>
+        <a href="#cores" class="hover:text-white transition-colors duration-300">Cores</a>
+        <a href="#componentes" class="hover:text-white transition-colors duration-300">Componentes</a>
+        <a href="#icones" class="hover:text-white transition-colors duration-300">Ícones</a>
+        <a href="#animacoes" class="hover:text-white transition-colors duration-300">Animações</a>
+        <span id="cb-navind"></span>
+      </nav>
+      <div class="hidden md:block z-20">
+        <button id="cb-copy-tokens" class="cb-sheen inline-flex items-center gap-2 justify-center rounded-full border border-white/10 bg-white/5 hover:bg-white/10 px-5 py-2 text-xs font-medium tracking-wide transition-all duration-300 backdrop-blur-sm">
+          COPIAR TOKENS <iconify-icon icon="lucide:copy" width="13"></iconify-icon>
+        </button>
+      </div>
+      <button class="md:hidden text-white z-20 opacity-80 hover:opacity-100" aria-label="Menu" onclick="document.getElementById('componentes').scrollIntoView()">
+        <iconify-icon icon="solar:hamburger-menu-linear" width="24" height="24"></iconify-icon>
+      </button>
+    </header>
+  </div>
+</div>
+
+<main class="relative z-10">
+
+<!-- =====================================================================
+     1 · HERO — demonstração das capacidades
+     ===================================================================== -->
+<section id="hero" class="relative min-h-screen flex flex-col justify-center pt-36 pb-10 overflow-hidden">
+  <div class="cb-bg cb-full cb-noise"></div>
+  <div class="absolute inset-0 -z-10 pointer-events-none" style="background: radial-gradient(ellipse at 50% 120%, rgba(0,0,0,.9), transparent 60%), radial-gradient(ellipse at 0% 50%, rgba(0,0,0,.65), transparent 55%);"></div>
+  <div class="cb-wrap w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-14 items-center">
+
+      <!-- coluna esquerda -->
+      <div class="lg:col-span-7 relative z-10">
+        <div class="inline-flex [animation:animationIn_0.8s_ease-out_0.2s_both] bg-slate-900/80 border border-neutral-900 rounded-full pt-1.5 pr-5 pb-1.5 pl-1.5 gap-3 items-center mb-8 backdrop-blur-md">
+          <span class="bg-emerald-500 text-white text-xs px-2.5 py-1 rounded-full font-geist font-medium">comb2</span>
+          <span class="text-slate-300 text-sm font-geist">Aura Cloud <span class="text-gray-600 mx-1">×</span> Ledger</span>
+        </div>
+
+        <h1 id="cb-hero-title" class="text-5xl md:text-6xl lg:text-[5.25rem] tracking-tight font-light font-geist leading-[1.04] mb-7 text-white flex flex-wrap gap-x-3 gap-y-1 md:gap-x-5" data-split='[["Aurora","*Ledger"],["finanças","com"],["*luz","*própria."]]'></h1>
+
+        <p class="text-lg md:text-xl text-slate-400 font-light leading-relaxed max-w-xl mb-10 [animation:animationIn_0.8s_ease-out_0.5s_both]">
+          O ciano etéreo do <span class="text-cyan-300">Aura Cloud</span> encontra o rigor esmeralda do <span class="text-emerald-300">Ledger</span>:
+          canvas preto, bordas de 1px, vidro, laser e números que respiram.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-5 mb-12 [animation:animationIn_0.8s_ease-out_0.6s_both]">
+          <div class="inline-block bg-transparent cb-magnetic">
+            <button class="shiny-cta focus:outline-none" onclick="document.getElementById('componentes').scrollIntoView({behavior:'smooth'})"><span class="font-geist">Explorar componentes</span></button>
+          </div>
+          <a href="#cores" class="cb-magnetic relative group rounded-full p-[1px] bg-gradient-to-r from-cyan-500/60 via-teal-500/60 to-emerald-500/60">
+            <div class="absolute inset-0 rounded-full bg-gradient-to-r from-cyan-500/40 via-teal-500/40 to-emerald-500/40 blur-md opacity-60 group-hover:opacity-100 transition-opacity duration-500"></div>
+            <div class="relative px-7 py-4 rounded-full bg-black/85 backdrop-blur-md text-base font-medium flex items-center gap-2 font-geist">Ver tokens <iconify-icon icon="solar:arrow-right-linear" width="16" height="16" class="transition-transform duration-500 group-hover:translate-x-1"></iconify-icon></div>
+          </a>
+        </div>
+
+        <!-- Blend: o DNA dos dois sistemas num slider -->
+        <div class="cb-card cb-spot max-w-md p-5 [animation:animationIn_0.8s_ease-out_0.75s_both]">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-[11px] uppercase tracking-[0.22em] text-gray-400 font-medium flex items-center gap-2"><iconify-icon icon="lucide:sparkle" class="cb-acc"></iconify-icon> Blend · mixe os dois sistemas</span>
+            <span id="cb-blend-out" class="text-xs font-geist tnum text-white">0%</span>
+          </div>
+          <input id="cb-blend" type="range" min="0" max="100" value="0" class="cb-range" aria-label="Blend entre Aura Cloud e Ledger">
+          <div class="flex justify-between mt-3 text-[11px] font-geist tracking-wide"><span class="text-cyan-300">Aura · ciano</span><span class="text-emerald-300">Ledger · esmeralda</span></div>
+        </div>
+
+        <div class="grid grid-cols-3 max-w-md gap-4 mt-8 [animation:animationIn_0.8s_ease-out_0.9s_both]">
+          <div><div class="text-3xl font-geist font-light tnum cb-acc" data-count-key="tokens">0</div><div class="text-[11px] uppercase tracking-[0.2em] text-gray-500 mt-1">Tokens de cor</div></div>
+          <div><div class="text-3xl font-geist font-light tnum cb-acc" data-count-key="roles">0</div><div class="text-[11px] uppercase tracking-[0.2em] text-gray-500 mt-1">Papéis de texto</div></div>
+          <div><div class="text-3xl font-geist font-light tnum cb-acc" data-count-key="anims">0</div><div class="text-[11px] uppercase tracking-[0.2em] text-gray-500 mt-1">Animações</div></div>
+        </div>
+      </div>
+
+      <!-- coluna direita: pilha viva de componentes -->
+      <div class="lg:col-span-5 relative [animation:animationIn_1.2s_ease-out_0.5s_both]">
+        <div id="cb-stack" class="relative mx-auto w-full max-w-[560px] aspect-square" style="perspective:1200px">
+          <svg class="absolute inset-0 w-full h-full" viewBox="0 0 560 560" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="hg1" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#06B6D4" stop-opacity=".9"/><stop offset="1" stop-color="#2DD4BF" stop-opacity=".9"/></linearGradient>
+              <linearGradient id="hg2" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#34D399" stop-opacity=".9"/><stop offset="1" stop-color="#67E8F9" stop-opacity=".9"/></linearGradient>
+            </defs>
+            <path class="schema-line" id="hp1" d="M80 84C130 92 140 130 190 165" stroke="url(#hg1)" stroke-width="2"/>
+            <path class="schema-line" id="hp2" d="M482 70C440 92 430 130 380 165" stroke="url(#hg2)" stroke-width="2"/>
+            <path class="schema-line" id="hp3" d="M120 480C140 440 150 420 190 395" stroke="url(#hg1)" stroke-width="2"/>
+            <path class="schema-line" id="hp4" d="M470 470C450 440 420 420 380 395" stroke="url(#hg2)" stroke-width="2"/>
+            <circle class="hp-pulse" r="3.5" fill="#67e8f9"/><circle class="hp-pulse" r="3.5" fill="#6ee7b7"/><circle class="hp-pulse" r="3.5" fill="#22d3ee"/><circle class="hp-pulse" r="3.5" fill="#34d399"/>
+          </svg>
+
+          <div data-depth="34" class="absolute left-[3%] top-[5%]"><div class="hero-orb orb-float relative w-24 h-24 rounded-full border border-white/10 bg-gradient-to-br from-white/10 to-white/[0.02] backdrop-blur-xl flex items-center justify-center"><div class="absolute inset-2.5 rounded-full border border-cyan-400/20"></div><iconify-icon icon="solar:layers-linear" width="30" height="30" class="text-cyan-300"></iconify-icon></div></div>
+          <div data-depth="26" class="absolute right-[4%] top-[2%]"><div class="hero-orb orb-float-delay relative w-20 h-20 rounded-full border border-white/10 bg-gradient-to-br from-white/10 to-white/[0.02] backdrop-blur-xl flex items-center justify-center"><div class="absolute inset-2 rounded-full border border-emerald-400/20"></div><iconify-icon icon="solar:shield-linear" width="26" height="26" class="text-emerald-300"></iconify-icon></div></div>
+          <div data-depth="40" class="absolute left-[8%] bottom-[2%]"><div class="hero-orb orb-float-delay-2 relative w-16 h-16 rounded-full border border-white/10 bg-gradient-to-br from-white/10 to-white/[0.02] backdrop-blur-xl flex items-center justify-center"><iconify-icon icon="solar:chart-linear" width="22" height="22" class="text-teal-300"></iconify-icon></div></div>
+
+          <!-- cartão central: métrica do Ledger com vidro do Aura -->
+          <div data-depth="12" class="absolute inset-x-[9%] top-[24%]">
+            <div id="cb-tilt" data-tilt class="relative rounded-3xl p-[1px] bg-gradient-to-b from-white/25 via-white/5 to-transparent shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)]" style="transform-style:preserve-3d">
+              <div class="cb-spot rounded-3xl bg-[#0A0B0E]/85 backdrop-blur-xl p-6 border border-white/5">
+                <div class="absolute -top-16 -right-10 w-48 h-48 rounded-full bg-cyan-500/15 blur-3xl"></div>
+                <div class="absolute -bottom-16 -left-10 w-48 h-48 rounded-full bg-emerald-500/15 blur-3xl"></div>
+                <div class="flex items-center justify-between mb-5">
+                  <span class="text-[11px] uppercase tracking-[0.2em] text-gray-500">Saldo consolidado</span>
+                  <span class="flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-[11px] text-emerald-400 font-medium">
+                    <span class="relative flex h-1.5 w-1.5"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span></span>ao vivo</span>
+                </div>
+                <div class="flex items-end gap-3 mb-6">
+                  <div class="font-geist font-light text-[2.6rem] leading-none tracking-tight tnum"><span class="text-xl text-neutral-500 mr-1">R$</span><span id="cb-metric" class="cb-gradient-text">0,00</span></div>
+                  <span class="mb-1 flex items-center gap-1 text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-md px-2 py-1 shadow-[0_0_10px_rgba(16,185,129,0.15)]"><iconify-icon icon="lucide:arrow-up-right" width="11"></iconify-icon>12,5%</span>
+                </div>
+                <div class="flex items-end gap-1.5 h-16 mb-5" id="cb-bars"></div>
+                <div class="space-y-2.5">
+                  <div class="signal-bar h-2 rounded-full bg-white/5 overflow-hidden"><div class="bar-fill h-full w-[72%] bg-gradient-to-r from-cyan-500/70 to-teal-500/70 rounded-full"></div></div>
+                  <div class="signal-bar h-2 rounded-full bg-white/5 overflow-hidden"><div class="bar-fill h-full w-[48%] bg-gradient-to-r from-teal-500/70 to-emerald-500/70 rounded-full"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div data-depth="46" class="absolute left-[-2%] bottom-[10%] hidden sm:block">
+            <div class="stat-card rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-md w-40"><div class="text-[10px] uppercase tracking-[0.2em] text-gray-500 mb-3">Latência</div><div class="text-2xl font-geist font-light tracking-tight">18ms</div><div class="text-xs text-emerald-400">-32% no pico</div></div>
+          </div>
+          <div data-depth="52" class="absolute right-[-2%] bottom-[4%] hidden sm:block">
+            <div class="stat-card rounded-2xl border border-white/10 bg-black/60 p-4 backdrop-blur-md w-52"><div class="text-[10px] uppercase tracking-[0.2em] text-gray-500 mb-2">Log</div><div class="font-mono text-[11px] text-slate-400 h-8 leading-4 overflow-hidden cb-cursor" id="cb-term"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ticker de tokens -->
+  <div class="relative mt-16 w-full cb-mask-x overflow-hidden border-y border-white/5 bg-black/30 backdrop-blur-sm [animation:animationIn_1s_ease-out_1.1s_both]">
+    <div class="cb-marquee py-4 text-xs uppercase tracking-[0.24em] text-gray-500 font-geist" id="cb-ticker"></div>
+  </div>
+  <div class="cb-scrollcue absolute bottom-3 left-1/2 -translate-x-1/2 hidden md:block"><span></span></div>
+</section>
+
+<!-- =====================================================================
+     2 · TIPOGRAFIA
+     ===================================================================== -->
+<section id="tipografia" class="cb-sec">
+  <div class="cb-bg cb-aurora"></div><div class="cb-bg cb-noise"></div>
+  <div class="cb-wrap">
+    <div class="mb-16 max-w-3xl [animation:animationIn_0.8s_ease-out_0.1s_both] animate-on-scroll">
+      <div class="cb-eyebrow mb-5">02 · Fundamentos</div>
+      <h2 class="cb-title">Tipografia que <span class="cb-gradient-text">respira</span></h2>
+      <p class="cb-lead">Geist leve (300) para títulos, como no Ledger; Inter para leitura; peso 500 e caixa-alta espaçada para rótulos, como na pílula do Aura. Tudo local, sem rede.</p>
+    </div>
+
+    <h3 class="cb-h3">Famílias</h3>
+    <div class="grid md:grid-cols-3 gap-6 mb-16" id="fam-grid"></div>
+
+    <div class="grid lg:grid-cols-2 gap-6 mb-20">
+      <div class="cb-card p-7 [animation:animationIn_0.8s_ease-out_0.1s_both] animate-on-scroll">
+        <h3 class="cb-h3">Estratégia de carregamento</h3>
+        <pre class="cb-pre"><span class="c">/* 1 · LOCAL (padrão) — ledger/fonts.css: variáveis, latin, base64 → funciona em file:// */</span>
+<span class="k">@font-face</span> { <span class="k">font-family</span>: <span class="v">'Geist'</span>; <span class="k">font-weight</span>: <span class="v">300 700</span>; <span class="k">font-style</span>: normal;
+  <span class="k">font-display</span>: <span class="v">swap</span>; <span class="k">src</span>: url(data:font/woff2;base64,…) format('woff2'); }
+<span class="k">@font-face</span> { <span class="k">font-family</span>: <span class="v">'Inter'</span>; <span class="k">font-weight</span>: <span class="v">300 600</span>; <span class="k">font-display</span>: <span class="v">swap</span>; … }
+
+<span class="c">/* 2 · CDN (alternativa em produção) */</span>
+&lt;link rel="preconnect" href="https://fonts.gstatic.com" crossorigin&gt;
+&lt;link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&amp;family=Inter:wght@300..600&amp;display=swap" rel="stylesheet"&gt;
+
+<span class="c">/* 3 · Pilha de fallback */</span>
+<span class="k">--font-display</span>: <span class="v">'Geist', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif</span>;
+<span class="k">--font-body</span>:    <span class="v">'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif</span>;
+<span class="k">--font-mono</span>:    <span class="v">ui-monospace, SFMono-Regular, Menlo, Consolas, monospace</span>;</pre>
+        <dl class="cb-spec mt-5">
+          <dt>Estratégia</dt><dd>Variable fonts embutidas (latin) · <code>font-display: swap</code> · sem FOIT, sem requisição de rede.</dd>
+          <dt>Faixa de pesos</dt><dd>Geist <code>300–700</code> (usamos 300/500/600) · Inter <code>300–600</code> (usamos 300/400/500).</dd>
+          <dt>Status</dt><dd id="font-status" class="flex flex-wrap gap-2"></dd>
+        </dl>
+      </div>
+      <div class="cb-card p-7 [animation:animationIn_0.8s_ease-out_0.25s_both] animate-on-scroll">
+        <h3 class="cb-h3">Escada de pesos · ao vivo</h3>
+        <div class="space-y-3" id="weight-ladder"></div>
+      </div>
+    </div>
+
+    <h3 class="cb-h3">Escala completa · h1 → h6, corpo, legendas e rótulos</h3>
+    <p class="text-sm text-gray-500 -mt-3 mb-6 max-w-2xl">Cada linha é renderizada a partir dos mesmos valores exibidos nas colunas. Passe o mouse para destacar; o tamanho responsivo é o do breakpoint <code class="cb-code">md</code>+.</p>
+    <div class="cb-card overflow-hidden"><div id="type-scale" class="divide-y divide-white/5"></div></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     3 · CORES
+     ===================================================================== -->
+<section id="cores" class="cb-sec">
+  <div class="cb-bg cb-dots"></div>
+  <div class="cb-wrap">
+    <div class="mb-16 max-w-3xl [animation:animationIn_0.8s_ease-out_0.1s_both] animate-on-scroll">
+      <div class="cb-eyebrow mb-5">03 · Fundamentos</div>
+      <h2 class="cb-title">Um espectro, <span class="cb-gradient-text">dois polos</span></h2>
+      <p class="cb-lead">Ciano <code class="cb-code">#06b6d4</code> (Aura) e esmeralda <code class="cb-code">#10b981</code> (Ledger) são ligados por um teal-ponte. Neutros sempre sobre o preto absoluto. Contraste calculado ao vivo (WCAG 2.1).</p>
+    </div>
+
+    <div id="color-groups" class="space-y-16"></div>
+
+    <h3 class="cb-h3 mt-24">Participação em gradientes</h3>
+    <div id="gradients" class="grid md:grid-cols-2 xl:grid-cols-4 gap-5 mb-24"></div>
+
+    <h3 class="cb-h3">Regras contextuais por papel</h3>
+    <p class="text-sm text-gray-500 -mt-3 mb-6 max-w-2xl">Texto, fundo, borda, hover, ativo e desabilitado, para cada papel semântico. A bolinha mostra a cor-base resolvida.</p>
+    <div class="cb-card overflow-x-auto"><table class="w-full min-w-[920px] text-left text-xs" id="color-matrix"></table></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     4 · COMPONENTES UI
+     ===================================================================== -->
+<section id="componentes" class="cb-sec">
+  <div class="cb-bg cb-horizon"></div><div class="cb-bg cb-beams" data-bg="beams"></div>
+  <div class="cb-wrap">
+    <div class="mb-12 max-w-3xl [animation:animationIn_0.8s_ease-out_0.1s_both] animate-on-scroll">
+      <div class="cb-eyebrow mb-5">04 · Componentes</div>
+      <h2 class="cb-title">Componentes com <span class="cb-gradient-text">movimento embutido</span></h2>
+      <p class="cb-lead">Cada especificação traz anatomia, variantes, tamanhos, estados, tokens, animação e acessibilidade. Todos os exemplos abaixo são interativos.</p>
+    </div>
+    <div class="flex flex-wrap gap-2 mb-20 [animation:animationIn_0.8s_ease-out_0.2s_both] animate-on-scroll" id="compo-chips"></div>
+
+    <!-- ---------------- 01 BUTTONS ---------------- -->
+    <div id="c-buttons" class="scroll-mt-28">
+      <div class="flex items-center gap-4 mb-8"><span class="font-geist text-5xl font-light text-white/15 tnum">01</span><h3 class="font-geist text-3xl font-light tracking-tight">Buttons</h3><div class="cb-hr flex-1"></div></div>
+      <div class="cb-compo">
+        <div class="xl:col-span-7 cb-stage space-y-10">
+          <div>
+            <div class="cb-h3">Primário · Shine <span class="text-gray-600 normal-case tracking-normal">(.shiny-cta · Ledger)</span> e Anel <span class="text-gray-600 normal-case tracking-normal">(gradient ring · Aura)</span></div>
+            <div class="flex flex-wrap items-center gap-6">
+              <div class="inline-block bg-transparent"><button class="shiny-cta focus:outline-none" data-ripple><span class="font-geist">Lorem Ipsum</span></button></div>
+              <a href="#" data-ripple class="relative group rounded-full p-[1px] bg-gradient-to-r from-cyan-500/60 via-teal-500/60 to-cyan-500/60 transition-colors duration-500">
+                <div class="absolute inset-0 rounded-full bg-gradient-to-r from-cyan-500/40 to-teal-500/40 blur-md group-hover:opacity-100 opacity-60 transition-opacity duration-500"></div>
+                <div class="relative w-full h-full bg-black/80 backdrop-blur-md hover:bg-black/60 transition-colors text-white rounded-full px-6 py-3 text-sm font-medium tracking-wide flex items-center gap-2">Lorem Ipsum<iconify-icon icon="solar:arrow-right-linear" width="16" height="16" class="transition-transform duration-500 group-hover:translate-x-1"></iconify-icon></div>
+              </a>
+              <a href="#" data-ripple class="relative group rounded-full p-[1px] bg-gradient-to-r from-cyan-500/60 via-teal-500/60 to-emerald-500/60">
+                <div class="absolute inset-0 rounded-full bg-gradient-to-r from-cyan-500/40 via-teal-500/40 to-emerald-500/40 blur-md opacity-70 group-hover:opacity-100 transition-opacity"></div>
+                <div class="relative px-7 py-3 rounded-full bg-black/85 backdrop-blur-md text-sm font-medium flex items-center gap-2">Ponte ciano → esmeralda<iconify-icon icon="solar:arrow-right-linear" width="16" height="16"></iconify-icon></div>
+              </a>
+            </div>
+          </div>
+          <div>
+            <div class="cb-h3">Secundário · Outline, preenchido, sólido e acento</div>
+            <div class="flex flex-wrap items-center gap-4">
+              <a href="#" data-ripple class="px-6 py-3 rounded-full border border-white/10 hover:bg-white/5 text-white text-sm font-medium transition-colors backdrop-blur-sm">Outline</a>
+              <a href="#" data-ripple class="px-7 py-3 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/[0.06] transition-colors text-sm font-medium">Preenchido</a>
+              <button data-ripple class="px-5 py-2 rounded-full bg-white hover:bg-slate-200 transition-colors text-sm text-neutral-950 font-geist font-medium cb-sheen">Sólido branco</button>
+              <button data-ripple class="cb-sheen bg-gradient-to-r from-emerald-500 to-emerald-600 hover:brightness-110 text-white text-xs font-medium px-4 py-2 rounded-lg transition-all flex items-center gap-1.5 shadow-[0_0_15px_-3px_rgba(16,185,129,0.3)] border border-emerald-400/20"><iconify-icon icon="lucide:plus" width="14"></iconify-icon>Acento</button>
+              <button data-ripple class="group px-6 py-3 rounded-full border text-slate-300 text-sm hover:bg-slate-900 transition-all flex items-center gap-3 border-neutral-900 font-geist">Ghost <iconify-icon icon="solar:book-bookmark-linear" class="text-lg group-hover:text-white transition-colors"></iconify-icon></button>
+            </div>
+          </div>
+          <div>
+            <div class="cb-h3">Tamanhos</div>
+            <div class="flex flex-wrap items-end gap-4">
+              <button data-ripple class="px-4 py-1.5 rounded-full bg-white hover:bg-slate-200 transition-colors text-xs text-neutral-950 font-geist font-medium">SM · 12</button>
+              <button data-ripple class="px-5 py-2.5 rounded-full bg-white hover:bg-slate-200 transition-colors text-sm text-neutral-950 font-geist font-medium">MD · 14</button>
+              <button data-ripple class="px-7 py-3.5 rounded-full bg-white hover:bg-slate-200 transition-colors text-base text-neutral-950 font-geist font-medium">LG · 16</button>
+              <button data-ripple class="px-9 py-[1.1rem] rounded-full bg-white hover:bg-slate-200 transition-colors text-lg text-neutral-950 font-geist font-medium">XL · 18</button>
+            </div>
+          </div>
+          <div>
+            <div class="cb-h3">Estados</div>
+            <div class="flex flex-wrap items-center gap-4">
+              <button data-ripple class="px-5 py-2.5 rounded-full border border-cyan-400/30 bg-cyan-500/10 text-cyan-200 text-sm font-medium transition-all hover:bg-cyan-500/20 hover:shadow-[0_0_24px_-4px_rgba(34,211,238,.5)] hover:-translate-y-0.5 active:translate-y-0 active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">Default · hover · active</button>
+              <button disabled class="px-5 py-2.5 rounded-full border border-white/10 bg-white/5 text-gray-600 text-sm font-medium cursor-not-allowed opacity-60">Disabled</button>
+              <button id="btn-load" class="px-5 py-2.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 text-emerald-200 text-sm font-medium flex items-center gap-2 transition-all hover:bg-emerald-500/20"><iconify-icon id="btn-load-ic" icon="lucide:loader-circle" width="15" class="cb-spin" style="display:none"></iconify-icon><span id="btn-load-t">Clique: loading → sucesso</span></button>
+              <button class="cb-magnetic px-5 py-2.5 rounded-full border border-white/10 bg-white/5 text-white text-sm font-medium">Magnético (siga o cursor)</button>
+            </div>
+          </div>
+          <div>
+            <div class="cb-h3">Somente ícone</div>
+            <div class="flex flex-wrap items-center gap-3">
+              <button class="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white transition-colors border border-white/5 shadow-lg" aria-label="Notificações"><iconify-icon icon="lucide:bell" width="20"></iconify-icon></button>
+              <button class="w-9 h-9 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 text-neutral-400 hover:text-white transition-colors" aria-label="Copiar"><iconify-icon icon="lucide:copy" width="16"></iconify-icon></button>
+              <button class="w-14 h-14 rounded-full border border-white/10 flex items-center justify-center transition-all duration-300 bg-[#0A0B0E] hover:bg-white/5 hover:border-white/20 text-neutral-400 hover:text-white hover:scale-105 active:scale-95 shadow-lg group" aria-label="Anterior"><iconify-icon icon="lucide:chevron-right" width="24" class="rotate-180 group-hover:-translate-x-0.5 transition-transform"></iconify-icon></button>
+              <button class="w-14 h-14 rounded-full border border-emerald-500/30 flex items-center justify-center hover:bg-emerald-500/10 hover:border-emerald-500 transition-all duration-300 bg-[#0A0B0E] shadow-lg shadow-emerald-500/10 hover:scale-105 active:scale-95 text-emerald-400 group" aria-label="Próximo"><iconify-icon icon="lucide:chevron-right" width="24" class="group-hover:translate-x-0.5 transition-transform"></iconify-icon></button>
+            </div>
+          </div>
+        </div>
+        <aside class="xl:col-span-5 cb-card p-6 xl:sticky xl:top-28" data-spec="button"></aside>
+      </div>
+    </div>
+
+    <!-- ---------------- 02 INPUTS ---------------- -->
+    <div id="c-inputs" class="scroll-mt-28">
+      <div class="flex items-center gap-4 mb-8"><span class="font-geist text-5xl font-light text-white/15 tnum">02</span><h3 class="font-geist text-3xl font-light tracking-tight">Inputs</h3><div class="cb-hr flex-1"></div></div>
+      <div class="cb-compo">
+        <div class="xl:col-span-7 cb-stage space-y-10">
+          <div>
+            <div class="cb-h3">Busca de comando <span class="text-gray-600 normal-case tracking-normal">(Ledger)</span></div>
+            <div class="relative group max-w-sm">
+              <iconify-icon icon="lucide:search" width="14" class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500 group-hover:text-white group-focus-within:text-cyan-300 transition-colors"></iconify-icon>
+              <input type="text" placeholder="Buscar ou digitar um comando" class="bg-[#121317] border border-white/5 rounded-lg pl-9 pr-14 py-2 text-xs text-white focus:outline-none focus:border-emerald-500/30 focus:shadow-[0_0_0_4px_rgba(16,185,129,0.06)] w-full placeholder:text-neutral-600 transition-all hover:bg-[#16171b]">
+              <kbd class="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-neutral-500 border border-white/10 rounded px-1.5 py-0.5 font-mono">⌘K</kbd>
+            </div>
+          </div>
+          <div>
+            <div class="cb-h3">Campo com rótulo flutuante · default, foco, sucesso, erro, desabilitado</div>
+            <div class="grid sm:grid-cols-2 gap-5">
+              <div class="relative"><input id="f1" placeholder=" " class="peer w-full bg-[#121317] border border-white/10 rounded-xl px-4 pt-6 pb-2 text-sm text-white outline-none transition-all hover:bg-[#16171b] focus:border-cyan-400/50 focus:shadow-[0_0_0_4px_rgba(34,211,238,0.08)]"><label for="f1" class="pointer-events-none absolute left-4 top-4 text-sm text-gray-500 transition-all duration-300 origin-left peer-focus:-translate-y-2.5 peer-focus:scale-75 peer-focus:text-cyan-300 peer-[:not(:placeholder-shown)]:-translate-y-2.5 peer-[:not(:placeholder-shown)]:scale-75">Descrição</label></div>
+              <div class="relative"><input id="f2" value="R$ 1.250,00" placeholder=" " class="peer w-full bg-[#121317] border border-emerald-500/40 rounded-xl px-4 pt-6 pb-2 text-sm text-white outline-none transition-all focus:shadow-[0_0_0_4px_rgba(16,185,129,0.1)] tnum"><label for="f2" class="pointer-events-none absolute left-4 top-4 text-gray-500 transition-all duration-300 origin-left -translate-y-2.5 scale-75 text-emerald-400 text-sm">Valor · válido</label><iconify-icon icon="lucide:circle-check" width="18" class="absolute right-4 top-1/2 -translate-y-1/2 text-emerald-400"></iconify-icon></div>
+              <div><div class="relative"><input id="f3" value="12/13/2026" placeholder=" " aria-invalid="true" class="peer w-full bg-[#121317] border border-rose-500/50 rounded-xl px-4 pt-6 pb-2 text-sm text-white outline-none transition-all focus:shadow-[0_0_0_4px_rgba(244,63,94,0.1)]"><label for="f3" class="pointer-events-none absolute left-4 top-4 -translate-y-2.5 scale-75 origin-left text-sm text-rose-400">Data · erro</label></div><p class="mt-1.5 text-xs text-rose-400 flex items-center gap-1.5"><iconify-icon icon="lucide:triangle-alert" width="12"></iconify-icon>Mês inválido. Use DD/MM/AAAA.</p></div>
+              <div><div class="relative"><input id="f4" value="Somente leitura" disabled placeholder=" " class="peer w-full bg-white/[0.02] border border-white/5 rounded-xl px-4 pt-6 pb-2 text-sm text-gray-600 cursor-not-allowed"><label for="f4" class="pointer-events-none absolute left-4 top-4 -translate-y-2.5 scale-75 origin-left text-sm text-gray-600">Conta · desabilitado</label></div><p class="mt-1.5 text-xs text-gray-500">Texto de ajuda (helper) em neutral-500.</p></div>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-10">
+            <div>
+              <div class="cb-h3">Toggle <span class="text-gray-600 normal-case tracking-normal">(billing · Ledger)</span></div>
+              <div class="flex items-center gap-3 select-none">
+                <span class="text-sm text-white font-geist transition-colors duration-300" id="tg-a">Mensal</span>
+                <button id="cb-toggle" role="switch" aria-checked="false" aria-label="Alternar cobrança" class="w-12 h-6 rounded-full bg-white/10 border border-white/10 relative transition-colors hover:border-emerald-500/50 focus:outline-none focus-visible:ring-2 ring-emerald-400 cursor-pointer"><div id="cb-knob" class="absolute top-1 left-1 w-4 h-4 rounded-full bg-emerald-500 shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.25,1,0.5,1)]"></div></button>
+                <span class="text-sm text-neutral-400 font-geist font-medium transition-colors duration-300" id="tg-b">Anual</span>
+                <span class="text-emerald-500 text-xs font-semibold bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded-md">-20%</span>
+              </div>
+            </div>
+            <div>
+              <div class="cb-h3">Checkbox & rádio</div>
+              <div class="space-y-3 text-sm text-slate-300">
+                <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" class="cb-check" checked> Alertas de gasto</label>
+                <label class="flex items-center gap-3 cursor-pointer"><input type="checkbox" class="cb-check"> Resumo semanal</label>
+                <label class="flex items-center gap-3 text-gray-600"><input type="checkbox" class="cb-check" disabled> Desabilitado</label>
+              </div>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-10">
+            <div>
+              <div class="cb-h3">Segmentado · trilho deslizante</div>
+              <div class="cb-seg cb-seg-acc inline-flex p-1 bg-[#14181F] rounded-xl border border-white/5 shadow-inner" data-seg><span class="cb-seg-thumb"></span>
+                <button class="px-4 py-1.5 rounded-lg text-xs text-neutral-400 font-geist transition-colors">12M</button><button class="px-4 py-1.5 rounded-lg text-xs text-neutral-400 font-geist transition-colors">30D</button><button class="px-4 py-1.5 rounded-lg text-xs text-neutral-400 font-geist transition-colors">7D</button><button class="px-4 py-1.5 rounded-lg text-xs text-neutral-400 font-geist transition-colors is-on">24H</button></div>
+            </div>
+            <div>
+              <div class="cb-h3">Slider</div>
+              <input type="range" class="cb-range" min="0" max="100" value="64" aria-label="Limite">
+            </div>
+          </div>
+        </div>
+        <aside class="xl:col-span-5 cb-card p-6 xl:sticky xl:top-28" data-spec="input"></aside>
+      </div>
+    </div>
+
+    <!-- ---------------- 03 CARDS ---------------- -->
+    <div id="c-cards" class="scroll-mt-28">
+      <div class="flex items-center gap-4 mb-8"><span class="font-geist text-5xl font-light text-white/15 tnum">03</span><h3 class="font-geist text-3xl font-light tracking-tight">Cards</h3><div class="cb-hr flex-1"></div></div>
+      <div class="cb-stage mb-8">
+        <div class="cb-h3">Feature card · borda em gradiente 1px, vidro, parallax e entrada em cascata</div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 pb-0 md:pb-24" id="feature-grid">
+          <div class="parallax-element feature-card group relative rounded-2xl p-[1px] bg-gradient-to-b from-white/15 via-white/5 to-transparent h-full" data-speed="0.07"><div class="cb-spot bg-black/60 backdrop-blur-md rounded-2xl p-8 h-full border border-white/5 flex flex-col justify-between hover:bg-black/40 transition-colors duration-500"><div><div class="w-12 h-12 rounded-full bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center mb-6 transition-transform duration-500 group-hover:scale-110 group-hover:-translate-y-1"><iconify-icon icon="solar:layers-linear" width="24" height="24" class="text-cyan-400"></iconify-icon></div><h3 class="text-xl tracking-tight font-geist font-semibold text-white mb-3">Camadas de vidro</h3><p class="text-sm text-gray-400 leading-relaxed font-light">Borda de 1px em gradiente, corpo black/60 com blur e brilho que segue o cursor.</p></div></div></div>
+          <div class="parallax-element feature-card group relative rounded-2xl p-[1px] bg-gradient-to-b from-white/15 via-white/5 to-transparent h-full mt-0 md:mt-12" data-speed="0.16"><div class="cb-spot bg-black/60 backdrop-blur-md rounded-2xl p-8 h-full border border-white/5 flex flex-col justify-between hover:bg-black/40 transition-colors duration-500"><div><div class="w-12 h-12 rounded-full bg-teal-500/10 border border-teal-500/20 flex items-center justify-center mb-6 transition-transform duration-500 group-hover:scale-110 group-hover:-translate-y-1"><iconify-icon icon="solar:shield-linear" width="24" height="24" class="text-teal-400"></iconify-icon></div><h3 class="text-xl tracking-tight font-geist font-semibold text-white mb-3">Rigor de ledger</h3><p class="text-sm text-gray-400 leading-relaxed font-light">Números tabulares, deltas em esmeralda e rosa, hairlines white/5.</p></div></div></div>
+          <div class="parallax-element feature-card group relative rounded-2xl p-[1px] bg-gradient-to-b from-white/15 via-white/5 to-transparent h-full mt-0 md:mt-24" data-speed="0.24"><div class="cb-spot bg-black/60 backdrop-blur-md rounded-2xl p-8 h-full border border-white/5 flex flex-col justify-between hover:bg-black/40 transition-colors duration-500"><div><div class="w-12 h-12 rounded-full bg-cyan-400/10 border border-cyan-400/20 flex items-center justify-center mb-6 transition-transform duration-500 group-hover:scale-110 group-hover:-translate-y-1"><iconify-icon icon="solar:chart-linear" width="24" height="24" class="text-cyan-300"></iconify-icon></div><h3 class="text-xl tracking-tight font-geist font-semibold text-white mb-3">Dados vivos</h3><p class="text-sm text-gray-400 leading-relaxed font-light">Barras que sobem e descem, contadores e pulsos viajando por linhas.</p></div></div></div>
+        </div>
+      </div>
+      <div class="cb-compo">
+        <div class="xl:col-span-7 cb-stage">
+          <div class="grid sm:grid-cols-2 gap-8">
+            <div>
+              <div class="cb-h3">Metric card · barras em loop <span class="text-gray-600 normal-case tracking-normal">(Ledger)</span></div>
+              <div class="rounded-3xl bg-[#0A0B0E] border border-white/10 p-6 relative overflow-hidden cb-spot">
+                <div class="absolute -top-16 -left-10 w-48 h-48 rounded-full bg-emerald-500/10 blur-3xl"></div>
+                <div class="flex items-start justify-between mb-5"><div><div class="text-xs text-slate-500 mb-1">Receita recuperada</div><div class="text-4xl font-geist font-light tracking-tight tnum">R$ <span data-countup="2.8" data-dec="1">0</span>M</div></div><span class="text-[11px] font-medium text-emerald-500 bg-emerald-500/10 px-1.5 py-0.5 rounded border border-emerald-500/20">+12,4%</span></div>
+                <div class="flex items-end gap-2 h-24" data-bars="9"></div>
+              </div>
+            </div>
+            <div class="space-y-6">
+              <div>
+                <div class="cb-h3">Stat cards · flutuantes <span class="text-gray-600 normal-case tracking-normal">(Aura)</span></div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div class="stat-card rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-md"><div class="text-xs uppercase tracking-[0.2em] text-gray-500 mb-6">Latência</div><div class="text-3xl font-geist font-light tracking-tight mb-2">18ms</div><div class="text-sm text-emerald-400">-32% no pico</div></div>
+                  <div class="stat-card rounded-2xl border border-white/10 bg-white/[0.03] p-5 backdrop-blur-md"><div class="text-xs uppercase tracking-[0.2em] text-gray-500 mb-6">Uptime</div><div class="text-3xl font-geist font-light tracking-tight mb-2">99,99%</div><div class="text-sm text-cyan-400">multi-zona</div></div>
+                </div>
+              </div>
+              <div>
+                <div class="cb-h3">Cartão inclinável 3D <span class="text-gray-600 normal-case tracking-normal">(perspective-normal)</span></div>
+                <div class="perspective-normal"><div data-tilt class="rounded-2xl p-[1px] bg-gradient-to-br from-cyan-400/50 via-white/5 to-emerald-400/50" style="transform-style:preserve-3d"><div class="cb-spot rounded-2xl bg-black/80 backdrop-blur-xl p-6 flex items-center gap-4"><div class="w-12 h-12 rounded-full bg-gradient-to-br from-cyan-500/20 to-emerald-500/20 border border-white/10 flex items-center justify-center"><iconify-icon icon="lucide:wallet" width="22" class="text-white"></iconify-icon></div><div><div class="text-sm font-medium font-geist">Mova o mouse</div><div class="text-xs text-gray-500">rotateX/Y ±10° + spotlight</div></div></div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <aside class="xl:col-span-5 cb-card p-6 xl:sticky xl:top-28" data-spec="card"></aside>
+      </div>
+    </div>
+
+    <!-- ---------------- 04 NAVBARS ---------------- -->
+    <div id="c-navbars" class="scroll-mt-28">
+      <div class="flex items-center gap-4 mb-8"><span class="font-geist text-5xl font-light text-white/15 tnum">04</span><h3 class="font-geist text-3xl font-light tracking-tight">Navbars</h3><div class="cb-hr flex-1"></div></div>
+      <div class="cb-compo">
+        <div class="xl:col-span-7 cb-stage space-y-10">
+          <div>
+            <div class="cb-h3">Pílula flutuante · indicador deslizante <span class="text-gray-600 normal-case tracking-normal">(Aura)</span></div>
+            <div class="relative rounded-full p-[1px] bg-gradient-to-b from-white/20 via-white/5 to-transparent w-full transition-all duration-500 hover:from-white/30">
+              <header class="relative flex items-center justify-between px-6 py-4 rounded-full bg-black/40 backdrop-blur-xl w-full border border-white/5 shadow-[0_0_30px_rgba(255,255,255,0.02)]">
+                <span class="flex items-center gap-2"><iconify-icon icon="solar:infinity-linear" width="22" class="cb-acc"></iconify-icon><span class="text-sm font-medium tracking-wide">Aurora</span></span>
+                <nav class="hidden sm:flex items-center gap-8 text-xs tracking-widest font-medium text-gray-400 uppercase relative" data-navdemo>
+                  <a href="#" class="hover:text-white transition-colors duration-300 text-white">Painel</a><a href="#" class="hover:text-white transition-colors duration-300">Contas</a><a href="#" class="hover:text-white transition-colors duration-300">Metas</a><a href="#" class="hover:text-white transition-colors duration-300">Relatórios</a>
+                  <span class="absolute -bottom-2 h-[2px] rounded bg-gradient-to-r from-cyan-400 to-emerald-400 shadow-[0_0_10px_var(--acc)] transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]" data-ind></span>
+                </nav>
+                <span class="inline-flex items-center rounded-full border border-white/10 bg-white/5 px-5 py-2 text-xs font-medium tracking-wide backdrop-blur-sm">ENTRAR</span>
+              </header>
+            </div>
+          </div>
+          <div>
+            <div class="cb-h3">Barra preta com botões <span class="text-gray-600 normal-case tracking-normal">(Ledger)</span></div>
+            <nav class="flex bg-[#000000] border-[#ffffff]/10 border rounded-full p-4 backdrop-blur-md items-center justify-between">
+              <span class="font-geist font-semibold tracking-tight px-3 text-white">Ledger<span class="cb-acc">.</span></span>
+              <div class="hidden sm:flex items-center gap-6 text-sm font-medium text-slate-400"><a href="#" class="font-geist transition-colors hover:text-emerald-400 text-emerald-400">Overview</a><a href="#" class="font-geist transition-colors hover:text-emerald-400">Components</a></div>
+              <div class="flex items-center gap-3"><button class="hidden md:block px-5 py-2 rounded-full border text-slate-300 hover:bg-slate-900 transition-colors text-sm border-neutral-900 font-geist">Entrar</button><button data-ripple class="px-5 py-2 rounded-full bg-white hover:bg-slate-200 transition-colors text-sm text-neutral-950 font-geist font-medium">Começar</button></div>
+            </nav>
+          </div>
+          <div class="grid sm:grid-cols-2 gap-8">
+            <div>
+              <div class="cb-h3">Sidebar · grupos e item ativo</div>
+              <aside class="rounded-[2rem] border border-white/10 bg-[rgba(10,11,14,.9)] backdrop-blur-xl p-3 space-y-0.5 shadow-2xl">
+                <p class="px-3.5 pt-2 pb-2 text-[11px] font-semibold tracking-wider uppercase text-neutral-400 font-geist">Fundamentos</p>
+                <a href="#" class="flex items-center gap-3 px-3.5 py-2 rounded-xl border border-white/10 bg-white/[0.07] text-white text-sm font-geist"><b class="font-mono text-[11px] text-emerald-400">01</b>Tipografia</a>
+                <a href="#" class="flex items-center gap-3 px-3.5 py-2 rounded-xl border border-transparent text-neutral-300 hover:text-white hover:bg-white/5 transition-colors text-sm font-geist"><b class="font-mono text-[11px] text-neutral-500">02</b>Cores</a>
+                <a href="#" class="flex items-center gap-3 px-3.5 py-2 rounded-xl border border-transparent text-neutral-300 hover:text-white hover:bg-white/5 transition-colors text-sm font-geist"><b class="font-mono text-[11px] text-neutral-500">03</b>Ícones</a>
+              </aside>
+            </div>
+            <div>
+              <div class="cb-h3">Abas · sublinhado deslizante</div>
+              <div class="border-b border-white/10 relative flex gap-6 text-sm font-geist" data-navdemo><a href="#" class="pb-3 text-white">Resumo</a><a href="#" class="pb-3 text-gray-500 hover:text-white transition-colors">Extrato</a><a href="#" class="pb-3 text-gray-500 hover:text-white transition-colors">Cartões</a><span class="absolute -bottom-px h-[2px] bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]" data-ind></span></div>
+              <div class="mt-6 flex items-center gap-2 text-xs text-gray-500"><span>Início</span><iconify-icon icon="lucide:chevron-right" width="12"></iconify-icon><span>Contas</span><iconify-icon icon="lucide:chevron-right" width="12"></iconify-icon><span class="text-white">Conta corrente</span></div>
+            </div>
+          </div>
+        </div>
+        <aside class="xl:col-span-5 cb-card p-6 xl:sticky xl:top-28" data-spec="navbar"></aside>
+      </div>
+    </div>
+
+    <!-- ---------------- 05 SECTIONS ---------------- -->
+    <div id="c-sections" class="scroll-mt-28">
+      <div class="flex items-center gap-4 mb-8"><span class="font-geist text-5xl font-light text-white/15 tnum">05</span><h3 class="font-geist text-3xl font-light tracking-tight">Sections</h3><div class="cb-hr flex-1"></div></div>
+      <div class="cb-stage mb-8">
+        <div class="cb-h3">Fundos de seção animados · clique para ver a anatomia aplicada</div>
+        <div class="grid grid-cols-2 lg:grid-cols-3 gap-5" id="bg-tiles"></div>
+      </div>
+      <div class="cb-compo">
+        <div class="xl:col-span-7 cb-stage">
+          <div class="cb-h3">Anatomia de uma seção</div>
+          <div id="sec-demo" class="relative isolate overflow-hidden rounded-3xl border border-white/10 bg-black p-10 md:p-14">
+            <div class="cb-bg cb-full cb-aurora" id="sec-demo-bg"></div>
+            <div class="cb-eyebrow mb-4">Eyebrow · régua 24px + 12px caps</div>
+            <h4 class="font-geist font-light text-4xl tracking-tight leading-[1.05] mb-4">Título da seção <span class="cb-gradient-text">com realce</span></h4>
+            <p class="text-slate-400 font-light max-w-md mb-8">Lead em 18px, 60ch no máximo. Fundo animado atrás (z -1), conteúdo em z 10, hairline inferior.</p>
+            <div class="flex gap-3"><a class="px-6 py-3 rounded-full border border-white/10 hover:bg-white/5 text-sm font-medium transition-colors backdrop-blur-sm" href="#" data-ripple>Ação</a></div>
+            <div class="cb-hr mt-10"></div>
+          </div>
+        </div>
+        <aside class="xl:col-span-5 cb-card p-6 xl:sticky xl:top-28" data-spec="section"></aside>
+      </div>
+    </div>
+
+    <!-- ---------------- 06 MODALS ---------------- -->
+    <div id="c-modals" class="scroll-mt-28">
+      <div class="flex items-center gap-4 mb-8"><span class="font-geist text-5xl font-light text-white/15 tnum">06</span><h3 class="font-geist text-3xl font-light tracking-tight">Modals</h3><div class="cb-hr flex-1"></div></div>
+      <div class="cb-compo">
+        <div class="xl:col-span-7 cb-stage space-y-8">
+          <div class="flex flex-wrap gap-4">
+            <button data-open="cb-dialog" data-ripple class="cb-sheen px-6 py-3 rounded-full bg-white text-neutral-950 text-sm font-medium font-geist hover:bg-slate-200 transition-colors">Abrir diálogo</button>
+            <button data-open="cb-drawer" data-ripple class="px-6 py-3 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 text-sm font-medium transition-colors">Abrir drawer lateral</button>
+          </div>
+          <div class="cb-h3 !mb-3">Pré-visualização estática do diálogo</div>
+          <div class="relative p-8 rounded-3xl border border-white/5 bg-[radial-gradient(circle_at_50%_0%,rgba(34,211,238,.08),transparent_60%)] flex justify-center" id="dialog-preview"></div>
+        </div>
+        <aside class="xl:col-span-5 cb-card p-6 xl:sticky xl:top-28" data-spec="modal"></aside>
+      </div>
+    </div>
+
+    <!-- ---------------- 07 BADGES ---------------- -->
+    <div id="c-badges" class="scroll-mt-28">
+      <div class="flex items-center gap-4 mb-8"><span class="font-geist text-5xl font-light text-white/15 tnum">07</span><h3 class="font-geist text-3xl font-light tracking-tight">Badges</h3><div class="cb-hr flex-1"></div></div>
+      <div class="cb-compo">
+        <div class="xl:col-span-7 cb-stage space-y-10">
+          <div>
+            <div class="cb-h3">Deltas <span class="text-gray-600 normal-case tracking-normal">(feedback)</span></div>
+            <div class="flex flex-wrap items-center gap-4">
+              <span class="flex text-[10px] font-bold text-emerald-400 bg-emerald-500/10 border-emerald-500/20 border rounded-md px-2.5 py-1 shadow-[0_0_10px_rgba(16,185,129,0.1)] gap-1.5 items-center"><iconify-icon icon="lucide:arrow-up-right" width="11"></iconify-icon>+12,5%</span>
+              <span class="text-[11px] font-medium text-rose-500 bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20 flex items-center gap-1"><iconify-icon icon="lucide:arrow-down-right" width="11"></iconify-icon>-4,2%</span>
+              <span class="text-[11px] font-medium text-amber-400 bg-amber-400/10 px-1.5 py-0.5 rounded border border-amber-400/20">pendente</span>
+              <span class="text-[11px] font-medium text-cyan-300 bg-cyan-400/10 px-1.5 py-0.5 rounded border border-cyan-400/20">info</span>
+            </div>
+          </div>
+          <div>
+            <div class="cb-h3">Pílulas e rótulos</div>
+            <div class="flex flex-wrap items-center gap-4">
+              <div class="inline-flex bg-slate-900 border-neutral-900 border rounded-full pt-1.5 pr-5 pb-1.5 pl-1.5 gap-3 items-center"><span class="bg-emerald-500 text-white text-xs px-2.5 py-1 rounded-full font-geist font-medium">Novo</span><span class="text-slate-300 text-sm font-geist">Lorem ipsum dolor</span></div>
+              <span class="text-[10px] uppercase font-bold tracking-wider text-emerald-400 bg-emerald-500/10 px-2 py-1 rounded-md border border-emerald-500/20">Otimizado</span>
+              <span class="px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-300 text-xs uppercase border border-cyan-500/20 font-geist font-bold tracking-wider">Destaque</span>
+              <div class="flex items-center gap-2 px-3 py-1 rounded-full border border-white/10 bg-white/5"><iconify-icon icon="lucide:trending-up" class="text-emerald-400"></iconify-icon><span class="text-xs text-slate-300 font-medium">+15% recuperação</span></div>
+            </div>
+          </div>
+          <div>
+            <div class="cb-h3">Status vivo</div>
+            <div class="flex flex-wrap items-center gap-5">
+              <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 backdrop-blur-sm"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span></span><span class="text-xs font-medium text-emerald-400">99,99% uptime</span></div>
+              <div class="flex items-center gap-2 text-xs text-slate-400"><div class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></div>Sincronizando</div>
+              <div class="flex items-center gap-2 text-xs text-slate-400"><div class="w-1.5 h-1.5 rounded-full bg-rose-500"></div>Offline</div>
+            </div>
+          </div>
+          <div>
+            <div class="cb-h3">Contador e chip removível</div>
+            <div class="flex flex-wrap items-center gap-6">
+              <button class="relative p-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-300 border border-white/5" aria-label="3 notificações"><iconify-icon icon="lucide:bell" width="20"></iconify-icon><span class="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center shadow-[0_0_12px_rgba(244,63,94,.6)] animate-pulse">3</span></button>
+              <div class="chip flex items-center gap-2 pl-3 pr-1.5 py-1 rounded-full border border-cyan-400/25 bg-cyan-400/10 text-cyan-200 text-xs transition-all duration-300 cursor-default">Mercado<button class="w-5 h-5 rounded-full flex items-center justify-center hover:bg-white/10 transition-colors" aria-label="Remover" onclick="var c=this.closest('.chip');c.style.opacity=0;c.style.transform='scale(.8)';c.style.filter='blur(4px)';setTimeout(function(){c.remove();toast('Chip removido')},300)"><iconify-icon icon="lucide:x" width="12"></iconify-icon></button></div>
+            </div>
+          </div>
+        </div>
+        <aside class="xl:col-span-5 cb-card p-6 xl:sticky xl:top-28" data-spec="badge"></aside>
+      </div>
+    </div>
+
+    <!-- ---------------- 08 TOOLTIPS ---------------- -->
+    <div id="c-tooltips" class="scroll-mt-28">
+      <div class="flex items-center gap-4 mb-8"><span class="font-geist text-5xl font-light text-white/15 tnum">08</span><h3 class="font-geist text-3xl font-light tracking-tight">Tooltips</h3><div class="cb-hr flex-1"></div></div>
+      <div class="cb-compo !mb-0">
+        <div class="xl:col-span-7 cb-stage space-y-12">
+          <div>
+            <div class="cb-h3">Posições · hover ou foco por teclado</div>
+            <div class="flex flex-wrap items-center justify-center gap-10 py-10">
+              <span class="cb-tip" data-pos="top"><button class="px-5 py-2.5 rounded-full border border-white/10 bg-white/5 text-sm">Topo</button><span class="cb-tip-body" role="tooltip">Dica acima</span></span>
+              <span class="cb-tip" data-pos="bottom"><button class="px-5 py-2.5 rounded-full border border-white/10 bg-white/5 text-sm">Base</button><span class="cb-tip-body" role="tooltip">Dica abaixo</span></span>
+              <span class="cb-tip" data-pos="left"><button class="px-5 py-2.5 rounded-full border border-white/10 bg-white/5 text-sm">Esquerda</button><span class="cb-tip-body" role="tooltip">Dica à esquerda</span></span>
+              <span class="cb-tip" data-pos="right"><button class="px-5 py-2.5 rounded-full border border-white/10 bg-white/5 text-sm">Direita</button><span class="cb-tip-body" role="tooltip">Dica à direita</span></span>
+            </div>
+          </div>
+          <div>
+            <div class="cb-h3">Ícone de ajuda e tooltip rico (mini-gráfico)</div>
+            <div class="flex flex-wrap items-center justify-center gap-16 py-14">
+              <span class="cb-tip" data-pos="top"><button class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 text-neutral-400 hover:text-white transition-colors flex items-center justify-center" aria-label="Ajuda"><iconify-icon icon="lucide:info" width="16"></iconify-icon></button><span class="cb-tip-body" role="tooltip">Saldo após lançamentos futuros</span></span>
+              <span class="cb-tip" data-pos="top"><button class="px-4 py-2 rounded-xl bg-[#121317] border border-white/10 text-sm font-geist tnum">R$ 12.480</button>
+                <span class="cb-tip-body cb-tip-rich" role="tooltip"><span class="block text-[10px] uppercase tracking-[0.18em] text-gray-500 mb-1">Últimos 7 dias</span><span class="block text-lg font-geist font-light text-white tnum">+R$ 1.920 <span class="text-emerald-400 text-xs">▲ 8,1%</span></span>
+                  <svg viewBox="0 0 200 40" class="w-full mt-2"><path d="M0 32 C20 30 30 12 55 18 S95 36 120 20 S170 6 200 10" fill="none" stroke="url(#tg)" stroke-width="2" stroke-linecap="round"/><defs><linearGradient id="tg"><stop stop-color="#22d3ee"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs></svg></span></span>
+            </div>
+          </div>
+        </div>
+        <aside class="xl:col-span-5 cb-card p-6 xl:sticky xl:top-28" data-spec="tooltip"></aside>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     5 · ÍCONES
+     ===================================================================== -->
+<section id="icones" class="cb-sec">
+  <div class="cb-bg cb-rings" data-bg="rings"></div><div class="cb-bg cb-noise"></div>
+  <div class="cb-wrap">
+    <div class="mb-16 max-w-3xl [animation:animationIn_0.8s_ease-out_0.1s_both] animate-on-scroll">
+      <div class="cb-eyebrow mb-5">05 · Fundamentos</div>
+      <h2 class="cb-title">Ícones <span class="cb-gradient-text">de traço fino</span></h2>
+      <p class="cb-lead">Web component <code class="cb-code">&lt;iconify-icon&gt;</code> com Solar Linear (traço 1.5, do Aura) e Lucide (traço 2, do Ledger). Cor herdada do texto, sem rede: as coleções vêm pré-carregadas.</p>
+    </div>
+    <div class="grid lg:grid-cols-3 gap-6 mb-16">
+      <div class="lg:col-span-2 cb-card p-7"><div class="cb-h3">Catálogo · clique para copiar o código</div><div id="icon-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3"></div></div>
+      <div class="cb-card p-7 space-y-8">
+        <div><div class="cb-h3">Tamanhos</div><div class="flex items-end gap-5 text-white"><iconify-icon icon="solar:shield-linear" width="12"></iconify-icon><iconify-icon icon="solar:shield-linear" width="16"></iconify-icon><iconify-icon icon="solar:shield-linear" width="20"></iconify-icon><iconify-icon icon="solar:shield-linear" width="24"></iconify-icon><iconify-icon icon="solar:shield-linear" width="32"></iconify-icon><iconify-icon icon="solar:shield-linear" width="48"></iconify-icon></div><p class="text-xs text-gray-500 mt-3 font-mono">12 · 16 · 20 · 24 · 32 · 48 px</p></div>
+        <div><div class="cb-h3">Tons</div><div class="flex gap-4"><iconify-icon icon="solar:layers-linear" width="24" class="text-white"></iconify-icon><iconify-icon icon="solar:layers-linear" width="24" class="text-gray-500"></iconify-icon><iconify-icon icon="solar:layers-linear" width="24" class="text-cyan-400"></iconify-icon><iconify-icon icon="solar:layers-linear" width="24" class="text-teal-400"></iconify-icon><iconify-icon icon="solar:layers-linear" width="24" class="text-emerald-400"></iconify-icon><iconify-icon icon="solar:layers-linear" width="24" class="text-rose-400"></iconify-icon></div></div>
+        <div><div class="cb-h3">Poço de ícone</div><div class="flex gap-4"><div class="group"><div class="w-12 h-12 rounded-full bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center transition-transform duration-500 hover:scale-110 hover:-translate-y-1"><iconify-icon icon="solar:layers-linear" width="24" class="text-cyan-400"></iconify-icon></div></div><div class="w-12 h-12 rounded-full bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center transition-transform duration-500 hover:scale-110 hover:-translate-y-1"><iconify-icon icon="solar:chart-linear" width="24" class="text-emerald-400"></iconify-icon></div><div class="w-12 h-12 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center transition-transform duration-500 hover:scale-110 hover:-translate-y-1"><iconify-icon icon="lucide:wallet" width="22" class="text-white"></iconify-icon></div></div></div>
+        <div><div class="cb-h3">Animados</div><div class="flex gap-6 items-center text-cyan-300"><iconify-icon icon="solar:refresh-linear" width="24" class="cb-spin"></iconify-icon><iconify-icon icon="solar:pulse-2-linear" width="24" class="animate-pulse text-emerald-400"></iconify-icon><iconify-icon icon="solar:infinity-linear" width="26" class="transition-transform duration-700 hover:rotate-180"></iconify-icon><iconify-icon icon="lucide:bell" width="22"></iconify-icon></div></div>
+      </div>
+    </div>
+    <div class="cb-card p-7"><div class="cb-h3">Regras de uso</div>
+      <dl class="cb-spec" id="icon-spec"></dl></div>
+  </div>
+</section>
+
+<!-- =====================================================================
+     6 · ANIMAÇÕES
+     ===================================================================== -->
+<section id="animacoes" class="cb-sec">
+  <div class="cb-bg cb-aurora"></div><div class="cb-bg cb-dots"></div>
+  <div class="cb-wrap">
+    <div class="mb-16 max-w-3xl [animation:animationIn_0.8s_ease-out_0.1s_both] animate-on-scroll">
+      <div class="cb-eyebrow mb-5">06 · Fundamentos</div>
+      <h2 class="cb-title">Movimento como <span class="cb-gradient-text">linguagem</span></h2>
+      <p class="cb-lead">Três camadas: fundo (WebGL, CSS), entrada (blur-up, reveal, stagger) e micro-interações (botões, cards, indicadores). Tudo respeita <code class="cb-code">prefers-reduced-motion</code>.</p>
+    </div>
+
+    <div class="cb-card p-7 mb-8 overflow-hidden relative">
+      <div class="flex flex-wrap items-center justify-between gap-4 mb-6"><div class="cb-h3 !mb-0">Fundo WebGL · flow field (Aura) com mistura ao vivo</div>
+        <div class="cb-seg cb-seg-acc inline-flex p-1 bg-[#14181F] rounded-xl border border-white/5" data-seg data-onchange="blendPreset"><span class="cb-seg-thumb"></span><button class="px-4 py-1.5 rounded-lg text-xs text-neutral-400 font-geist is-on">Aura</button><button class="px-4 py-1.5 rounded-lg text-xs text-neutral-400 font-geist">Ponte</button><button class="px-4 py-1.5 rounded-lg text-xs text-neutral-400 font-geist">Ledger</button></div></div>
+      <div class="relative h-[360px] rounded-2xl overflow-hidden border border-white/10 bg-black" id="flow-box">
+        <canvas data-ds-flow="intro" class="absolute inset-0 w-full h-full pointer-events-auto"></canvas>
+        <div class="absolute inset-x-0 bottom-0 p-5 flex justify-between items-end pointer-events-none"><span class="text-xs text-gray-400 font-mono">u_intro · u_burst · u_scroll · u_mouse · u_mix</span><span class="text-xs text-gray-300">mova o mouse para distorcer os strands</span></div>
+      </div>
+    </div>
+
+    <div class="grid md:grid-cols-2 xl:grid-cols-3 gap-6 mb-16" id="anim-grid"></div>
+
+    <div class="grid lg:grid-cols-2 gap-6">
+      <div class="cb-card p-7">
+        <div class="flex items-center justify-between mb-6"><div class="cb-h3 !mb-0">Corrida de easings</div><button id="race-btn" data-ripple class="px-4 py-1.5 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 text-xs transition-colors">Replay ↻</button></div>
+        <div class="space-y-5" id="race"></div>
+      </div>
+      <div class="cb-card p-7"><div class="cb-h3">Durações e regras</div><dl class="cb-spec" id="motion-rules"></dl></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Rodapé (Aura) com wordmark gigante (Ledger) ===== -->
+<footer class="relative overflow-hidden pt-24 pb-10">
+  <div class="cb-bg cb-full cb-aurora opacity-60"></div>
+  <div class="cb-wrap">
+    <p class="font-geist font-bold tracking-tighter text-white/5 text-[15vw] leading-none select-none text-center cb-gradient-text !bg-clip-text" style="opacity:.14">Aurora Ledger</p>
+    <div class="max-w-6xl mx-auto flex flex-col md:flex-row gap-4 items-start md:items-center justify-between border-t border-white/5 pt-8 mt-6">
+      <div class="text-sm text-gray-500">© 2026 Aurora Ledger · combinação de Aura Cloud e Ledger Design System.</div>
+      <div class="flex items-center gap-6 text-xs uppercase tracking-[0.24em] text-gray-500"><a href="#tipografia" class="hover:text-white transition-colors">Tipografia</a><a href="#cores" class="hover:text-white transition-colors">Cores</a><a href="#componentes" class="hover:text-white transition-colors">Componentes</a><a href="#hero" class="hover:text-white transition-colors">Topo ↑</a></div>
+    </div>
+  </div>
+</footer>
+</main>
+
+<!-- ===== Overlays (modal e drawer) ===== -->
+<div id="cb-dialog" class="cb-overlay items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dlg-title"><div class="cb-scrim" data-close></div><div class="cb-panel w-full max-w-md" id="dlg-slot"></div></div>
+<div id="cb-drawer" class="cb-overlay cb-drawer" role="dialog" aria-modal="true" aria-labelledby="drw-title"><div class="cb-scrim" data-close></div>
+  <div class="cb-panel w-full max-w-sm bg-[#0A0B0E]/95 backdrop-blur-xl border-l border-white/10 p-8 flex flex-col overflow-y-auto">
+    <div class="flex items-center justify-between mb-8"><h4 id="drw-title" class="font-geist text-xl font-semibold tracking-tight">Filtros</h4><button data-close class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 flex items-center justify-center" aria-label="Fechar"><iconify-icon icon="lucide:x" width="16"></iconify-icon></button></div>
+    <div class="space-y-5 text-sm text-slate-300 flex-1"><label class="flex items-center gap-3"><input type="checkbox" class="cb-check" checked> Receitas</label><label class="flex items-center gap-3"><input type="checkbox" class="cb-check" checked> Despesas</label><label class="flex items-center gap-3"><input type="checkbox" class="cb-check"> Transferências</label><div class="cb-h3 !mt-8">Período</div><div class="cb-seg cb-seg-acc inline-flex p-1 bg-[#14181F] rounded-xl border border-white/5" data-seg><span class="cb-seg-thumb"></span><button class="px-4 py-1.5 rounded-lg text-xs text-neutral-400 is-on">7D</button><button class="px-4 py-1.5 rounded-lg text-xs text-neutral-400">30D</button><button class="px-4 py-1.5 rounded-lg text-xs text-neutral-400">90D</button></div></div>
+    <button data-close data-ripple class="mt-8 w-full py-3 rounded-full bg-white text-neutral-950 text-sm font-geist font-medium hover:bg-slate-200 transition-colors">Aplicar filtros</button>
+  </div>
+</div>
+
+<script>
+/* =====================================================================
+   AURORA LEDGER · dados (fonte única da verdade para as tabelas e amostras)
+   ===================================================================== */
+var $ = function (s, r) { return (r || document).querySelector(s); };
+var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+var reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+var STATE = { intro: 0, burst: 0, scroll: 0, mix: 0 };
+
+function toast(msg, icon) {
+  var t = document.createElement('div');
+  t.className = 'cb-toast pointer-events-auto flex items-center gap-3 pl-3 pr-5 py-3 rounded-2xl border border-white/10 bg-[#0A0B0E]/95 backdrop-blur-xl shadow-[0_20px_50px_-12px_rgba(0,0,0,.8)] text-sm text-slate-200 font-geist';
+  t.innerHTML = '<span class="w-8 h-8 rounded-full cb-acc-bg border flex items-center justify-center cb-acc"><iconify-icon icon="' + (icon || 'lucide:circle-check') + '" width="16"></iconify-icon></span>' + msg;
+  $('#cb-toasts').appendChild(t);
+  setTimeout(function () { t.classList.add('out'); setTimeout(function () { t.remove(); }, 450); }, 2600);
+}
+function copy(text, msg) {
+  var done = function () { toast(msg || 'Copiado'); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fb); else fb();
+  function fb() { var a = document.createElement('textarea'); a.value = text; document.body.appendChild(a); a.select(); try { document.execCommand('copy'); } catch (e) {} a.remove(); done(); }
+}
+
+/* ---------- cor ---------- */
+function hex2rgb(h) { h = h.replace('#', ''); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+function rgb2hsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255; var mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, h = 0, s = 0, d = mx - mn;
+  if (d) { s = l > .5 ? d / (2 - mx - mn) : d / (mx + mn); h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; }
+  return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
+}
+function lum(h) { var c = hex2rgb(h).map(function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; }
+function contrast(a, b) { var l1 = lum(a), l2 = lum(b), hi = Math.max(l1, l2), lo = Math.min(l1, l2); return (hi + .05) / (lo + .05); }
+function wcag(r) { return r >= 7 ? ['AAA', 'text-emerald-300 bg-emerald-400/10 border-emerald-400/25'] : r >= 4.5 ? ['AA', 'text-cyan-300 bg-cyan-400/10 border-cyan-400/25'] : r >= 3 ? ['AA large', 'text-amber-300 bg-amber-400/10 border-amber-400/25'] : ['decorativo', 'text-gray-400 bg-white/5 border-white/10']; }
+
+var COLORS = [
+  { g: 'primary', n: 'Aurora Cyan 500', hex: '#06b6d4', tw: 'cyan-500', src: 'Aura', use: 'Anéis de CTA, strands do WebGL, poço de ícone (/10), glows.', grad: 'Anel do CTA (cyan→teal→emerald a 60%)' },
+  { g: 'primary', n: 'Aurora Cyan 400', hex: '#22d3ee', tw: 'cyan-400', src: 'Aura', use: 'Texto de acento, ícones, foco, estado ativo da navegação.', grad: 'Início do gradiente de texto e do indicador de nav' },
+  { g: 'primary', n: 'Aurora Cyan 300', hex: '#67e8f9', tw: 'cyan-300', src: 'Aura', use: 'Destaques em texto, hover de links, tooltips.', grad: 'Strands brilhantes do flow field' },
+  { g: 'secondary', n: 'Ledger Emerald 500', hex: '#10b981', tw: 'emerald-500', src: 'Ledger', use: 'Badge “Novo”, toggle, pílula ativa, pontos de status.', grad: 'Fim do anel · from-emerald-500 to-emerald-600 (botão acento)' },
+  { g: 'secondary', n: 'Ledger Emerald 400', hex: '#34d399', tw: 'emerald-400', src: 'Ledger', use: 'Deltas positivos, eyebrow, brilho do shine, sucesso.', grad: '--gradient-shine do .shiny-cta · fim do gradiente de texto' },
+  { g: 'secondary', n: 'Ledger Emerald 600', hex: '#059669', tw: 'emerald-600', src: 'Ledger', use: 'Base das barras e do sweep conic do botão.', grad: 'Barras (600→400) · conic #059669' },
+  { g: 'secondary', n: 'Ledger Emerald 300', hex: '#6ee7b7', tw: 'emerald-300', src: 'Ledger', use: 'Pico de barra, textos de apoio sobre vidro.', grad: 'Barra de pico (500→300)' },
+  { g: 'accent', n: 'Teal Ponte 400', hex: '#2dd4bf', tw: 'teal-400', src: 'Ponte', use: 'Cor intermediária: liga ciano e esmeralda. Ícones, hover médio.', grad: 'Meio do anel e do blend (cyan→teal→emerald)' },
+  { g: 'accent', n: 'Teal Ponte 500', hex: '#14b8a6', tw: 'teal-500', src: 'Ponte', use: 'Bordas e preenchimentos suaves (/10–/60) do meio do espectro.', grad: 'Via do anel do CTA' },
+  { g: 'neutral', n: 'Canvas', hex: '#000000', tw: 'black', src: 'Aura+Ledger', use: 'Fundo absoluto de página e de botões shine.', grad: 'Base de todos os gradientes sobre vidro' },
+  { g: 'neutral', n: 'Superfície 1', hex: '#0a0b0e', tw: '[#0A0B0E]', src: 'Ledger', use: 'Cards, sidebar, modais (/85–/95 + blur).', grad: '—' },
+  { g: 'neutral', n: 'Superfície 2', hex: '#121317', tw: '[#121317]', src: 'Ledger', use: 'Inputs, trilhos de segmented, chips.', grad: '—' },
+  { g: 'neutral', n: 'Superfície 3', hex: '#1a1b20', tw: '[#1a1b20]', src: 'Ledger', use: 'Tooltips e hover de campo.', grad: '—' },
+  { g: 'neutral', n: 'Texto principal', hex: '#ffffff', tw: 'white', src: 'Aura+Ledger', use: 'Títulos, valores, texto de botões.', grad: 'Miolo do gradiente de texto (shimmer)' },
+  { g: 'neutral', n: 'Texto secundário', hex: '#cbd5e1', tw: 'slate-300', src: 'Ledger', use: 'Corpo de formulário, labels, pílulas.', grad: '—' },
+  { g: 'neutral', n: 'Texto terciário', hex: '#9ca3af', tw: 'gray-400', src: 'Aura', use: 'Parágrafos de card, links de nav.', grad: '—' },
+  { g: 'neutral', n: 'Texto mudo', hex: '#737373', tw: 'neutral-500', src: 'Ledger', use: 'Helper text, placeholders, legendas.', grad: '—' },
+  { g: 'feedback', n: 'Sucesso', hex: '#34d399', tw: 'emerald-400', src: 'Ledger', use: 'Deltas +, validação ok, uptime. Fundo /10, borda /20.', grad: 'Glow 10px a 10–20%' },
+  { g: 'feedback', n: 'Erro', hex: '#f43f5e', tw: 'rose-500', src: 'Ledger', use: 'Deltas −, campo inválido, contador de alertas.', grad: 'Glow 12px a 60% (badge)' },
+  { g: 'feedback', n: 'Atenção', hex: '#fbbf24', tw: 'amber-400', src: 'Extensão', use: 'Pendências e avisos não bloqueantes.', grad: '—' },
+  { g: 'feedback', n: 'Informação', hex: '#67e8f9', tw: 'cyan-300', src: 'Aura', use: 'Dicas, banners neutros. Reaproveita o ciano claro.', grad: '—' },
+  { g: 'decorative', n: 'Orbe púrpura', hex: '#a855f7', tw: 'purple-500', src: 'Ledger', use: 'Orbes de fundo e velas de gráfico, sempre /10–/20 com blur.', grad: 'Halo radial' },
+  { g: 'decorative', n: 'Gelo', hex: '#a5f3fc', tw: 'cyan-200', src: 'Aura', use: 'Brilho do núcleo dos strands e partículas.', grad: 'Core glow do shader' }
+];
+var GROUPS = [
+  ['primary', 'Primária', 'Aura Cloud · identidade etérea'], ['secondary', 'Secundária', 'Ledger · precisão financeira'], ['accent', 'Acento', 'A ponte entre os dois polos'],
+  ['neutral', 'Neutra', 'Canvas preto, superfícies e escala de texto'], ['feedback', 'Feedback', 'Sucesso, erro, atenção, informação'], ['decorative', 'Decorativa', 'Orbes, partículas e brilhos']
+];
+var GRADS = [
+  { n: 'Anel Aura', css: 'linear-gradient(90deg, rgba(6,182,212,.6), rgba(20,184,166,.6), rgba(6,182,212,.6))', tk: 'cyan-500/60 → teal-500/60 → cyan-500/60', use: 'Borda 1px + glow blur-md do CTA' },
+  { n: 'Ponte', css: 'linear-gradient(90deg, #06b6d4, #14b8a6, #10b981)', tk: 'cyan-500 → teal-500 → emerald-500', use: 'Barras de progresso, thumb de slider, indicadores' },
+  { n: 'Barra Ledger', css: 'linear-gradient(to top, #059669, #34d399)', tk: 'emerald-600 → emerald-400', use: 'Barras do metric card (.animate-bar-loop)' },
+  { n: 'Conic shine', css: 'conic-gradient(from 0deg, transparent 0%, #059669 5%, #34d399 15%, #059669 30%, transparent 40%)', tk: '#059669 · #34d399', use: 'Borda rotativa do .shiny-cta (border-spin)' },
+  { n: 'Vidro', css: 'linear-gradient(to bottom, rgba(255,255,255,.2), rgba(255,255,255,.05), transparent)', tk: 'white/20 → white/5 → transparent', use: 'Hairline de 1px em cards, navbar e modais' },
+  { n: 'Aurora', css: 'radial-gradient(circle at 25% 30%, rgba(34,211,238,.55), transparent 55%), radial-gradient(circle at 75% 70%, rgba(52,211,153,.5), transparent 55%)', tk: 'cyan-400 / emerald-400 a 50%', use: 'Fundos de seção (.cb-aurora) e halos' },
+  { n: 'Texto shimmer', css: 'linear-gradient(100deg, #22d3ee, #fff, #6ee7b7)', tk: 'var(--acc) → white → var(--acc2)', use: '.cb-gradient-text · muda com o Blend' },
+  { n: 'Strands WebGL', css: 'linear-gradient(90deg, #0d9aa6, #1ad9bf, #33f2d9)', tk: 'aqua → teal → ciano-brilhante (u_mix → esmeralda)', use: 'Flow field do fundo' }
+];
+var MATRIX = [
+  { r: 'Primária', hex: '#22d3ee', c: ['text-cyan-400', 'bg-cyan-500/10', 'border-cyan-500/20', 'hover:bg-cyan-500/20 + glow', 'active:scale-95 bg-cyan-500/30', 'opacity-40 · sem glow'], note: 'Ações de navegação e foco' },
+  { r: 'Secundária', hex: '#34d399', c: ['text-emerald-400', 'bg-emerald-500/10', 'border-emerald-500/20', 'hover:brightness-110', 'active:scale-95', 'opacity-40 · grayscale'], note: 'Confirmação e dados positivos' },
+  { r: 'Acento', hex: '#2dd4bf', c: ['text-teal-400', 'bg-teal-500/10', 'border-teal-500/20', 'hover:bg-teal-500/20', 'active:bg-teal-500/30', 'opacity-40'], note: 'Ponte e destaque intermediário' },
+  { r: 'Neutra', hex: '#cbd5e1', c: ['text-slate-300 / gray-400', 'bg-white/[0.03]', 'border-white/10', 'hover:bg-white/10', 'active:bg-white/15', 'text-gray-600 · opacity-60'], note: 'Estrutura e leitura' },
+  { r: 'Feedback', hex: '#f43f5e', c: ['text-rose-500 / emerald-400', 'bg-rose-500/10', 'border-rose-500/20', 'hover:bg-rose-500/20', 'active:bg-rose-500/30', 'opacity-40'], note: 'Estado de sistema' },
+  { r: 'Decorativa', hex: '#a855f7', c: ['— (nunca em texto)', 'bg-purple-500/10 blur-3xl', 'border-purple-500/20', '—', '—', '—'], note: 'Só ornamento' }
+];
+var CTX = ['Texto', 'Fundo', 'Borda', 'Hover', 'Ativo', 'Desabilitado'];
+
+var TYPE = [
+  { k: 'display', n: 'Display', fam: 'Geist', ff: "'Geist'", w: 300, s: 80, lh: 1.04, ls: -0.025, tt: 'none', tw: 'font-geist font-light text-[5rem] tracking-tight leading-[1.04]', use: 'Hero', sample: 'Aurora Ledger' },
+  { k: 'h1', n: 'Heading 1', fam: 'Geist', ff: "'Geist'", w: 300, s: 60, lh: 1.1, ls: -0.025, tt: 'none', tw: 'font-geist font-light text-6xl tracking-tight leading-[1.1]', use: 'Título de página', sample: 'Fluxo de caixa vivo' },
+  { k: 'h2', n: 'Heading 2', fam: 'Geist', ff: "'Geist'", w: 300, s: 48, lh: 1.1, ls: -0.025, tt: 'none', tw: 'font-geist font-light text-5xl tracking-tight leading-[1.1]', use: 'Título de seção', sample: 'Metas e orçamento' },
+  { k: 'h3', n: 'Heading 3', fam: 'Geist', ff: "'Geist'", w: 600, s: 30, lh: 1.2, ls: -0.025, tt: 'none', tw: 'font-geist font-semibold text-3xl tracking-tight leading-tight', use: 'Subseção, feature', sample: 'Resumo da carteira' },
+  { k: 'h4', n: 'Heading 4', fam: 'Geist', ff: "'Geist'", w: 600, s: 24, lh: 1.3, ls: -0.025, tt: 'none', tw: 'font-geist font-semibold text-2xl tracking-tight leading-snug', use: 'Título de card grande', sample: 'Receita recuperada' },
+  { k: 'h5', n: 'Heading 5', fam: 'Geist', ff: "'Geist'", w: 600, s: 20, lh: 1.4, ls: -0.01, tt: 'none', tw: 'font-geist font-semibold text-xl tracking-[-0.01em] leading-7', use: 'Título de card', sample: 'Camadas de vidro' },
+  { k: 'h6', n: 'Heading 6', fam: 'Geist', ff: "'Geist'", w: 600, s: 16, lh: 1.5, ls: -0.01, tt: 'none', tw: 'font-geist font-semibold text-base tracking-[-0.01em] leading-6', use: 'Título de grupo / lista', sample: 'Últimas transações' },
+  { k: 'body-lg', n: 'Body large', fam: 'Inter', ff: "'Inter'", w: 300, s: 18, lh: 1.625, ls: 0, tt: 'none', tw: 'font-light text-lg leading-relaxed', use: 'Lead e introdução', sample: 'O ciano etéreo encontra o rigor esmeralda, com canvas preto e bordas de 1px.' },
+  { k: 'body', n: 'Body', fam: 'Inter', ff: "'Inter'", w: 400, s: 16, lh: 1.625, ls: 0, tt: 'none', tw: 'font-normal text-base leading-relaxed', use: 'Texto corrido', sample: 'Cada componente nasce com movimento embutido e contraste auditado.' },
+  { k: 'body-sm', n: 'Body small', fam: 'Inter', ff: "'Inter'", w: 300, s: 14, lh: 1.625, ls: 0, tt: 'none', tw: 'font-light text-sm leading-relaxed text-gray-400', use: 'Parágrafo de card', sample: 'Borda em gradiente, corpo black/60 com blur e brilho que segue o cursor.' },
+  { k: 'label', n: 'Label (UI)', fam: 'Geist', ff: "'Geist'", w: 500, s: 14, lh: 1.43, ls: 0.025, tt: 'none', tw: 'font-geist font-medium text-sm tracking-wide', use: 'Botões, abas, campos', sample: 'Transferir agora' },
+  { k: 'label-caps', n: 'Label caps', fam: 'Inter', ff: "'Inter'", w: 500, s: 12, lh: 1.33, ls: 0.1, tt: 'uppercase', tw: 'font-medium text-xs tracking-widest uppercase', use: 'Links da navbar, CTA do header', sample: 'Plataforma · Módulos' },
+  { k: 'eyebrow', n: 'Eyebrow', fam: 'Geist', ff: "'Geist'", w: 600, s: 12, lh: 1, ls: 0.14, tt: 'uppercase', tw: 'cb-eyebrow', use: 'Antes de títulos de seção', sample: '04 · Componentes' },
+  { k: 'overline', n: 'Overline', fam: 'Geist', ff: "'Geist'", w: 600, s: 11, lh: 1.4, ls: 0.05, tt: 'uppercase', tw: 'font-geist font-semibold text-[11px] tracking-wider uppercase', use: 'Grupo de sidebar, legenda de card', sample: 'Fundamentos' },
+  { k: 'caption', n: 'Caption', fam: 'Inter', ff: "'Inter'", w: 400, s: 12, lh: 1.33, ls: 0, tt: 'none', tw: 'font-normal text-xs text-gray-500', use: 'Eixos, unidades, datas', sample: 'Atualizado há 3 minutos' },
+  { k: 'helper', n: 'Helper text', fam: 'Inter', ff: "'Inter'", w: 400, s: 12, lh: 1.5, ls: 0, tt: 'none', tw: 'text-xs leading-normal text-neutral-500', use: 'Ajuda e erro sob campos', sample: 'Use DD/MM/AAAA. Máximo de 90 dias.' },
+  { k: 'metric', n: 'Metric', fam: 'Geist', ff: "'Geist'", w: 300, s: 60, lh: 1, ls: -0.025, tt: 'none', tw: 'font-geist font-light text-6xl tracking-tight tabular-nums leading-none', use: 'KPIs, saldo, preço', sample: 'R$ 2,8M' },
+  { k: 'mono', n: 'Mono', fam: 'ui-monospace', ff: 'ui-monospace, SFMono-Regular, Menlo, monospace', w: 400, s: 11, lh: 1.6, ls: 0, tt: 'none', tw: 'font-mono text-[11px] leading-relaxed', use: 'Logs, tokens, código', sample: '> connecting_webhooks…' }
+];
+
+var ICONS = [
+  ['solar:infinity-linear', 'Logo'], ['solar:hamburger-menu-linear', 'Menu'], ['solar:arrow-right-linear', 'Seta'], ['solar:layers-linear', 'Camadas'], ['solar:shield-linear', 'Escudo'], ['solar:chart-linear', 'Gráfico'],
+  ['solar:pulse-2-linear', 'Pulso'], ['solar:refresh-linear', 'Atualizar'], ['solar:book-bookmark-linear', 'Docs'], ['solar:alt-arrow-down-linear', 'Seta ↓'],
+  ['lucide:wallet', 'Carteira'], ['lucide:credit-card', 'Cartão'], ['lucide:trending-up', 'Alta'], ['lucide:trending-down', 'Baixa'], ['lucide:arrow-up-right', 'Entrada'], ['lucide:arrow-down-right', 'Saída'],
+  ['lucide:bell', 'Alerta'], ['lucide:search', 'Busca'], ['lucide:plus', 'Adicionar'], ['lucide:x', 'Fechar'], ['lucide:check', 'Ok'], ['lucide:circle-check', 'Sucesso'],
+  ['lucide:triangle-alert', 'Atenção'], ['lucide:info', 'Info'], ['lucide:lock', 'Cadeado'], ['lucide:shield-check', 'Seguro'], ['lucide:zap', 'Raio'], ['lucide:earth', 'Global'],
+  ['lucide:scale', 'Balança'], ['lucide:file-check', 'Arquivo'], ['lucide:copy', 'Copiar'], ['lucide:eye', 'Ver'], ['lucide:chevron-right', 'Chevron'], ['lucide:chevron-down', 'Chevron ↓'],
+  ['lucide:loader-circle', 'Loading'], ['lucide:sparkle', 'Brilho'], ['lucide:command', 'Comando']
+];
+</script>
+
+<script>
+/* ---------- catálogo de animações ---------- */
+var BAR = function (n, extra) { var s = ''; for (var i = 0; i < n; i++) s += '<div class="w-3 rounded-md bg-gradient-to-t from-cyan-600 to-emerald-400 animate-bar-loop ' + (extra || '') + '" style="height:' + (35 + (i * 37) % 65) + '%;animation-delay:' + i * 100 + 'ms"></div>'; return s; };
+var ANIMS = [
+  { n: 'animationIn · blur-up', src: 'Ledger', layer: 'Entrada', dur: '0.8s', ease: 'ease-out', cls: '[animation:animationIn_0.8s_ease-out_0.1s_both]', desc: 'opacity 0→1 · translateY 30→0 · blur 8→0. Atrasos de 0.1s em 0.1s em sequência.',
+    demo: '<div class="space-y-2"><div class="h-3 w-40 rounded bg-white/70 [animation:animationIn_0.8s_ease-out_0.1s_both]"></div><div class="h-3 w-56 rounded bg-white/40 [animation:animationIn_0.8s_ease-out_0.25s_both]"></div><div class="h-3 w-32 rounded bg-cyan-400/60 [animation:animationIn_0.8s_ease-out_0.4s_both]"></div></div>', replay: 1 },
+  { n: 'reveal-word', src: 'Aura', layer: 'Entrada', dur: '1.4s', ease: 'power4.out', cls: '.reveal-word (GSAP)', desc: 'Palavra sobe de translateY(110%) dentro de máscara overflow:hidden; stagger 0.12s.',
+    demo: '<div class="text-3xl font-geist font-light tracking-tight flex gap-3 flex-wrap"><span style="overflow:hidden;display:inline-flex"><span class="reveal-word" style="display:inline-block">Fluxo</span></span><span style="overflow:hidden;display:inline-flex"><span class="reveal-word cb-gradient-text" style="display:inline-block">de luz</span></span></div>', replay: 1, run: function (el) { gsap.to($$('.reveal-word', el), { y: '0%', duration: 1.4, stagger: .12, ease: 'power4.out' }); } },
+  { n: 'border-spin · shiny-cta', src: 'Ledger', layer: 'Micro', dur: '2.5s ∞', ease: 'linear', cls: '.shiny-cta · @property --gradient-angle', desc: 'Borda cônica gira 360° via custom property tipada.', demo: '<button class="shiny-cta !px-8 !py-4 !text-base"><span class="font-geist">Shine</span></button>' },
+  { n: 'orbFloat', src: 'Aura', layer: 'Fundo', dur: '6–8.5s ∞', ease: 'ease-in-out', cls: '.orb-float · -delay · -delay-2', desc: 'Deriva orgânica em 4 keyframes (±10px). Três tempos evitam sincronia.',
+    demo: '<div class="flex gap-6"><div class="orb-float w-14 h-14 rounded-full border border-white/10 bg-gradient-to-br from-white/10 to-white/[0.02] backdrop-blur-xl flex items-center justify-center"><div class="w-8 h-8 rounded-full border border-cyan-400/30"></div></div><div class="orb-float-delay w-14 h-14 rounded-full border border-white/10 bg-gradient-to-br from-white/10 to-white/[0.02] flex items-center justify-center"><div class="w-8 h-8 rounded-full border border-teal-400/30"></div></div><div class="orb-float-delay-2 w-14 h-14 rounded-full border border-white/10 bg-gradient-to-br from-white/10 to-white/[0.02] flex items-center justify-center"><div class="w-8 h-8 rounded-full border border-emerald-400/30"></div></div></div>' },
+  { n: 'barCycle', src: 'Ledger', layer: 'Dados', dur: '6s ∞', ease: 'cubic-bezier(.33,1,.68,1)', cls: '.animate-bar-loop', desc: 'scaleY 0→1 (20%), segura até 80%, cai em 95%. Stagger 100ms.', demo: '<div class="flex items-end gap-2 h-20">' + BAR(10) + '</div>' },
+  { n: 'candleCycle', src: 'Ledger', layer: 'Dados', dur: '8s ∞', ease: 'cubic-bezier(.25,1,.5,1)', cls: '.candle-anim', desc: 'Velas de mercado: pavio 1px + corpo 6px, mesma coreografia das barras.',
+    demo: '<div class="flex items-end gap-2 h-20">' + [60, 80, 45, 90, 55, 75, 40, 85].map(function (h, i) { return '<div class="w-2 relative candle-anim flex justify-center" style="height:' + h + '%;animation-delay:' + i * 100 + 'ms"><div class="w-px h-full ' + (i % 3 ? 'bg-emerald-500/50' : 'bg-rose-500/50') + '"></div><div class="absolute h-[55%] w-[6px] top-[20%] rounded-[1px] ' + (i % 3 ? 'bg-emerald-400' : 'bg-rose-400') + '"></div></div>'; }).join('') + '</div>' },
+  { n: 'marquee-rtl', src: 'Ledger', layer: 'Fundo', dur: '40s ∞', ease: 'linear', cls: 'marquee-rtl · translateX(0→-50%)', desc: 'Conjunto duplicado com máscara de bordas 15%/85%. Pausa no hover.',
+    demo: '<div class="cb-mask-x overflow-hidden w-full"><div class="cb-marquee !animation-duration-[12s] text-xs text-gray-400 uppercase tracking-[0.24em]" style="animation-duration:10s">' + ['Aura', 'Ledger', 'Blend', 'Glass', 'Laser'].concat(['Aura', 'Ledger', 'Blend', 'Glass', 'Laser']).map(function (t) { return '<span class="px-5">' + t + ' ·</span>'; }).join('') + '</div></div>' },
+  { n: 'schema-line + pulse', src: 'Aura', layer: 'Dados', dur: '1.6s + 2.6s ∞', ease: 'power2.out / none', cls: '.schema-line · stroke-dashoffset', desc: 'Linha se desenha (dasharray 220→0) e um pulso percorre o caminho.',
+    demo: '<svg viewBox="0 0 220 70" class="w-full h-20"><defs><linearGradient id="sg"><stop stop-color="#06b6d4"/><stop offset="1" stop-color="#34d399"/></linearGradient></defs><path class="schema-line demo-line" d="M10 55C60 55 70 15 110 15S170 55 210 20" stroke="url(#sg)" stroke-width="2" fill="none" stroke-linecap="round"/><circle class="demo-pulse" r="4" fill="#67e8f9"/></svg>', replay: 1, run: function (el) {
+      var p = $('.demo-line', el), c = $('.demo-pulse', el), L = p.getTotalLength(), o = { t: 0 };
+      gsap.to(p, { strokeDashoffset: 0, duration: 1.6, ease: 'power2.out' });
+      gsap.to(o, { t: 1, duration: 2.6, repeat: -1, ease: 'none', onUpdate: function () { var pt = p.getPointAtLength(o.t * L); c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); } });
+    } },
+  { n: 'ping · pulse', src: 'Ledger', layer: 'Micro', dur: '1s / 2s ∞', ease: 'cubic-bezier(0,0,.2,1)', cls: '.animate-ping · .animate-pulse', desc: 'Pontos de status “ao vivo” e cursor de terminal.',
+    demo: '<div class="flex items-center gap-8"><span class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span></span><span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span><span class="font-mono text-xs text-slate-400 cb-cursor">sync</span></div>' },
+  { n: 'count-up', src: 'Ledger', layer: 'Dados', dur: '2s + 3s hold', ease: 'easeOutQuart', cls: 'requestAnimationFrame', desc: 'Número sobe com easeOutQuart, segura, some e recomeça.', demo: '<div class="text-5xl font-geist font-light tracking-tight tnum"><span class="cb-gradient-text demo-count">0</span></div>', run: function (el) { loopCount($('.demo-count', el), 128450, function (v) { return Math.round(v).toLocaleString('pt-BR'); }); } },
+  { n: 'stat float', src: 'Aura', layer: 'Micro', dur: '2.8s+ ∞', ease: 'sine.inOut', cls: '.stat-card · gsap yoyo', desc: 'Cards flutuam −10/−18px com yoyo, defasados por índice.', demo: '<div class="grid grid-cols-2 gap-3"><div class="stat-card rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-gray-400">Regiões<div class="text-xl text-white font-geist">24</div></div><div class="stat-card rounded-xl border border-white/10 bg-white/[0.03] p-3 text-xs text-gray-400">Deploys<div class="text-xl text-white font-geist">8,2k</div></div></div>', run: function (el) { $$('.stat-card', el).forEach(function (c, i) { gsap.to(c, { y: i % 2 ? -18 : -10, repeat: -1, yoyo: true, duration: 2.8 + i * .2, ease: 'sine.inOut' }); }); } },
+  { n: 'feature stagger', src: 'Aura', layer: 'Entrada', dur: '1.1s', ease: 'power3.out', cls: '.feature-card · opacity/y80/rotateY6', desc: 'Cartões entram de baixo com leve giro, stagger 0.12s.', demo: '<div class="grid grid-cols-3 gap-3">' + [0, 1, 2].map(function () { return '<div class="demo-fc h-16 rounded-xl border border-white/10 bg-gradient-to-b from-white/10 to-transparent"></div>'; }).join('') + '</div>', replay: 1, run: function (el) { gsap.fromTo($$('.demo-fc', el), { opacity: 0, y: 80, rotateY: 6 }, { opacity: 1, y: 0, rotateY: 0, duration: 1.1, stagger: .12, ease: 'power3.out' }); } },
+  { n: 'bar-fill', src: 'Aura', layer: 'Dados', dur: '1.2s', ease: 'power3.out', cls: '.bar-fill · scaleX', desc: 'Barras de sinal crescem da esquerda, stagger 0.08s.', demo: '<div class="space-y-3 w-full">' + [72, 54, 88].map(function (w, i) { return '<div class="h-3 rounded-full bg-white/5 overflow-hidden"><div class="demo-bf h-full rounded-full bg-gradient-to-r ' + ['from-cyan-500/70 to-teal-500/70', 'from-teal-500/70 to-emerald-500/70', 'from-cyan-400/70 to-cyan-600/70'][i] + '" style="width:' + w + '%"></div></div>'; }).join('') + '</div>', replay: 1, run: function (el) { gsap.fromTo($$('.demo-bf', el), { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, duration: 1.2, stagger: .08, ease: 'power3.out' }); } },
+  { n: 'hover · lift & nudge', src: 'Aura+Ledger', layer: 'Micro', dur: '300–500ms', ease: 'cubic-bezier(.4,0,.2,1)', cls: 'group-hover:scale-110 -translate-y-1 · translate-x-1', desc: 'Poço de ícone cresce e sobe; seta avança; borda e fundo clareiam.', demo: '<a href="#" class="group inline-flex items-center gap-4 rounded-2xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] hover:border-white/20 transition-all duration-500 p-4"><div class="w-12 h-12 rounded-full bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center transition-transform duration-500 group-hover:scale-110 group-hover:-translate-y-1"><iconify-icon icon="solar:layers-linear" width="22" class="text-cyan-400"></iconify-icon></div><span class="text-sm">Passe o mouse</span><iconify-icon icon="solar:arrow-right-linear" class="transition-transform duration-500 group-hover:translate-x-1"></iconify-icon></a>' },
+  { n: 'spotlight + tilt', src: 'Novo', layer: 'Micro', dur: '500ms / 400ms', ease: 'power2.out', cls: '.cb-spot · [data-tilt]', desc: 'Brilho radial segue o cursor (--mx/--my); cartão inclina ±7° em perspectiva.', demo: '<div data-tilt class="w-full"><div class="cb-spot rounded-2xl border border-white/10 bg-black/60 p-6 text-sm text-gray-300">Mova o cursor sobre mim</div></div>' },
+  { n: 'sheen + ripple', src: 'Novo', layer: 'Micro', dur: '800ms / 700ms', ease: 'cubic-bezier(.25,1,.5,1)', cls: '.cb-sheen · [data-ripple]', desc: 'Faixa de luz diagonal cruza o botão; clique emite onda a partir do ponteiro.', demo: '<button data-ripple class="cb-sheen px-7 py-3 rounded-full bg-white text-neutral-950 text-sm font-geist font-medium">Clique e passe o mouse</button>' },
+  { n: 'section backgrounds', src: 'Novo', layer: 'Fundo', dur: '3s–48s ∞', ease: 'linear / ease-in-out', cls: '.cb-aurora · .cb-horizon · .cb-dots · .cb-beams · .cb-rings', desc: 'Cone rotativo, grid em perspectiva, onda de pontos, lasers e anéis de pulso.', demo: '<div class="relative h-24 w-full rounded-xl overflow-hidden border border-white/10 bg-black"><div class="cb-bg cb-full cb-dots"></div><div class="cb-bg cb-full cb-aurora"></div></div>' },
+  { n: 'blend (cor viva)', src: 'Novo', layer: 'Fundo', dur: '600ms', ease: 'power2.out', cls: '--blend · color-mix(in oklab)', desc: 'Uma variável 0→1 mistura ciano e esmeralda em texto, glows, shader e indicadores.', demo: '<div class="cb-gradient-text text-3xl font-geist font-light tracking-tight demo-blend">Aurora → Ledger</div>', run: function (el) { var o = { v: 0 }; gsap.to(o, { v: 1, duration: 2.4, repeat: -1, yoyo: true, ease: 'sine.inOut', onUpdate: function () { el.style.setProperty('--blend', o.v); } }); } },
+  { n: 'overlay · modal/drawer', src: 'Novo', layer: 'Entrada', dur: '550ms', ease: 'cubic-bezier(.25,1,.5,1)', cls: '.cb-overlay.is-open', desc: 'Scrim com blur, painel sobe 30px com blur 8→0 e escala .97→1. Drawer entra 60px pela direita.', demo: '<button data-open="cb-dialog" data-ripple class="px-6 py-3 rounded-full border border-white/10 bg-white/5 hover:bg-white/10 text-sm transition-colors">Abrir modal</button>' }
+];
+
+/* ---------- especificações de componentes ---------- */
+var C = function (t) { return '<code>' + t + '</code>'; };
+var SPECS = {
+  button: ['Botão', [
+    ['Anatomia', 'Contêiner pílula · rótulo (Geist 500) · ícone 16px opcional · anel/glow ou conic border · ripple.'],
+    ['Variantes', C('.shiny-cta') + ' (primário), anel gradiente 1px + glow, outline, preenchido, sólido branco, acento esmeralda (rounded-lg), ghost, ícone.'],
+    ['Tamanhos', 'SM ' + C('px-4 py-1.5 text-xs') + ' · MD ' + C('px-5 py-2.5 text-sm') + ' · LG ' + C('px-7 py-3.5 text-base') + ' · XL ' + C('px-9 py-[1.1rem] text-lg') + '. Shine: 2.5rem × 1.25rem, 18px.'],
+    ['Estados', 'hover: fundo +5–10%, glow 60→100%, ' + C('-translate-y-0.5') + ' · active: ' + C('scale-95') + ' (shine: translateY 1px) · focus-visible: outline 2px, offset 2px, cyan-300 · disabled: ' + C('opacity-60 cursor-not-allowed') + ' · loading: spinner ' + C('.cb-spin') + '.'],
+    ['Tokens', 'raio 9999 (lg = 8px no acento) · borda 1px white/10 · anel cyan-500/60 → teal-500/60 → emerald-500/60 · texto white / neutral-950.'],
+    ['Animação', C('border-spin 2.5s linear ∞') + ' · transição 300ms · glow 500ms · sheen 800ms · ripple 700ms · magnético 0.25×.'],
+    ['A11y', 'Alvo ≥ 40px (MD+). Contraste branco/preto 21:1 (AAA). ' + C('aria-label') + ' em botões de ícone; foco visível sempre.']]],
+  input: ['Input', [
+    ['Anatomia', 'Campo (bg #121317) · rótulo flutuante · ícone/atalho · helper/erro abaixo.'],
+    ['Variantes', 'Busca de comando, texto com rótulo flutuante, toggle (switch), checkbox, segmentado com trilho deslizante, slider.'],
+    ['Tamanhos', 'Busca ' + C('py-2 text-xs') + ' · campo ' + C('pt-6 pb-2 text-sm rounded-xl') + ' · switch ' + C('w-12 h-6') + ' · checkbox 20px.'],
+    ['Estados', 'hover ' + C('bg-[#16171b]') + ' · foco: borda cyan-400/50 + anel 4px a 8% · válido: borda emerald-500/40 + ícone · erro: rose-500/50 + mensagem · disabled: white/[0.02], texto gray-600.'],
+    ['Tokens', 'borda white/5–10 · placeholder neutral-600 · raio 8–12px · rótulo gray-500 → cyan-300 ao focar.'],
+    ['Animação', 'Rótulo: translateY −10px + scale .75 em 300ms · knob 300ms ' + C('cubic-bezier(.25,1,.5,1)') + ' · thumb do segmentado 500ms · check desenha em 300ms.'],
+    ['A11y', C('role="switch"') + ' + ' + C('aria-checked') + ' · ' + C('aria-invalid') + ' no erro · label sempre associado · erro não depende só de cor (ícone + texto).']]],
+  card: ['Card', [
+    ['Anatomia', 'Wrapper ' + C('p-[1px]') + ' com gradiente (borda) · corpo vidro ' + C('bg-black/60 backdrop-blur-md') + ' · poço de ícone · título · texto · spotlight.'],
+    ['Variantes', 'Feature (parallax), Metric (barras), Stat (flutuante), Inclinável 3D, Glass hero.'],
+    ['Tamanhos', 'Padding p-5 (stat) · p-6 (metric) · p-8 (feature). Raio 16 (2xl) / 24 (3xl).'],
+    ['Estados', 'hover: corpo black/60 → black/40 em 500ms · ícone scale 1.1 + y −4px · spotlight 0→1 · focus-within: outline cyan.'],
+    ['Tokens', 'borda from-white/15 via-white/5 to-transparent · superfícies #0A0B0E · glows cyan/emerald-500/10 blur-3xl.'],
+    ['Animação', 'Entrada stagger 0.12s (y80, rotateY6, power3.out) · parallax por ' + C('data-speed') + ' · stat float yoyo · tilt ±7°.'],
+    ['A11y', 'Cartão clicável: use ' + C('<a>') + ' envolvendo, com foco visível. Texto gray-400 sobre black/60 ≥ 7:1.']]],
+  navbar: ['Navbar', [
+    ['Anatomia', 'Anel gradiente 1px · pílula vidro · logo · links caps · CTA · indicador deslizante · menu mobile (<lg).'],
+    ['Variantes', 'Pílula flutuante (Aura) · barra preta com botões (Ledger) · sidebar com grupos · abas com sublinhado · breadcrumb.'],
+    ['Tamanhos', 'Pílula ' + C('px-6 py-4') + ' · barra ' + C('p-4') + ' · item de sidebar ' + C('px-3.5 py-2') + '.'],
+    ['Estados', 'link: gray-400 → white (300ms) · ativo: white + indicador gradiente com glow · sidebar ativa: border white/10 + bg white/[0.07] + índice emerald-400.'],
+    ['Tokens', C('bg-black/40 backdrop-blur-xl border-white/5') + ' · links ' + C('text-xs tracking-widest uppercase') + '.'],
+    ['Animação', 'Entrada animationIn 0.8s · indicador 500ms ease-out · barra de progresso de scroll 2px.'],
+    ['A11y', C('<nav>') + ' + ' + C('aria-current="page"') + ' · menu mobile com aria-label · ordem de foco = ordem visual.']]],
+  section: ['Section', [
+    ['Anatomia', 'Contêiner ' + C('.cb-sec') + ' (py-32) · fundo animado ' + C('.cb-bg') + ' (z −1, máscara vertical) · cabeçalho (eyebrow + título + lead) · conteúdo · hairline.'],
+    ['Variantes', 'Aurora · Horizonte · Pontos em onda · Lasers · Anéis de pulso · Flow field WebGL · + grão ' + C('.cb-noise') + '.'],
+    ['Tamanhos', 'Largura ' + C('max-w-[90rem]') + ' · px 24/48 · título ' + C('text-4xl md:text-6xl') + ' · lead 18px ≤ 42rem.'],
+    ['Estados', 'Entrada: ' + C('.animate-on-scroll') + ' (pausada até 20% visível, 1×) · fundo global do canvas esmaece de 100% → 38% ao rolar.'],
+    ['Tokens', 'Aurora cyan .20 / emerald .17 · grid 72px · pontos 26px · lasers 1px · anéis 9s.'],
+    ['Animação', 'cbSpin 48s · cbGrid 3.2s · cbWave 15s · cbBeam 6–11s · cbRing 9s · cbBlob 20–31s.'],
+    ['A11y', 'Fundos são ' + C('pointer-events:none') + ' e decorativos. Em ' + C('prefers-reduced-motion') + ' as animações congelam.']]],
+  modal: ['Modal', [
+    ['Anatomia', 'Scrim (black/70 + blur 10px) · painel com anel gradiente · poço de ícone · título · corpo · ações · botão fechar.'],
+    ['Variantes', 'Diálogo central (max-w-md) · Drawer lateral (max-w-sm, altura total).'],
+    ['Tamanhos', 'Painel ' + C('max-w-md') + ' / ' + C('max-w-sm') + ' · padding 28–32px · raio 24px.'],
+    ['Estados', 'fechado → aberto: opacity, translateY 30px→0, scale .97→1, blur 8→0 · saída em 450ms · foco inicial no primeiro controle.'],
+    ['Tokens', 'Painel #0A0B0E/95 + backdrop-blur-xl · glows cyan/emerald .15 · botão principal branco.'],
+    ['Animação', C('550ms cubic-bezier(.25,1,.5,1)') + ' · scrim 400ms.'],
+    ['A11y', C('role="dialog" aria-modal') + ' + ' + C('aria-labelledby') + ' · Esc fecha · clique no scrim fecha · Tab preso no painel · foco volta ao gatilho.']]],
+  badge: ['Badge', [
+    ['Anatomia', 'Contêiner (pílula ou rounded-md) · ícone opcional · texto · glow opcional · ponto de status.'],
+    ['Variantes', 'Delta (↑/↓) · pílula de anúncio · caps (Otimizado) · status vivo · contador · chip removível.'],
+    ['Tamanhos', C('text-[10px] px-2.5 py-1') + ' · ' + C('text-[11px] px-1.5 py-0.5') + ' · ' + C('text-xs px-3 py-1') + '.'],
+    ['Estados', 'Cor por papel: emerald (ok) · rose (erro) · amber (atenção) · cyan (info). Fundo /10, borda /20, texto 400–500.'],
+    ['Tokens', 'glow ' + C('shadow-[0_0_10px_rgba(16,185,129,.1)]') + ' · caps ' + C('tracking-wider font-bold') + '.'],
+    ['Animação', C('animate-ping') + ' 1s · ' + C('animate-pulse') + ' 2s · remoção: opacity+scale+blur 300ms.'],
+    ['A11y', 'Nunca só cor: inclua ícone/seta ou texto (“pendente”). Contador com ' + C('aria-label') + '.']]],
+  tooltip: ['Tooltip', [
+    ['Anatomia', 'Gatilho · corpo #1a1b20 · seta 8px rotacionada · borda white/10 · glow de acento.'],
+    ['Variantes', 'Simples (4 posições) · rico com mini-gráfico (220px).'],
+    ['Tamanhos', 'Simples: 12px, px 11 py 7, raio 10 · Rico: padding 14, raio 16.'],
+    ['Estados', 'hover e ' + C(':focus-within') + ' abrem · saem em 250ms · sem atraso para teclado.'],
+    ['Tokens', C('bg-[#1a1b20] text-gray-200 border-white/10') + ' · distância 10px do gatilho.'],
+    ['Animação', 'opacity + translate 6px + scale .96→1 + blur 4→0 · 350ms ' + C('cubic-bezier(.25,1,.5,1)') + '.'],
+    ['A11y', C('role="tooltip"') + ' · acessível por foco · conteúdo essencial nunca só no tooltip.']]]
+};
+var MOTION_RULES = [
+  ['Entrada', C('animationIn') + ' 0.8s ease-out; atrasos 0.1s em 0.1s. Seções usam ' + C('.animate-on-scroll') + '.'],
+  ['Micro', '300ms para cor/borda; 500ms para movimento (ícone, glow, spotlight); 800ms para sheen.'],
+  ['Loops', 'Ambientes ≥ 6s (orbs, barras, blobs); nunca mais de 3 loops rápidos (<2s) por viewport.'],
+  ['Easings', C('ease-out') + ' para entrar · ' + C('cubic-bezier(.25,1,.5,1)') + ' para UI · ' + C('sine.inOut') + ' para flutuar.'],
+  ['Escalonar', 'Stagger 0.08–0.12s entre irmãos; 100ms entre barras.'],
+  ['Pausa', 'Canvas pausa fora da viewport e com a aba oculta; marquee pausa no hover.'],
+  ['Acessível', C('prefers-reduced-motion') + ': duração ≈ 0, loops encerrados, WebGL renderiza 1 quadro.']
+];
+var ICON_RULES = [
+  ['Coleções', 'Solar Linear (traço 1.5) para branding/navegação · Lucide (traço 2) para ações e status.'],
+  ['Tamanho', '12 (inline) · 16 (botões) · 20–24 (padrão) · 32–48 (destaque). Sempre múltiplos de 4.'],
+  ['Cor', C('currentColor') + '. Neutro = gray-400 → white no hover; acento = cyan-400 / emerald-400.'],
+  ['Poço', 'Círculo 48px, fundo cor/10, borda cor/20; no hover scale 1.1 + y −4px.'],
+  ['Carregamento', C('IconifyPreload') + ' + ' + C('addCollection') + ': nenhum pedido de rede em tempo de execução.'],
+  ['Acessibilidade', 'Decorativo: sem rótulo. Sozinho em botão: ' + C('aria-label') + ' no botão.']
+];
+</script>
+
+<script>
+/* =====================================================================
+   RENDERIZAÇÃO
+   ===================================================================== */
+function easeOutQuart(t) { return 1 - Math.pow(1 - t, 4); }
+function loopCount(el, to, fmt) {
+  if (!el) return; var alive = true;
+  (function cycle() {
+    var t0 = performance.now(); el.style.opacity = 1;
+    (function step(now) {
+      var p = Math.min((now - t0) / 2000, 1); el.textContent = fmt(to * easeOutQuart(p));
+      if (p < 1) return requestAnimationFrame(step);
+      setTimeout(function () { el.style.transition = 'opacity .5s'; el.style.opacity = 0; setTimeout(function () { el.style.transition = ''; cycle(); }, 600); }, 3000);
+    })(t0);
+  })();
+}
+
+/* ---- tipografia ---- */
+(function () {
+  var fam = [
+    { n: 'Geist', role: 'Display e UI', cls: 'font-geist font-light', stack: "'Geist', 'Inter', ui-sans-serif, system-ui, sans-serif", wts: '300 · 400 · 500 · 600 · 700', use: 'Títulos h1–h6, números, rótulos e botões (herdado do Ledger).' },
+    { n: 'Inter', role: 'Corpo e leitura', cls: 'font-light', stack: "'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif", wts: '300 · 400 · 500 · 600', use: 'Parágrafos, links de navbar e textos de apoio. É a fonte-base do body.' },
+    { n: 'Mono', role: 'Código e logs', cls: 'font-mono', stack: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace', wts: '400', use: 'Terminal, tokens e metadados. Sem arquivo: usa o sistema.' }
+  ];
+  $('#fam-grid').innerHTML = fam.map(function (f, i) {
+    return '<div class="cb-card cb-spot p-7 [animation:animationIn_0.8s_ease-out_' + (0.1 + i * 0.12) + 's_both] animate-on-scroll"><div class="text-[11px] uppercase tracking-[0.22em] text-gray-500 mb-5">' + f.role + '</div>' +
+      '<div class="' + f.cls + ' text-8xl tracking-tight leading-none mb-6 cb-gradient-text">Aa</div><div class="font-geist text-xl font-semibold mb-1">' + f.n + '</div>' +
+      '<p class="text-sm text-gray-400 font-light leading-relaxed mb-4">' + f.use + '</p><dl class="cb-spec"><dt>Stack</dt><dd><code>' + f.stack.replace(/'/g, '&#39;') + '</code></dd><dt>Pesos</dt><dd>' + f.wts + '</dd></dl></div>';
+  }).join('');
+
+  $('#weight-ladder').innerHTML = [['Geist', "'Geist'", [300, 400, 500, 600, 700]], ['Inter', "'Inter'", [300, 400, 500, 600]]].map(function (r) {
+    return r[2].map(function (w) { return '<div class="flex items-baseline justify-between gap-4 group"><span class="text-3xl tracking-tight transition-all duration-500 group-hover:tracking-normal group-hover:text-cyan-300" style="font-family:' + r[1] + ',sans-serif;font-weight:' + w + '">Aurora Ledger 1.250,00</span><span class="font-mono text-[11px] text-gray-500 whitespace-nowrap">' + r[0] + ' ' + w + '</span></div>'; }).join('');
+  }).join('<div class="cb-hr my-3"></div>');
+
+  $('#type-scale').innerHTML = TYPE.map(function (t, i) {
+    var px = (t.ls * t.s).toFixed(2).replace(/\.?0+$/, '') || '0';
+    var style = "font-family:" + t.ff + ",ui-sans-serif,system-ui,sans-serif;font-weight:" + t.w + ";font-size:" + t.s + "px;line-height:" + t.lh + ";letter-spacing:" + t.ls + "em;text-transform:" + t.tt;
+    var isEy = t.k === 'eyebrow';
+    var sample = isEy ? '<div class="cb-eyebrow">' + t.sample + '</div>' : '<div class="' + (t.k === 'display' || t.k === 'metric' ? 'cb-gradient-text ' : t.k === 'body-sm' || t.k === 'caption' || t.k === 'helper' ? 'text-gray-400 ' : '') + 'max-w-full" style="' + style + (t.k === 'metric' ? ';font-variant-numeric:tabular-nums' : '') + '">' + t.sample + '</div>';
+    return '<div class="grid lg:grid-cols-12 gap-x-8 gap-y-4 p-6 md:p-8 items-center transition-colors duration-500 hover:bg-white/[0.025] [animation:animationIn_0.8s_ease-out_0.05s_both] animate-on-scroll">' +
+      '<div class="lg:col-span-3"><div class="font-geist text-sm font-medium text-white">' + t.n + '</div><div class="text-xs text-gray-500 mt-1">' + t.use + '</div><code class="cb-code block mt-3 break-words !leading-relaxed">' + t.tw + '</code></div>' +
+      '<div class="lg:col-span-5 min-w-0 overflow-hidden">' + sample + '</div>' +
+      '<dl class="lg:col-span-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 font-mono text-[11px]">' +
+      '<dt class="text-gray-600">font-family</dt><dd class="text-slate-200">' + t.fam + '</dd>' +
+      '<dt class="text-gray-600">font-weight</dt><dd class="text-slate-200">' + t.w + '</dd>' +
+      '<dt class="text-gray-600">font-size</dt><dd class="text-slate-200">' + t.s + 'px · ' + (t.s / 16).toFixed(3).replace(/\.?0+$/, '') + 'rem</dd>' +
+      '<dt class="text-gray-600">line-height</dt><dd class="text-slate-200">' + t.lh + ' · ' + Math.round(t.s * t.lh * 100) / 100 + 'px</dd>' +
+      '<dt class="text-gray-600">letter-spacing</dt><dd class="text-slate-200">' + t.ls + 'em · ' + px + 'px</dd>' +
+      '<dt class="text-gray-600">text-transform</dt><dd class="text-slate-200">' + t.tt + '</dd></dl></div>';
+  }).join('');
+
+  function fontStatus() {
+    var items = [['Geist 300', "300 16px Geist"], ['Geist 600', "600 16px Geist"], ['Inter 400', "400 16px Inter"]];
+    $('#font-status').innerHTML = items.map(function (i) {
+      var ok = document.fonts && document.fonts.check(i[1]);
+      return '<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md border text-[11px] ' + (ok ? 'text-emerald-300 bg-emerald-400/10 border-emerald-400/25' : 'text-amber-300 bg-amber-400/10 border-amber-400/25') + '">' + (ok ? '✓' : '…') + ' ' + i[0] + '</span>';
+    }).join('');
+  }
+  if (document.fonts) document.fonts.ready.then(fontStatus); fontStatus();
+})();
+
+/* ---- cores ---- */
+(function () {
+  var hostG = $('#color-groups');
+  hostG.innerHTML = GROUPS.map(function (g) {
+    var list = COLORS.filter(function (c) { return c.g === g[0]; });
+    return '<div><div class="flex items-baseline gap-4 mb-6"><h3 class="font-geist text-2xl font-light tracking-tight">' + g[1] + '</h3><span class="text-sm text-gray-500">' + g[2] + '</span><div class="cb-hr flex-1 self-center"></div></div>' +
+      '<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">' + list.map(function (c, i) {
+        var rgb = hex2rgb(c.hex), hsl = rgb2hsl(rgb[0], rgb[1], rgb[2]), dark = lum(c.hex) < .06;
+        var cr = dark ? contrast('#ffffff', c.hex) : contrast(c.hex, '#000000'), w = wcag(cr);
+        var cr2 = dark ? null : contrast(c.hex, '#0a0b0e');
+        var op = [1, .8, .6, .4, .2, .1, .05].map(function (a) { return '<div class="flex-1 text-center"><div class="h-6 rounded-md border border-white/5" style="background:linear-gradient(rgba(' + rgb.join(',') + ',' + a + '),rgba(' + rgb.join(',') + ',' + a + ')),repeating-conic-gradient(#111 0 25%,#000 0 50%) 0 0/8px 8px"></div><div class="text-[9px] text-gray-600 mt-1 font-mono">' + Math.round(a * 100) + '</div></div>'; }).join('');
+        return '<button type="button" data-copy="' + c.hex + '" class="cb-card cb-spot text-left overflow-hidden group transition-all duration-500 hover:-translate-y-1 hover:border-white/20 [animation:animationIn_0.8s_ease-out_' + (0.05 + (i % 3) * 0.1) + 's_both] animate-on-scroll">' +
+          '<div class="relative h-28 overflow-hidden" style="background:' + c.hex + '"><div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700" style="background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 60%)"></div><span class="absolute bottom-3 left-4 text-2xl font-geist font-light tracking-tight" style="color:' + (lum(c.hex) > .35 ? '#000' : '#fff') + '">Aa</span><span class="absolute top-3 right-3 text-[10px] uppercase tracking-[0.18em] px-2 py-0.5 rounded-full bg-black/40 backdrop-blur text-white/80">' + c.src + '</span></div>' +
+          '<div class="p-5"><div class="flex items-center justify-between mb-3"><strong class="font-geist font-medium text-sm">' + c.n + '</strong><span class="text-[10px] px-2 py-0.5 rounded-md border ' + w[1] + '">' + w[0] + ' ' + cr.toFixed(1) + ':1</span></div>' +
+          '<dl class="font-mono text-[11px] grid grid-cols-[34px_1fr] gap-y-0.5 mb-4"><dt class="text-gray-600">HEX</dt><dd class="text-slate-200">' + c.hex.toUpperCase() + '</dd><dt class="text-gray-600">RGB</dt><dd class="text-slate-200">' + rgb.join(', ') + '</dd><dt class="text-gray-600">HSL</dt><dd class="text-slate-200">' + hsl[0] + '°, ' + hsl[1] + '%, ' + hsl[2] + '%</dd><dt class="text-gray-600">TW</dt><dd class="text-cyan-300">' + c.tw + '</dd></dl>' +
+          '<div class="flex gap-1 mb-4">' + op + '</div>' +
+          '<p class="text-xs text-gray-400 leading-relaxed mb-2">' + c.use + '</p><p class="text-[11px] text-gray-600 leading-relaxed">Gradiente: ' + c.grad + '</p>' +
+          '<p class="text-[11px] text-gray-600 mt-2">' + (dark ? 'Texto branco sobre esta cor: ' + cr.toFixed(1) + ':1' : 'Sobre #000: ' + cr.toFixed(1) + ':1 · sobre #0A0B0E: ' + cr2.toFixed(1) + ':1') + '</p></div></button>';
+      }).join('') + '</div></div>';
+  }).join('');
+
+  $('#gradients').innerHTML = GRADS.map(function (g, i) {
+    return '<div class="cb-card cb-spot overflow-hidden group [animation:animationIn_0.8s_ease-out_' + (0.05 + (i % 4) * 0.1) + 's_both] animate-on-scroll"><div class="h-24 relative" style="background:' + g.css + '"><div class="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700" style="background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.25) 50%,transparent 70%);"></div></div><div class="p-4"><div class="font-geist text-sm font-medium mb-1">' + g.n + '</div><div class="font-mono text-[11px] text-cyan-300 mb-2">' + g.tk + '</div><div class="text-xs text-gray-500">' + g.use + '</div></div></div>';
+  }).join('');
+
+  var head = '<thead><tr class="text-[10px] uppercase tracking-[0.18em] text-gray-500 border-b border-white/10"><th class="p-4 font-medium">Papel</th>' + CTX.map(function (c) { return '<th class="p-4 font-medium">' + c + '</th>'; }).join('') + '<th class="p-4 font-medium">Contraste</th></tr></thead>';
+  var pv = function (i, hex) {
+    var r = hex2rgb(hex).join(','); var m = ['color:' + hex, 'background:rgba(' + r + ',.1);border:1px solid rgba(' + r + ',.1)', 'border:1px solid rgba(' + r + ',.3)', 'background:rgba(' + r + ',.2);box-shadow:0 0 14px rgba(' + r + ',.35)', 'background:rgba(' + r + ',.3);transform:scale(.92)', 'opacity:.4;filter:grayscale(.6);background:rgba(' + r + ',.1)'];
+    return '<span class="inline-block w-5 h-5 rounded-md align-middle mr-2 text-[10px] font-bold text-center leading-5" style="' + m[i] + '">' + (i === 0 ? 'A' : '') + '</span>';
+  };
+  $('#color-matrix').innerHTML = head + '<tbody>' + MATRIX.map(function (m) {
+    var cr = contrast(m.hex, '#000000'), w = wcag(cr);
+    return '<tr class="border-b border-white/5 hover:bg-white/[0.03] transition-colors"><td class="p-4 align-top"><div class="font-geist text-sm text-white">' + m.r + '</div><div class="text-[11px] text-gray-500 mt-1">' + m.note + '</div></td>' +
+      m.c.map(function (c, i) { return '<td class="p-4 align-top text-gray-300">' + pv(i, m.hex) + '<code class="cb-code !text-[10.5px]">' + c + '</code></td>'; }).join('') +
+      '<td class="p-4 align-top"><span class="text-[10px] px-2 py-0.5 rounded-md border ' + w[1] + '">' + w[0] + '</span><div class="font-mono text-[11px] text-gray-500 mt-1">' + cr.toFixed(1) + ':1 sobre #000</div></td></tr>';
+  }).join('') + '</tbody>';
+  hostG.addEventListener('click', function (e) { var b = e.target.closest('[data-copy]'); if (b) copy(b.getAttribute('data-copy'), 'Cor ' + b.getAttribute('data-copy').toUpperCase() + ' copiada'); });
+})();
+
+/* ---- componentes: chips de índice + specs ---- */
+(function () {
+  var names = [['buttons', 'Buttons'], ['inputs', 'Inputs'], ['cards', 'Cards'], ['navbars', 'Navbars'], ['sections', 'Sections'], ['modals', 'Modals'], ['badges', 'Badges'], ['tooltips', 'Tooltips']];
+  $('#compo-chips').innerHTML = names.map(function (n, i) { return '<a href="#c-' + n[0] + '" data-ripple class="px-4 py-2 rounded-full border border-white/10 bg-white/[0.03] hover:bg-white/10 hover:border-cyan-400/40 text-xs font-geist tracking-wide transition-all duration-300"><span class="text-gray-500 mr-2 tnum">0' + (i + 1) + '</span>' + n[1] + '</a>'; }).join('');
+  $$('[data-spec]').forEach(function (el) {
+    var s = SPECS[el.getAttribute('data-spec')];
+    el.innerHTML = '<div class="flex items-center justify-between mb-4"><div class="cb-h3 !mb-0">Spec · ' + s[0] + '</div><span class="text-[10px] px-2 py-0.5 rounded-md border cb-acc-bg cb-acc">v1.0</span></div><dl class="cb-spec">' + s[1].map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('') + '</dl>';
+  });
+  $('#icon-spec').innerHTML = ICON_RULES.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('');
+  $('#motion-rules').innerHTML = MOTION_RULES.map(function (r) { return '<dt>' + r[0] + '</dt><dd>' + r[1] + '</dd>'; }).join('');
+})();
+
+/* ---- ícones ---- */
+$('#icon-grid').innerHTML = ICONS.map(function (ic, i) {
+  var set = ic[0].split(':')[0];
+  return '<button type="button" data-icon="' + ic[0] + '" class="group cb-spot rounded-xl border border-white/5 bg-white/[0.02] hover:bg-white/[0.06] hover:border-white/20 p-3 flex flex-col items-center gap-2 transition-all duration-300 [animation:animationIn_0.6s_ease-out_' + (0.02 * (i % 12)) + 's_both] animate-on-scroll">' +
+    '<iconify-icon icon="' + ic[0] + '" width="24" height="24" class="text-gray-300 group-hover:text-cyan-300 transition-all duration-500 group-hover:scale-125 group-hover:-translate-y-0.5"></iconify-icon>' +
+    '<span class="text-[11px] text-gray-300">' + ic[1] + '</span><span class="text-[9px] font-mono text-gray-600 truncate max-w-full">' + ic[0].split(':')[1] + '</span><span class="text-[8px] uppercase tracking-widest ' + (set === 'solar' ? 'text-cyan-400/70' : 'text-emerald-400/70') + '">' + set + '</span></button>';
+}).join('');
+$('#icon-grid').addEventListener('click', function (e) { var b = e.target.closest('[data-icon]'); if (b) copy('<iconify-icon icon="' + b.getAttribute('data-icon') + '" width="24" height="24"></iconify-icon>', 'Código do ícone copiado'); });
+
+/* ---- animações ---- */
+function mountAnim(a, card) {
+  var demo = $('.demo', card); demo.innerHTML = a.demo; if (window.initInViewAnimations) initInViewAnimations(); if (a.run) a.run(demo);
+}
+$('#anim-grid').innerHTML = ANIMS.map(function (a, i) {
+  var layerCol = { Fundo: 'text-cyan-300 bg-cyan-400/10 border-cyan-400/25', Entrada: 'text-emerald-300 bg-emerald-400/10 border-emerald-400/25', Micro: 'text-teal-300 bg-teal-400/10 border-teal-400/25', Dados: 'text-purple-300 bg-purple-400/10 border-purple-400/25' }[a.layer];
+  return '<div class="anim-card cb-card cb-spot overflow-hidden flex flex-col [animation:animationIn_0.8s_ease-out_' + (0.05 + (i % 3) * 0.1) + 's_both] animate-on-scroll" data-i="' + i + '">' +
+    '<div class="demo relative h-36 flex items-center justify-center p-6 bg-black/40 border-b border-white/5 overflow-hidden"></div>' +
+    '<div class="p-5 flex-1 flex flex-col"><div class="flex items-center justify-between gap-3 mb-2"><h4 class="font-geist font-medium text-sm">' + a.n + '</h4>' + (a.replay ? '<button data-replay class="w-7 h-7 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 flex items-center justify-center text-gray-400 hover:text-white transition-all hover:rotate-180 duration-500" aria-label="Reproduzir de novo"><iconify-icon icon="solar:refresh-linear" width="14"></iconify-icon></button>' : '') + '</div>' +
+    '<div class="flex flex-wrap gap-1.5 mb-3"><span class="text-[10px] px-2 py-0.5 rounded-md border ' + layerCol + '">' + a.layer + '</span><span class="text-[10px] px-2 py-0.5 rounded-md border border-white/10 text-gray-400">' + a.src + '</span></div>' +
+    '<p class="text-xs text-gray-400 leading-relaxed mb-4">' + a.desc + '</p>' +
+    '<dl class="font-mono text-[10.5px] grid grid-cols-[52px_1fr] gap-y-1 mt-auto"><dt class="text-gray-600">duração</dt><dd class="text-slate-200">' + a.dur + '</dd><dt class="text-gray-600">easing</dt><dd class="text-slate-200 break-words">' + a.ease + '</dd><dt class="text-gray-600">classe</dt><dd class="text-cyan-300 break-words">' + a.cls + '</dd></dl></div></div>';
+}).join('');
+$$('.anim-card').forEach(function (c) {
+  var a = ANIMS[+c.getAttribute('data-i')];
+  var started = false;
+  var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting && !started) { started = true; mountAnim(a, c); } }); }, { threshold: .3 });
+  io.observe(c);
+  var rb = $('[data-replay]', c); if (rb) rb.addEventListener('click', function () { mountAnim(a, c); });
+});
+
+/* ---- corrida de easings ---- */
+(function () {
+  var E = [['ease-out (Tailwind)', 'cubic-bezier(0,0,.2,1)'], ['ledger-out', 'cubic-bezier(.33,1,.68,1)'], ['aurora-out', 'cubic-bezier(.25,1,.5,1)'], ['power4.out ≈', 'cubic-bezier(.23,1,.32,1)'], ['sine.inOut ≈', 'cubic-bezier(.37,0,.63,1)'], ['linear', 'linear']];
+  $('#race').innerHTML = E.map(function (e) { return '<div><div class="flex justify-between text-[11px] mb-2 font-mono"><span class="text-slate-200">' + e[0] + '</span><span class="text-gray-600">' + e[1] + '</span></div><div class="cb-race relative h-3 rounded-full bg-white/5"><div class="dot" data-ease="' + e[1] + '"></div></div></div>'; }).join('');
+  function run() { $$('#race .dot').forEach(function (d) { d.style.transition = 'none'; d.style.left = '0'; void d.offsetWidth; d.style.transition = 'left 1.6s ' + d.getAttribute('data-ease'); d.style.left = 'calc(100% - 12px)'; }); }
+  $('#race-btn').addEventListener('click', run);
+  var done = false; new IntersectionObserver(function (es) { if (es[0].isIntersecting && !done) { done = true; setTimeout(run, 300); } }, { threshold: .5 }).observe($('#race'));
+})();
+
+/* ---- tiles de fundos de seção ---- */
+var BG_OPTS = [['aurora', 'Aurora', 'cb-aurora'], ['horizon', 'Horizonte', 'cb-horizon'], ['dots', 'Pontos em onda', 'cb-dots'], ['beams', 'Lasers', 'cb-beams'], ['rings', 'Anéis de pulso', 'cb-rings'], ['flow', 'Flow field WebGL', '']];
+function fillBg(el) {
+  if (el.getAttribute('data-bg') === 'beams' || el.classList.contains('cb-beams')) { if (!el.querySelector('i')) { var s = ''; for (var i = 0; i < 14; i++) s += '<i style="--x:' + (4 + i * 7 + (i % 3) * 2) + '%;--d:' + (6 + (i * 7) % 6) + 's;--dl:-' + ((i * 3.7) % 10).toFixed(1) + 's"></i>'; el.insertAdjacentHTML('beforeend', s); } }
+  if (el.getAttribute('data-bg') === 'rings' || el.classList.contains('cb-rings')) { if (!el.querySelector('i')) { var r = ''; for (var j = 0; j < 6; j++) r += '<i style="--dl:-' + (j * 1.5) + 's"></i>'; el.insertAdjacentHTML('beforeend', r); } }
+}
+$('#bg-tiles').innerHTML = BG_OPTS.map(function (o, i) {
+  return '<button type="button" data-bgopt="' + o[0] + '" class="group relative h-40 rounded-2xl overflow-hidden border border-white/10 bg-black text-left transition-all duration-500 hover:border-cyan-400/40 hover:-translate-y-1 [animation:animationIn_0.8s_ease-out_' + (0.05 * i) + 's_both] animate-on-scroll">' +
+    (o[0] === 'flow' ? '<canvas data-ds-flow="tile" class="absolute inset-0 w-full h-full"></canvas>' : '<div class="cb-bg cb-full ' + o[2] + '"></div>') +
+    '<div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/90 to-transparent"><div class="font-geist text-sm font-medium">' + o[1] + '</div><div class="font-mono text-[10px] text-gray-400">' + (o[2] ? '.' + o[2] : 'u_time · u_mouse · u_burst') + '</div></div></button>';
+}).join('');
+$$('#bg-tiles .cb-bg').forEach(fillBg);
+var demoFlow = null;
+$('#bg-tiles').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-bgopt]'); if (!b) return;
+  var o = BG_OPTS.filter(function (x) { return x[0] === b.getAttribute('data-bgopt'); })[0], bg = $('#sec-demo-bg');
+  BG_OPTS.forEach(function (x) { if (x[2]) bg.classList.remove(x[2]); }); bg.classList.remove('cb-noise');
+  var old = bg.querySelector('canvas'); if (old) { if (demoFlow) demoFlow.stop(); old.remove(); demoFlow = null; }
+  bg.querySelectorAll('i').forEach(function (i) { i.remove(); });
+  if (o[0] === 'flow') { var c = document.createElement('canvas'); c.className = 'absolute inset-0 w-full h-full'; bg.appendChild(c); demoFlow = flowField(c, { intro: 1, burst: 0, scroll: .2 }, true); demoFlow.start(); }
+  else { bg.classList.add(o[2]); fillBg(bg); }
+  toast('Fundo: ' + o[1], 'lucide:sparkle');
+});
+</script>
+
+<script>
+/* =====================================================================
+   WEBGL · flow field do Aura Cloud (shader original) + uniform u_mix (ciano → esmeralda)
+   ===================================================================== */
+var VS = 'attribute vec2 position; void main(){ gl_Position = vec4(position, 0.0, 1.0); }';
+var FS = `
+  precision highp float;
+  uniform vec2 u_resolution; uniform float u_time; uniform vec2 u_mouse;
+  uniform float u_intro; uniform float u_burst; uniform float u_scroll; uniform float u_mix;
+  float random(float n) { return fract(sin(n) * 43758.5453123); }
+  void main() {
+      vec2 uv = gl_FragCoord.xy / u_resolution.xy;
+      vec2 p = uv;
+      vec2 center = vec2(0.55, 0.48);
+      vec2 mouse = u_mouse / u_resolution.xy;
+      mouse.y = 1.0 - mouse.y;
+      vec3 color = vec3(0.0);
+      vec3 gA = mix(vec3(0.02, 0.12, 0.15), vec3(0.02, 0.14, 0.10), u_mix);
+      vec3 gB = mix(vec3(0.02, 0.10, 0.12), vec3(0.01, 0.11, 0.08), u_mix);
+      float bgGlow = max(0.0, 1.0 - distance(p, vec2(-0.1, 0.5)));
+      color += gA * pow(bgGlow, 2.0) * 0.5 * u_intro;
+      float rightGlow = max(0.0, 1.0 - distance(p, vec2(1.08, 0.35)));
+      color += gB * pow(rightGlow, 2.0) * 0.35;
+      float particleNoise = fract(sin(dot(p + u_time * 0.015, vec2(12.9898, 78.233))) * 43758.5453);
+      color += vec3(0.6, 0.8, 1.0) * pow(particleNoise, 90.0) * 0.2 * u_intro;
+      float radial = distance(p, center);
+      float radialBurst = smoothstep(0.55, 0.0, radial);
+      color += vec3(0.05, 0.15, 0.18) * radialBurst * 0.4 * u_burst;
+      float ring1 = abs(radial - (0.08 + u_burst * 0.26));
+      float ring2 = abs(radial - (0.18 + u_burst * 0.32));
+      float burstRing = smoothstep(0.035, 0.0, ring1) + smoothstep(0.05, 0.0, ring2);
+      color += mix(vec3(0.40, 0.90, 0.95), vec3(0.45, 0.95, 0.75), u_mix) * burstRing * 0.22 * u_burst;
+      float globalDriftY = sin(p.x * 2.0 - u_time * 0.4) * 0.15;
+      float globalDriftX = cos(p.y * 1.5 + u_time * 0.3) * 0.05;
+      p.y += globalDriftY * p.x;
+      p.x += globalDriftX; p.x = max(p.x, 0.0);
+      p.y += sin((p.x + u_scroll * 0.65) * 8.0) * 0.015 * u_burst;
+      float lineCount = 45.0;
+      vec3 colDeepAqua = mix(vec3(0.05, 0.60, 0.65), vec3(0.02, 0.59, 0.41), u_mix);
+      vec3 colTeal = mix(vec3(0.10, 0.85, 0.75), vec3(0.20, 0.83, 0.60), u_mix);
+      vec3 colBrightCyan = mix(vec3(0.20, 0.95, 0.85), vec3(0.43, 0.91, 0.72), u_mix);
+      for(float i = 0.0; i < 45.0; i++) {
+          float seed = i / lineCount;
+          float speed = 0.05 + random(seed) * 0.1;
+          float phase = seed * 6.2831;
+          float startY = 0.5;
+          float strandDelay = random(seed + 5.0) * 0.4;
+          float localIntro = clamp((u_intro - strandDelay) * 1.6, 0.0, 1.0);
+          localIntro = localIntro * localIntro * (3.0 - 2.0 * localIntro);
+          float spread = pow(p.x, 1.2) * 0.7 * localIntro;
+          float wave1 = sin(p.x * (1.8 + random(seed)*1.2) - u_time * speed + phase);
+          float wave2 = cos(p.x * 2.5 + u_time * speed * 0.7 - phase * 1.1);
+          float explosionWave = sin((p.x * 10.0) - u_time * 2.0 + seed * 14.0) * 0.08 * u_burst * pow(p.x, 1.4);
+          float yPos = startY + (wave1 * 0.5 + wave2 * 0.3) * spread + explosionWave;
+          vec2 linePoint = vec2(p.x, yPos);
+          float distToMouse = distance(linePoint, mouse);
+          float hoverInfluence = smoothstep(0.4, 0.0, distToMouse);
+          float dy = mouse.y - yPos;
+          float ripple = sin(distToMouse * 12.0 - u_time * 3.0) * 0.03 * hoverInfluence;
+          yPos += dy * hoverInfluence * 0.4 * localIntro + ripple;
+          float centerPush = smoothstep(0.38, 0.0, distance(vec2(p.x, yPos), center));
+          yPos += (yPos - center.y) * centerPush * 0.45 * u_burst;
+          float distToLine = abs(p.y - yPos);
+          float thickness = 0.001 + p.x * 0.005 + u_burst * 0.002;
+          float intensity = 0.0007 / (distToLine + thickness);
+          float edgeFade = smoothstep(1.0, 0.1, p.x);
+          float lengthFade = smoothstep(u_intro * 1.5, (u_intro * 1.5) - 0.35, p.x);
+          vec3 lineColor = mix(colDeepAqua, colTeal, random(seed + 1.0));
+          lineColor = mix(lineColor, colBrightCyan, random(seed + 2.0) * 0.4);
+          lineColor += vec3(0.4, 0.9, 1.0) * centerPush * u_burst * 0.7;
+          float coreGlow = smoothstep(0.015, 0.0, distToLine);
+          lineColor += vec3(0.8, 0.9, 1.0) * coreGlow * 0.5;
+          color += lineColor * intensity * edgeFade * lengthFade * localIntro;
+      }
+      gl_FragColor = vec4(color, 1.0);
+  }`;
+var FLOWS = [];
+function flowField(canvas, st, box) {
+  var gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
+  if (!gl) return { start: function () {}, stop: function () {} };
+  function sh(t, src) { var s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); return s; }
+  var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+  var pa = gl.getAttribLocation(pr, 'position'); gl.enableVertexAttribArray(pa); gl.vertexAttribPointer(pa, 2, gl.FLOAT, false, 0, 0);
+  var U = {}; ['u_resolution', 'u_time', 'u_mouse', 'u_intro', 'u_burst', 'u_scroll', 'u_mix'].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+  var scale = box ? 1 : .55;
+  var mx = innerWidth / 2, my = innerHeight / 2, tx = mx, ty = my;
+  window.addEventListener('pointermove', function (e) {
+    if (!box) { tx = e.clientX; ty = e.clientY; return; }
+    var r = canvas.getBoundingClientRect(); tx = e.clientX - r.left; ty = e.clientY - r.top;
+  }, { passive: true });
+  function resize() {
+    var w = box ? canvas.clientWidth : innerWidth, h = box ? canvas.clientHeight : innerHeight;
+    canvas.width = Math.max(2, Math.round(w * scale)); canvas.height = Math.max(2, Math.round(h * scale)); gl.viewport(0, 0, canvas.width, canvas.height);
+    if (reduced) draw(performance.now());
+  }
+  window.addEventListener('resize', resize);
+  var t0 = performance.now(), raf = 0, running = false;
+  function draw(time) {
+    mx += (tx - mx) * .04; my += (ty - my) * .04;
+    gl.uniform2f(U.u_resolution, canvas.width, canvas.height); gl.uniform1f(U.u_time, (time - t0) * 1e-3);
+    gl.uniform2f(U.u_mouse, mx * scale, my * scale);
+    gl.uniform1f(U.u_intro, reduced ? 1 : st.intro); gl.uniform1f(U.u_burst, st.burst); gl.uniform1f(U.u_scroll, st.scroll); gl.uniform1f(U.u_mix, STATE.mix);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
+  }
+  function loop(time) { draw(time); raf = requestAnimationFrame(loop); }
+  var api = {
+    start: function () { if (running) return; running = true; resize(); if (reduced) draw(performance.now()); else raf = requestAnimationFrame(loop); },
+    stop: function () { running = false; cancelAnimationFrame(raf); }, isRunning: function () { return running; }
+  };
+  FLOWS.push(api); return api;
+}
+document.addEventListener('visibilitychange', function () { FLOWS.forEach(function (f) { if (document.hidden) { f._was = f.isRunning(); f.stop(); } else if (f._was) f.start(); }); });
+function burst(st) { if (reduced) return; gsap.killTweensOf(st, 'burst'); gsap.fromTo(st, { burst: 0 }, { burst: 1, duration: .9, ease: 'power2.out', yoyo: true, repeat: 1 }); }
+
+var bgFlow = flowField($('#bg-canvas'), STATE, false); bgFlow.start();
+gsap.registerPlugin(ScrollTrigger);
+gsap.to(STATE, { intro: 1, duration: 3.5, ease: 'power2.inOut' });
+
+$$('[data-ds-flow]').forEach(function (c) {
+  var st = { intro: c.getAttribute('data-ds-flow') === 'tile' ? 1 : 0, burst: 0, scroll: .3 }, ff = flowField(c, st, true), introDone = st.intro === 1;
+  new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { ff.start(); if (!introDone) { introDone = true; gsap.to(st, { intro: 1, duration: 3.5, ease: 'power2.inOut' }); } } else ff.stop(); }); }, { threshold: .1 }).observe(c);
+});
+
+/* =====================================================================
+   BLEND · slider global
+   ===================================================================== */
+function applyBlend() {
+  document.documentElement.style.setProperty('--blend', STATE.mix.toFixed(3));
+  $('#cb-blend-out').textContent = Math.round(STATE.mix * 100) + '%';
+}
+function setBlend(v, dur) { gsap.to(STATE, { mix: v, duration: dur == null ? .6 : dur, ease: 'power2.out', overwrite: 'auto', onUpdate: applyBlend }); $('#cb-blend').value = v * 100; }
+$('#cb-blend').addEventListener('input', function (e) { gsap.killTweensOf(STATE, 'mix'); STATE.mix = e.target.value / 100; applyBlend(); });
+function blendPreset(i) { setBlend([0, .5, 1][i]); }
+
+/* =====================================================================
+   HERO
+   ===================================================================== */
+(function () {
+  var h1 = $('#cb-hero-title'), data = JSON.parse(h1.getAttribute('data-split')), html = '';
+  data.forEach(function (line, li) {
+    line.forEach(function (w) { var g = w.charAt(0) === '*', t = g ? w.slice(1) : w; html += '<span style="overflow:hidden;display:inline-flex;vertical-align:top"><span class="reveal-word pb-2' + (g ? ' cb-gradient-text' : '') + '" style="display:inline-block">' + t + '</span></span>'; });
+    if (li < data.length - 1) html += '<span class="basis-full h-0 m-0 p-0 hidden md:block"></span>';
+  });
+  h1.innerHTML = html;
+  var go = function () { gsap.to($$('.reveal-word', h1), { y: '0%', duration: 1.4, stagger: .12, ease: 'power4.out', delay: .25 }); };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(go); else go();
+
+  $('#cb-ticker').innerHTML = (function () { var items = ['Geist 300', 'Inter 400', 'cyan-500', 'emerald-500', 'animationIn 0.8s', 'barCycle 6s', 'gradient ring 1px', 'WebGL flow field', 'shiny-cta', 'backdrop-blur-xl', 'iconify · solar + lucide', 'GSAP power4.out', '.reveal-word', 'marquee-rtl 40s', 'AAA 21:1']; var h = items.map(function (t) { return '<span class="px-8 whitespace-nowrap flex items-center gap-8">' + t + '<span class="w-1 h-1 rounded-full bg-cyan-400/60"></span></span>'; }).join(''); return h + h; })();
+
+  // contadores do hero
+  var counts = { tokens: COLORS.length, roles: TYPE.length, anims: ANIMS.length };
+  $$('[data-count-key]').forEach(function (el) { var o = { v: 0 }, to = counts[el.getAttribute('data-count-key')]; gsap.to(o, { v: to, duration: 2, delay: 1.4, ease: 'power3.out', onUpdate: function () { el.textContent = Math.round(o.v); } }); });
+  loopCount($('#cb-metric'), 384920.5, function (v) { return v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); });
+
+  // barras do cartão
+  $('#cb-bars').innerHTML = Array.apply(null, Array(14)).map(function (_, i) { return '<div class="flex-1 rounded-md bg-gradient-to-t ' + (i === 9 ? 'from-emerald-500 to-emerald-300' : 'from-cyan-600 to-emerald-400') + ' animate-bar-loop" style="height:' + (30 + (i * 53) % 70) + '%;animation-delay:' + i * 100 + 'ms"></div>'; }).join('');
+
+  // terminal
+  var lines = ['> connecting_webhooks...', '> sync ledger · 24 contas', '> blend: aura ⇄ ledger', '> status: ok 200 · 18ms'], term = $('#cb-term');
+  (function type(li, ci) { var l = lines[li]; term.textContent = l.slice(0, ci); if (ci < l.length) return setTimeout(function () { type(li, ci + 1); }, 30 + Math.random() * 25); setTimeout(function () { type((li + 1) % lines.length, 0); }, 1800); })(0, 0);
+
+  // linhas do esquema + pulsos
+  gsap.to($$('#cb-stack .schema-line'), { strokeDashoffset: 0, duration: 1.6, stagger: .15, ease: 'power2.out', delay: 1 });
+  var paths = $$('#cb-stack path.schema-line'), pulses = $$('#cb-stack .hp-pulse');
+  pulses.forEach(function (c, i) { var p = paths[i], L = p.getTotalLength(), o = { t: 0 }; gsap.to(o, { t: 1, duration: 2.4 + i * .4, repeat: -1, ease: 'none', delay: 1.6 + i * .3, onUpdate: function () { var pt = p.getPointAtLength(o.t * L); c.setAttribute('cx', pt.x); c.setAttribute('cy', pt.y); } }); });
+
+  // parallax de profundidade com o ponteiro
+  var layers = $$('[data-depth]', $('#cb-stack')).map(function (el) { var d = +el.getAttribute('data-depth'); return { qx: gsap.quickTo(el, 'x', { duration: .9, ease: 'power3.out' }), qy: gsap.quickTo(el, 'y', { duration: .9, ease: 'power3.out' }), d: d }; });
+  $('#hero').addEventListener('pointermove', function (e) { var nx = e.clientX / innerWidth - .5, ny = e.clientY / innerHeight - .5; layers.forEach(function (l) { l.qx(-nx * l.d); l.qy(-ny * l.d); }); });
+})();
+
+/* =====================================================================
+   INTERAÇÕES GLOBAIS
+   ===================================================================== */
+// spotlight
+document.addEventListener('pointermove', function (e) { var s = e.target.closest && e.target.closest('.cb-spot'); if (!s) return; var r = s.getBoundingClientRect(); s.style.setProperty('--mx', (e.clientX - r.left) + 'px'); s.style.setProperty('--my', (e.clientY - r.top) + 'px'); }, { passive: true });
+// tilt 3D
+$$('[data-tilt]').forEach(function (el) {
+  var k = el.id === 'cb-tilt' ? 9 : 14;
+  el.addEventListener('pointermove', function (e) { var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; gsap.to(el, { rotateX: -y * k, rotateY: x * k, transformPerspective: 900, duration: .4, ease: 'power2.out' }); });
+  el.addEventListener('pointerleave', function () { gsap.to(el, { rotateX: 0, rotateY: 0, duration: .8, ease: 'power3.out' }); });
+});
+// magnético
+$$('.cb-magnetic').forEach(function (el) {
+  el.addEventListener('pointermove', function (e) { var r = el.getBoundingClientRect(); gsap.to(el, { x: (e.clientX - r.left - r.width / 2) * .25, y: (e.clientY - r.top - r.height / 2) * .35, duration: .4, ease: 'power3.out' }); });
+  el.addEventListener('pointerleave', function () { gsap.to(el, { x: 0, y: 0, duration: .9, ease: 'elastic.out(1,.4)' }); });
+});
+// ripple
+document.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('[data-ripple]'); if (!b) return;
+  var host = b.querySelector(':scope > .relative') || b; if (getComputedStyle(host).position === 'static') host.style.position = 'relative'; host.style.overflow = 'hidden';
+  var r = host.getBoundingClientRect(), d = Math.max(r.width, r.height), s = document.createElement('span');
+  s.className = 'cb-ripple-dot'; s.style.cssText = 'width:' + d + 'px;height:' + d + 'px;left:' + (e.clientX - r.left - d / 2) + 'px;top:' + (e.clientY - r.top - d / 2) + 'px'; host.appendChild(s); setTimeout(function () { s.remove(); }, 750);
+});
+// segmentado
+function placeSeg(seg) { var th = $('.cb-seg-thumb', seg), on = $('.is-on', seg) || $$('button', seg)[0]; th.style.width = on.offsetWidth + 'px'; th.style.transform = 'translateX(' + on.offsetLeft + 'px)'; $$('button', seg).forEach(function (b) { b.classList.toggle('text-white', b === on); b.classList.toggle('text-neutral-400', b !== on); }); }
+$$('[data-seg]').forEach(function (seg) {
+  $$('button', seg).forEach(function (b, i) { b.addEventListener('click', function () { $$('button', seg).forEach(function (x) { x.classList.remove('is-on'); }); b.classList.add('is-on'); placeSeg(seg); var f = seg.getAttribute('data-onchange'); if (f && window[f]) window[f](i); }); });
+  if (!$('.is-on', seg)) $$('button', seg)[0].classList.add('is-on');
+});
+function placeAllSeg() { $$('[data-seg]').forEach(placeSeg); }
+window.addEventListener('resize', placeAllSeg); if (document.fonts) document.fonts.ready.then(placeAllSeg); setTimeout(placeAllSeg, 400);
+// demo de navegação com indicador deslizante
+$$('[data-navdemo]').forEach(function (nav) {
+  var ind = $('[data-ind]', nav), links = $$('a', nav), cur = links[0];
+  function go(a) { ind.style.left = a.offsetLeft + 'px'; ind.style.width = a.offsetWidth + 'px'; }
+  links.forEach(function (a) { a.addEventListener('mouseenter', function () { go(a); }); a.addEventListener('click', function (e) { e.preventDefault(); cur = a; links.forEach(function (x) { x.classList.toggle('text-white', x === a); }); go(a); }); });
+  nav.addEventListener('mouseleave', function () { go(cur); });
+  var init = function () { go(cur); }; init(); setTimeout(init, 400); if (document.fonts) document.fonts.ready.then(init);
+});
+// toggle
+(function () {
+  var t = $('#cb-toggle'), k = $('#cb-knob'), a = $('#tg-a'), b = $('#tg-b'), on = false;
+  t.addEventListener('click', function () { on = !on; t.setAttribute('aria-checked', on); k.style.transform = on ? 'translateX(24px)' : ''; t.style.borderColor = on ? 'rgba(16,185,129,.5)' : ''; a.className = a.className.replace(on ? 'text-white' : 'text-neutral-400', on ? 'text-neutral-400' : 'text-white'); b.className = b.className.replace(on ? 'text-neutral-400' : 'text-white', on ? 'text-white' : 'text-neutral-400'); });
+})();
+// botão loading → sucesso
+(function () {
+  var btn = $('#btn-load'), ic = $('#btn-load-ic'), tx = $('#btn-load-t'), busy = false;
+  btn.addEventListener('click', function () { if (busy) return; busy = true; ic.style.display = ''; tx.textContent = 'Processando…'; btn.classList.add('opacity-80');
+    setTimeout(function () { ic.setAttribute('icon', 'lucide:circle-check'); ic.classList.remove('cb-spin'); tx.textContent = 'Concluído'; toast('Transferência confirmada'); }, 1400);
+    setTimeout(function () { ic.style.display = 'none'; ic.setAttribute('icon', 'lucide:loader-circle'); ic.classList.add('cb-spin'); tx.textContent = 'Clique: loading → sucesso'; btn.classList.remove('opacity-80'); busy = false; }, 3000); });
+})();
+
+/* ---------- modal / drawer ---------- */
+function dialogPanel(live) {
+  return '<div class="relative rounded-3xl p-[1px] bg-gradient-to-b from-white/25 via-white/5 to-transparent shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)] w-full max-w-md"><div class="relative overflow-hidden rounded-3xl bg-[#0A0B0E]/95 backdrop-blur-xl p-7 border border-white/5">' +
+    '<div class="absolute -top-20 -right-16 w-56 h-56 rounded-full bg-cyan-500/15 blur-3xl"></div><div class="absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-emerald-500/15 blur-3xl"></div><div class="relative">' +
+    '<div class="flex items-start justify-between mb-6"><div class="w-12 h-12 rounded-full bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center"><iconify-icon icon="lucide:shield-check" width="22" class="text-cyan-300"></iconify-icon></div><button ' + (live ? 'data-close ' : '') + 'class="w-9 h-9 rounded-lg bg-white/5 hover:bg-white/10 border border-white/5 text-neutral-400 hover:text-white transition-colors flex items-center justify-center" aria-label="Fechar"><iconify-icon icon="lucide:x" width="16"></iconify-icon></button></div>' +
+    '<h4 ' + (live ? 'id="dlg-title" ' : '') + 'class="font-geist text-2xl font-semibold tracking-tight mb-2">Confirmar transferência</h4><p class="text-sm text-gray-400 font-light leading-relaxed mb-6">Enviar <span class="text-white font-medium tnum">R$ 1.250,00</span> para Conta Poupança. A operação é imediata e não pode ser desfeita.</p>' +
+    '<div class="relative mb-6"><input placeholder=" " value="Reserva de emergência" class="peer w-full bg-[#121317] border border-white/10 rounded-xl px-4 pt-6 pb-2 text-sm text-white outline-none focus:border-cyan-400/50 focus:shadow-[0_0_0_4px_rgba(34,211,238,0.08)]"><span class="pointer-events-none absolute left-4 top-4 -translate-y-2.5 scale-75 origin-left text-sm text-gray-500">Descrição</span></div>' +
+    '<div class="flex gap-3"><button ' + (live ? 'data-close ' : '') + 'data-ripple class="flex-1 py-3 rounded-full border border-white/10 hover:bg-white/5 text-sm font-medium transition-colors">Cancelar</button><button ' + (live ? 'data-close data-confirm ' : '') + 'data-ripple class="cb-sheen flex-1 py-3 rounded-full bg-white text-neutral-950 text-sm font-geist font-medium hover:bg-slate-200 transition-colors">Confirmar</button></div></div></div></div>';
+}
+$('#dialog-preview').innerHTML = dialogPanel(false); $('#dlg-slot').innerHTML = dialogPanel(true);
+var lastFocus = null, openEl = null;
+function openOverlay(id) {
+  var el = document.getElementById(id); if (!el) return; lastFocus = document.activeElement; openEl = el;
+  el.classList.add('is-on'); document.body.style.overflow = 'hidden'; requestAnimationFrame(function () { requestAnimationFrame(function () { el.classList.add('is-open'); var f = el.querySelector('button, input'); if (f) f.focus({ preventScroll: true }); }); });
+}
+function closeOverlay() { if (!openEl) return; var el = openEl; openEl = null; el.classList.remove('is-open'); document.body.style.overflow = ''; setTimeout(function () { el.classList.remove('is-on'); }, 450); if (lastFocus) lastFocus.focus({ preventScroll: true }); }
+document.addEventListener('click', function (e) {
+  var o = e.target.closest('[data-open]'); if (o) return openOverlay(o.getAttribute('data-open'));
+  var c = e.target.closest('[data-close]'); if (c) { if (c.hasAttribute('data-confirm')) toast('Transferência enviada'); closeOverlay(); }
+});
+document.addEventListener('keydown', function (e) {
+  if (!openEl) return; if (e.key === 'Escape') return closeOverlay();
+  if (e.key === 'Tab') { var f = $$('button, input, a[href]', openEl).filter(function (x) { return x.offsetParent !== null; }); if (!f.length) return; var a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); } }
+});
+
+/* ---------- copiar tokens ---------- */
+$('#cb-copy-tokens').addEventListener('click', function () {
+  var css = ':root {\n' + COLORS.map(function (c) { return '  --color-' + c.n.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/-$/, '') + ': ' + c.hex + ';'; }).join('\n') +
+    "\n  --font-display: 'Geist', 'Inter', ui-sans-serif, system-ui, sans-serif;\n  --font-body: 'Inter', ui-sans-serif, system-ui, sans-serif;\n  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;\n  --ease-out: cubic-bezier(0.25, 1, 0.5, 1);\n  --ease-ledger: cubic-bezier(0.33, 1, 0.68, 1);\n}";
+  copy(css, COLORS.length + ' tokens copiados como CSS');
+});
+
+/* =====================================================================
+   SCROLL: progresso, scroll-spy, trilho, opacidade do canvas, ScrollTrigger
+   ===================================================================== */
+(function () {
+  var ids = ['hero', 'tipografia', 'cores', 'componentes', 'icones', 'animacoes'];
+  var links = $$('#cb-links a'), rail = $$('#cb-rail a'), ind = $('#cb-navind'), prog = $('#cb-progress'), canvas = $('#bg-canvas'), ticking = false, cur = '';
+  ind.style.bottom = '-14px';
+  function place(a) { if (!a) { ind.style.opacity = 0; return; } ind.style.opacity = 1; ind.style.left = a.offsetLeft + 'px'; ind.style.width = a.offsetWidth + 'px'; }
+  function update() {
+    ticking = false; var y = scrollY, max = document.documentElement.scrollHeight - innerHeight, vh = innerHeight;
+    prog.style.transform = 'scaleX(' + (max > 0 ? y / max : 0) + ')'; STATE.scroll = y / vh;
+    canvas.style.opacity = (1 - Math.min(y / (vh * .9), 1) * .62).toFixed(3);
+    var id = ids[0]; ids.forEach(function (s) { var el = document.getElementById(s); if (el && el.getBoundingClientRect().top <= vh * .4) id = s; });
+    if (id !== cur) { cur = id; var idx = ids.indexOf(id); links.forEach(function (a) { var on = a.getAttribute('href') === '#' + id; a.classList.toggle('text-white', on); if (on) { a.setAttribute('aria-current', 'page'); place(a); } else a.removeAttribute('aria-current'); }); if (id === 'hero') place(null); rail.forEach(function (a, i) { a.classList.toggle('on', i === idx); }); }
+  }
+  addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(update); } }, { passive: true }); addEventListener('resize', function () { cur = ''; update(); }); update();
+})();
+
+// feature cards: entrada + parallax; stat floats; contadores; barras; fills
+gsap.fromTo($$('.feature-card'), { opacity: 0, y: 80, rotateY: 6 }, { opacity: 1, y: 0, rotateY: 0, duration: 1.1, stagger: .12, ease: 'power3.out', scrollTrigger: { trigger: '#feature-grid', start: 'top 82%', once: true } });
+if (!reduced) $$('.parallax-element').forEach(function (el) { var s = parseFloat(el.getAttribute('data-speed')) || .1; gsap.to(el, { yPercent: -s * 70, ease: 'none', scrollTrigger: { trigger: '#feature-grid', start: 'top bottom', end: 'bottom top', scrub: .6 } }); });
+$$('.stat-card').filter(function (c) { return !c.closest('.anim-card'); }).forEach(function (c, i) { if (!reduced) gsap.to(c, { y: i % 2 === 0 ? -10 : -18, repeat: -1, yoyo: true, duration: 2.8 + i * .2, ease: 'sine.inOut' }); });
+$$('[data-bars]').forEach(function (el) { el.innerHTML = BAR(+el.getAttribute('data-bars')).replace(/w-3 /g, 'flex-1 '); });
+$$('[data-countup]').forEach(function (el) { var to = parseFloat(el.getAttribute('data-countup')), dec = +el.getAttribute('data-dec') || 0, o = { v: 0 }; ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: function () { gsap.to(o, { v: to, duration: 2, ease: 'power4.out', onUpdate: function () { el.textContent = o.v.toFixed(dec).replace('.', ','); } }); } }); });
+$$('.signal-bar').forEach(function (s) { var f = $('.bar-fill', s); ScrollTrigger.create({ trigger: s, start: 'top 95%', once: true, onEnter: function () { gsap.fromTo(f, { scaleX: 0, transformOrigin: 'left center' }, { scaleX: 1, duration: 1.2, ease: 'power3.out' }); } }); });
+$$('[data-bg]').forEach(fillBg);
+// rodapé: wordmark respira
+gsap.to('footer .cb-gradient-text', { backgroundPosition: '200% center', duration: 12, repeat: -1, ease: 'none' });
+
+if (window.initInViewAnimations) initInViewAnimations();
+window.addEventListener('load', function () { ScrollTrigger.refresh(); placeAllSeg(); });
+</script>
+</body>
+</html>

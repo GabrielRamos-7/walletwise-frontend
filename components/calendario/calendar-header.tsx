@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CalendarDaysIcon } from "lucide-react";
+import { CalendarDaysIcon, ChevronLeft, ChevronRight } from "lucide-react";
 import { FetchingBadge } from "@/components/fetching-badge";
 import { monthTitle, shiftMonth } from "@/lib/calendar";
 import { toMonthKey } from "@/lib/format";
@@ -11,9 +11,6 @@ const MONTHS = Array.from({ length: 12 }, (_, index) =>
     .toLocaleDateString("pt-BR", { month: "short" })
     .replace(".", ""),
 );
-
-const STEP =
-  "flex h-8 cursor-pointer items-center justify-center rounded-[9px] text-[13px] font-bold text-ww-text-2 hover:bg-ww-subtle hover:text-ww-text";
 
 /** "{Mês} {ano}", the ‹ Hoje › stepper and the "Mês e ano" jump picker. */
 export function CalendarHeader({
@@ -38,35 +35,35 @@ export function CalendarHeader({
     onPickerOpenChange(!pickerOpen);
   }
 
+  const [yearText, monthName] = (() => {
+    const title = monthTitle(month);
+    const index = title.lastIndexOf(" ");
+    return [title.slice(index + 1), title.slice(0, index)];
+  })();
+
   return (
     <div className="flex flex-wrap items-center gap-3.5">
-      <h1 className="text-[32px] font-extrabold tracking-[-0.025em]">
-        {monthTitle(month)}
+      <h1 className="font-geist text-[38px] leading-none font-light tracking-tight max-[767px]:text-[30px]">
+        {monthName} <span className="cb-gradient-text">{yearText}</span>
       </h1>
 
-      <div className="flex items-center gap-1 rounded-[12px] border border-ww-border bg-ww-card p-1">
+      <div className="stepper">
         <button
           type="button"
           aria-label="Mês anterior"
           onClick={() => onNavigate(shiftMonth(month, -1))}
-          className={`${STEP} w-8`}
         >
-          ‹
+          <ChevronLeft size={16} aria-hidden />
         </button>
-        <button
-          type="button"
-          onClick={() => onNavigate(currentMonth)}
-          className={`${STEP} px-3`}
-        >
+        <button type="button" onClick={() => onNavigate(currentMonth)}>
           Hoje
         </button>
         <button
           type="button"
           aria-label="Próximo mês"
           onClick={() => onNavigate(shiftMonth(month, 1))}
-          className={`${STEP} w-8`}
         >
-          ›
+          <ChevronRight size={16} aria-hidden />
         </button>
       </div>
 
@@ -76,42 +73,33 @@ export function CalendarHeader({
           aria-haspopup="dialog"
           aria-expanded={pickerOpen}
           onClick={togglePicker}
-          className={`flex h-[42px] cursor-pointer items-center gap-2 rounded-[12px] border bg-ww-card px-3.5 text-[13px] font-bold text-ww-text ${
-            pickerOpen
-              ? "border-ww-accent"
-              : "border-ww-border hover:border-ww-border-hover"
-          }`}
+          className="ghostbtn"
         >
-          <CalendarDaysIcon className="size-4 text-ww-accent-ink" />
+          <CalendarDaysIcon size={16} aria-hidden className="cb-acc" />
           Mês e ano
         </button>
 
         {pickerOpen && (
-          <div
-            role="dialog"
-            aria-label="Escolher mês e ano"
-            className="absolute top-[calc(100%+6px)] left-0 z-30 flex w-[260px] animate-ww-rise flex-col gap-3 rounded-[14px] border border-ww-border bg-ww-card p-3.5"
-            style={{ boxShadow: "0 18px 40px var(--ww-shadow)" }}
-          >
-            <div className="flex items-center justify-between">
+          <div role="dialog" aria-label="Escolher mês e ano" className="mpick">
+            <div className="mb-3 flex items-center justify-between">
               <button
                 type="button"
                 aria-label="Ano anterior"
                 onClick={() => setPickerYear((year) => year - 1)}
-                className="size-7 cursor-pointer rounded-lg text-[14px] font-bold text-ww-text-2 hover:bg-ww-subtle"
+                className="icon-btn"
               >
-                ‹
+                <ChevronLeft size={15} aria-hidden />
               </button>
-              <span className="text-[13px] font-extrabold tabular-nums">
+              <span className="font-geist tnum text-sm font-semibold">
                 {pickerYear}
               </span>
               <button
                 type="button"
                 aria-label="Próximo ano"
                 onClick={() => setPickerYear((year) => year + 1)}
-                className="size-7 cursor-pointer rounded-lg text-[14px] font-bold text-ww-text-2 hover:bg-ww-subtle"
+                className="icon-btn"
               >
-                ›
+                <ChevronRight size={15} aria-hidden />
               </button>
             </div>
 
@@ -130,13 +118,7 @@ export function CalendarHeader({
                       onPickerOpenChange(false);
                       onNavigate(key);
                     }}
-                    className={`h-9 cursor-pointer rounded-lg text-[12px] capitalize ${
-                      selected
-                        ? "bg-ww-accent font-extrabold text-ww-on-accent"
-                        : current
-                          ? "bg-ww-subtle font-semibold text-ww-text"
-                          : "font-semibold text-ww-text-2 hover:bg-ww-subtle"
-                    }`}
+                    className={`m ${selected ? "sel" : current ? "cur" : ""}`}
                   >
                     {label}
                   </button>
@@ -148,6 +130,28 @@ export function CalendarHeader({
       </div>
 
       {pending && <FetchingBadge />}
+
+      <div className="ml-auto flex flex-wrap items-center gap-x-5 gap-y-2 max-[900px]:ml-0">
+        <span className="legend-i">
+          <i className="dot" style={{ background: "var(--acc)" }} />
+          Depósito
+        </span>
+        <span className="legend-i">
+          <i className="dot" style={{ background: "var(--ink-4)" }} />
+          Despesa
+        </span>
+        <span className="legend-i">
+          <i className="dot" style={{ background: "var(--ww-e-blue)" }} />
+          Evento
+        </span>
+        <span className="legend-i">
+          <i
+            className="dot"
+            style={{ boxShadow: "inset 0 0 0 1.5px var(--ww-c6)" }}
+          />
+          Meta (prazo)
+        </span>
+      </div>
     </div>
   );
 }

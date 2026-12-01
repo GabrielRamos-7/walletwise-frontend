@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ModalHeader, ModalShell } from "@/components/ui/modal-shell";
 import { toast } from "@/components/ui/toast";
 import { accountTypeLabels } from "@/lib/labels";
 
@@ -111,154 +112,115 @@ export function AccountFormModal({
     }
   }
 
-  const fieldClass =
-    "w-full box-border rounded-[12px] border border-ww-border bg-ww-subtle px-[14px] py-3 text-[14px] text-ww-text focus:border-ww-accent focus:outline-none";
-  const labelClass = "text-[12px] font-semibold text-ww-text-2";
-
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-40 flex items-center justify-center p-6"
-      style={{ background: "var(--ww-shadow)" }}
-    >
-      <div
-        role="dialog"
-        aria-label={isEdit ? "Editar conta" : "Nova conta"}
-        onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[88vh] w-full max-w-[420px] flex-col gap-5 overflow-y-auto rounded-2xl border border-ww-border bg-ww-card p-[26px]"
-        style={{ boxShadow: "0 24px 60px var(--ww-shadow)" }}
-      >
-        <div className="flex items-center justify-between">
-          <div className="text-[18px] font-extrabold text-ww-text">
-            {isEdit ? "Editar conta" : "Nova conta"}
-          </div>
-          <button
-            type="button"
-            aria-label="Fechar"
-            onClick={onClose}
-            className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-[15px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
-          >
-            ✕
-          </button>
-        </div>
+    <ModalShell onClose={onClose} label={isEdit ? "Editar conta" : "Nova conta"}>
+      <ModalHeader
+        eyebrow={isEdit ? "Editar conta" : "Nova conta"}
+        title={isEdit ? account.name : "Adicionar conta"}
+        onClose={onClose}
+      />
 
-        {firstAccount && (
-          <p className="rounded-[10px] bg-ww-subtle p-3 text-[12px] leading-[1.5] text-ww-muted">
-            Pode ser uma conta bancária, um cartão, uma carteira em dinheiro ou
-            simplesmente seus gastos gerais.
-          </p>
-        )}
+      {firstAccount && (
+        <p className="rounded-[12px] border border-white/10 bg-white/[0.04] p-3 text-[12px] leading-[1.5] text-gray-400">
+          Pode ser uma conta bancária, um cartão, uma carteira em dinheiro ou
+          simplesmente seus gastos gerais.
+        </p>
+      )}
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="acc-name" className={labelClass}>
-            Nome
-          </label>
-          <input
-            id="acc-name"
-            type="text"
-            placeholder="Ex: Gastos gerais"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            className={fieldClass}
-          />
-        </div>
+      <div className="flex flex-col gap-1.5">
+        <label htmlFor="acc-name" className="lbl">
+          Nome da conta
+        </label>
+        <input
+          id="acc-name"
+          type="text"
+          placeholder="Ex.: Conta Nubank"
+          autoComplete="off"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          className="f-input"
+        />
+      </div>
 
-        <div className="flex flex-col gap-1.5">
-          <span className={labelClass}>Tipo</span>
-          <div className="flex flex-wrap gap-1.5 rounded-[12px] border border-ww-border bg-ww-subtle p-1">
-            {TYPES.map((option) => (
-              <button
-                key={option}
-                type="button"
-                aria-pressed={option === type}
-                onClick={() => setType(option)}
-                className={`h-[34px] flex-1 cursor-pointer rounded-[9px] px-2 text-[12px] font-bold whitespace-nowrap ${
-                  option === type
-                    ? "bg-ww-accent text-ww-on-accent"
-                    : "bg-transparent text-ww-muted"
-                }`}
-              >
-                {TYPE_LABELS[option]}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3.5">
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="acc-inst" className={labelClass}>
-              Instituição
-            </label>
-            <select
-              id="acc-inst"
-              value={institution}
-              onChange={(event) => setInstitution(event.target.value)}
-              className={fieldClass}
+      <div className="flex flex-col gap-1.5">
+        <span className="lbl">Tipo</span>
+        <div className="seg !flex flex-wrap">
+          {TYPES.map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={option === type}
+              onClick={() => setType(option)}
             >
-              <option value="">Nenhuma</option>
-              {INSTITUTIONS.map((option) => (
-                <option key={option} value={option}>
-                  {option}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <label htmlFor="acc-balance" className={labelClass}>
-              {isEdit ? "Saldo" : "Saldo inicial"}
-            </label>
-            <div className="relative">
-              <span className="absolute top-1/2 left-[14px] -translate-y-1/2 text-[14px] text-ww-muted">
-                R$
-              </span>
-              <input
-                id="acc-balance"
-                type="text"
-                inputMode="decimal"
-                placeholder="0,00"
-                value={balance}
-                onChange={(event) =>
-                  setBalance(event.target.value.replace(/[^0-9,.]/g, ""))
-                }
-                className={`${fieldClass} pl-10 tabular-nums`}
-              />
-            </div>
-          </div>
-        </div>
-
-        {error && (
-          <p role="alert" className="text-[13px] text-ww-neg">
-            {error}
-          </p>
-        )}
-
-        <div className="mt-1.5 flex gap-2.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 cursor-pointer rounded-[12px] border border-ww-border bg-transparent p-[13px] text-[14px] font-bold text-ww-text-2 hover:border-ww-border-hover"
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            disabled={!canSubmit || submitting}
-            onClick={submit}
-            className={
-              canSubmit && !submitting
-                ? "flex-1 cursor-pointer rounded-[12px] bg-ww-accent p-[13px] text-[14px] font-extrabold text-ww-on-accent"
-                : "flex-1 cursor-not-allowed rounded-[12px] bg-ww-subtle p-[13px] text-[14px] font-extrabold text-ww-disabled"
-            }
-          >
-            {submitting
-              ? "Salvando..."
-              : isEdit
-                ? "Salvar alterações"
-                : "Criar conta"}
-          </button>
+              {TYPE_LABELS[option]}
+            </button>
+          ))}
         </div>
       </div>
-    </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="acc-inst" className="lbl">
+            Instituição
+          </label>
+          <select
+            id="acc-inst"
+            value={institution}
+            onChange={(event) => setInstitution(event.target.value)}
+            className="f-input"
+          >
+            <option value="">Nenhuma</option>
+            {INSTITUTIONS.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor="acc-balance" className="lbl">
+            {isEdit ? "Saldo (R$)" : "Saldo inicial (R$)"}
+          </label>
+          <input
+            id="acc-balance"
+            type="text"
+            inputMode="decimal"
+            placeholder="0,00"
+            autoComplete="off"
+            value={balance}
+            onChange={(event) =>
+              setBalance(event.target.value.replace(/[^0-9,.]/g, ""))
+            }
+            className="f-input tnum"
+          />
+        </div>
+      </div>
+
+      {error && (
+        <p role="alert" className="text-[12px] text-rose-400">
+          {error}
+        </p>
+      )}
+
+      <div className="flex gap-3 pt-1">
+        <button type="button" onClick={onClose} className="btn-ghost flex-1">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          disabled={!canSubmit || submitting}
+          onClick={submit}
+          data-ripple
+          className="btn-primary flex-1 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {submitting
+            ? "Salvando..."
+            : isEdit
+              ? "Salvar alterações"
+              : "Salvar conta"}
+        </button>
+      </div>
+    </ModalShell>
   );
 }

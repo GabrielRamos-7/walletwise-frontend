@@ -3,6 +3,8 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SingleDateCalendar } from "./calendar";
+import { ChevronDown } from "lucide-react";
+import { ModalHeader, ModalShell } from "@/components/ui/modal-shell";
 import { toast } from "@/components/ui/toast";
 import type { AccountSummary, TransactionRow } from "@/lib/api/transactions";
 import { formatDate, toIsoDate } from "@/lib/format";
@@ -221,9 +223,8 @@ export function TransactionFormModal({
     }
   }
 
-  const fieldClass =
-    "w-full box-border rounded-[12px] border border-ww-border bg-ww-subtle px-[14px] py-3 text-[14px] text-ww-text focus:border-ww-accent focus:outline-none";
-  const labelClass = "text-[12px] font-semibold text-ww-text-2";
+  const fieldClass = "f-input";
+  const labelClass = "lbl";
 
   /**
    * One trigger and popover for both "Data" and "Data de pagamento": only one
@@ -238,12 +239,10 @@ export function TransactionFormModal({
         aria-haspopup="dialog"
         aria-expanded={calOpen}
         onClick={toggleCalendar}
-        className="box-border flex h-11 w-full cursor-pointer items-center justify-between rounded-[12px] border border-ww-border bg-ww-subtle px-[14px] text-left text-[14px] font-semibold text-ww-text"
+        className="f-input flex items-center justify-between text-left"
       >
         <span>{date ? formatDate(date) : "Selecionar data"}</span>
-        <span aria-hidden className="text-[12px] text-ww-muted">
-          ▾
-        </span>
+        <ChevronDown size={15} aria-hidden className="text-gray-500" />
       </button>
       {calOpen && (
         <SingleDateCalendar
@@ -260,31 +259,16 @@ export function TransactionFormModal({
   );
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-40 flex items-center justify-center p-6"
-      style={{ background: "var(--ww-shadow)" }}
+    <ModalShell
+      onClose={onClose}
+      label={isEdit ? "Editar transação" : "Nova transação"}
+      maxWidth={500}
     >
-      <div
-        role="dialog"
-        aria-label={isEdit ? "Editar transação" : "Nova transação"}
-        onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[88vh] w-full max-w-[420px] flex-col gap-5 overflow-y-auto rounded-2xl border border-ww-border bg-ww-card p-[26px]"
-        style={{ boxShadow: "0 24px 60px var(--ww-shadow)" }}
-      >
-        <div className="flex items-center justify-between">
-          <div className="text-[18px] font-extrabold text-ww-text">
-            {isEdit ? "Editar transação" : "Nova transação"}
-          </div>
-          <button
-            type="button"
-            aria-label="Fechar"
-            onClick={onClose}
-            className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-[15px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
-          >
-            ✕
-          </button>
-        </div>
+      <ModalHeader
+        eyebrow={isEdit ? "Editar lançamento" : "Lançamento"}
+        title={isEdit ? "Editar transação" : "Nova transação"}
+        onClose={onClose}
+      />
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="ntx-desc" className={labelClass}>
@@ -302,7 +286,7 @@ export function TransactionFormModal({
 
         <div className="flex flex-col gap-1.5">
           <span className={labelClass}>Tipo</span>
-          <div className="flex flex-wrap gap-1.5 rounded-[12px] border border-ww-border bg-ww-subtle p-1">
+          <div className="seg !flex flex-wrap">
             {TRANSACTION_TYPES.map((option) => {
               // A transfer needs somewhere to send the money to.
               const unavailable =
@@ -320,13 +304,7 @@ export function TransactionFormModal({
                       : undefined
                   }
                   onClick={() => setType(option)}
-                  className={`h-[34px] flex-1 rounded-[9px] px-2 text-[12px] font-bold whitespace-nowrap ${
-                    option === type
-                      ? "cursor-pointer bg-ww-accent text-ww-on-accent"
-                      : unavailable
-                        ? "cursor-not-allowed bg-transparent text-ww-disabled"
-                        : "cursor-pointer bg-transparent text-ww-muted"
-                  }`}
+                  className="disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {transactionTypeLabels[option]}
                 </button>
@@ -336,13 +314,13 @@ export function TransactionFormModal({
         </div>
 
         {recurrentType !== undefined && (
-          <div className="flex flex-col gap-3.5 rounded-[14px] border border-ww-border p-4">
-            <label className="flex cursor-pointer items-center gap-2.5 text-[14px] font-bold text-ww-text">
+          <div className="flex flex-col gap-3 rounded-[14px] border border-white/[0.07] bg-white/[0.02] p-4">
+            <label className="flex cursor-pointer items-center gap-2.5 text-[14px] font-bold">
               <input
                 type="checkbox"
                 checked={isRecurrent}
                 onChange={(event) => toggleRecurrent(event.target.checked)}
-                className="size-4.5 cursor-pointer accent-ww-accent"
+                className="cb-check"
               />
               Transação recorrente
             </label>
@@ -356,24 +334,19 @@ export function TransactionFormModal({
 
                 <div className="flex flex-col gap-1.5">
                   <span className={labelClass}>Frequência</span>
-                  <div className="flex gap-1.5 rounded-[12px] border border-ww-border bg-ww-subtle p-1">
+                  <div className="seg">
                     {RECURRENCE_FREQUENCIES.map((option) => (
                       <button
                         key={option}
                         type="button"
                         aria-pressed={option === frequency}
                         onClick={() => setFrequency(option)}
-                        className={`h-[34px] flex-1 cursor-pointer rounded-[9px] px-2 text-[12px] font-bold ${
-                          option === frequency
-                            ? "bg-ww-accent text-ww-on-accent"
-                            : "bg-transparent text-ww-muted"
-                        }`}
                       >
                         {recurrenceFrequencyLabels[option]}
                       </button>
                     ))}
                   </div>
-                  <p className="text-[12px] text-ww-muted">
+                  <p className="text-[12px] text-gray-400">
                     {recurrenceHint(date, frequency)}
                   </p>
                 </div>
@@ -421,7 +394,7 @@ export function TransactionFormModal({
           </div>
         )}
 
-        <div className={isTransfer ? "" : "grid grid-cols-2 gap-3.5"}>
+        <div className={isTransfer ? "" : "grid grid-cols-2 gap-4 max-[520px]:grid-cols-1"}>
           {/* A transfer is its own category, so there is nothing to choose. */}
           {!isTransfer && (
             <div className="flex flex-col gap-1.5">
@@ -465,13 +438,13 @@ export function TransactionFormModal({
           </div>
         </div>
 
-        <div className={recurring ? "" : "grid grid-cols-2 gap-3.5"}>
+        <div className={recurring ? "" : "grid grid-cols-2 gap-4 max-[520px]:grid-cols-1"}>
           <div className="flex flex-col gap-1.5">
             <label htmlFor="ntx-val" className={labelClass}>
               Valor
             </label>
             <div className="relative">
-              <span className="absolute top-1/2 left-[14px] -translate-y-1/2 text-[14px] text-ww-muted">
+              <span className="pointer-events-none absolute top-1/2 left-[14px] -translate-y-1/2 text-[14px] text-gray-500">
                 R$
               </span>
               <input
@@ -483,7 +456,7 @@ export function TransactionFormModal({
                 onChange={(event) =>
                   setAmount(event.target.value.replace(/[^0-9,.]/g, ""))
                 }
-                className={`${fieldClass} pl-10 tabular-nums`}
+                className={`${fieldClass} tnum !pl-10`}
               />
             </div>
           </div>
@@ -497,37 +470,29 @@ export function TransactionFormModal({
         </div>
 
         {error && (
-          <p role="alert" className="text-[13px] text-ww-neg">
+          <p role="alert" className="text-[12px] text-rose-400">
             {error}
           </p>
         )}
 
-        <div className="mt-1.5 flex gap-2.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 cursor-pointer rounded-[12px] border border-ww-border bg-transparent p-[13px] text-[14px] font-bold text-ww-text-2 hover:border-ww-border-hover"
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            disabled={!canSubmit || submitting}
-            onClick={submit}
-            className={
-              canSubmit && !submitting
-                ? "flex-1 cursor-pointer rounded-[12px] bg-ww-accent p-[13px] text-[14px] font-extrabold text-ww-on-accent"
-                : "flex-1 cursor-not-allowed rounded-[12px] bg-ww-subtle p-[13px] text-[14px] font-extrabold text-ww-disabled"
-            }
-          >
-            {submitting
-              ? "Salvando..."
-              : isEdit
-                ? "Salvar alterações"
-                : "Adicionar transação"}
-          </button>
-        </div>
+      <div className="flex gap-3 pt-1">
+        <button type="button" onClick={onClose} className="btn-ghost flex-1">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          disabled={!canSubmit || submitting}
+          onClick={submit}
+          data-ripple
+          className="btn-primary flex-1 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {submitting
+            ? "Salvando..."
+            : isEdit
+              ? "Salvar alterações"
+              : "Adicionar transação"}
+        </button>
       </div>
-    </div>
+    </ModalShell>
   );
 }

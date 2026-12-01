@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { X } from "lucide-react";
 
 /**
- * The right-anchored panel both drawers share. It is `position: fixed`, so it
- * escapes the page grid and inherits `data-theme` from the root rather than
- * from any ancestor — which is what keeps the theme switch working while it is
- * open.
+ * The right-anchored panel both drawers share, styled by the design's `.drawer`
+ * and `.drawer-scrim`. It is `position: fixed`, so it escapes the page grid and
+ * inherits `data-theme` from the root rather than from any ancestor, which is
+ * what keeps the theme switch working while it is open. Mounted closed and
+ * opened a frame later so the slide-in transition has something to run from.
  */
 export function DrawerShell({
   label,
@@ -17,6 +19,8 @@ export function DrawerShell({
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  const [open, setOpen] = useState(false);
+
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") onClose();
@@ -26,36 +30,40 @@ export function DrawerShell({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  useEffect(() => {
+    const frame = requestAnimationFrame(() =>
+      requestAnimationFrame(() => setOpen(true)),
+    );
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   return (
     <>
       <div
         aria-hidden
         onClick={onClose}
-        className="fixed inset-0 z-40"
-        style={{ background: "var(--ww-shadow)" }}
+        className={`drawer-scrim ${open ? "on" : ""}`}
       />
 
       <aside
         role="dialog"
+        aria-modal="true"
         aria-label={label}
-        className="ww-slide fixed top-0 right-0 z-50 flex h-full w-[432px] flex-col gap-5 overflow-y-auto border-l border-ww-border bg-ww-bg px-6 pt-[26px] pb-11 max-[560px]:w-full max-[560px]:border-l-0"
-        style={{ boxShadow: "-22px 0 60px var(--ww-shadow)" }}
+        className={`drawer ${open ? "on" : ""}`}
       >
         <div className="flex items-center justify-between">
-          <span className="text-[11px] font-bold tracking-[0.1em] text-ww-muted uppercase">
-            {label}
-          </span>
+          <span className="h-eyebrow">{label}</span>
           <button
             type="button"
             aria-label="Fechar"
             onClick={onClose}
-            className="flex size-[30px] cursor-pointer items-center justify-center rounded-lg text-[15px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
+            className="icon-btn"
           >
-            ✕
+            <X size={16} aria-hidden />
           </button>
         </div>
 
-        {children}
+        <div className="flex flex-col gap-5">{children}</div>
       </aside>
     </>
   );

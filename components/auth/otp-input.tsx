@@ -70,7 +70,7 @@ export function OtpInput({
       role="group"
       aria-label="Código de 6 dígitos"
       aria-describedby={describedBy}
-      className="grid grid-cols-6 gap-[10px]"
+      className={`otp ${invalid ? "bad" : ""}`}
     >
       {value.map((digit, i) => (
         <input
@@ -114,9 +114,7 @@ export function OtpInput({
               focusDigit(i + 1);
             }
           }}
-          className={`h-[60px] w-full min-w-0 rounded-[12px] border bg-ww-surface p-0 text-center text-[22px] font-extrabold tabular-nums text-ww-text focus:border-ww-accent focus:outline-none disabled:opacity-60 ${
-            invalid ? "border-red-400" : digit ? "border-ww-border-hover" : "border-ww-border"
-          }`}
+          className={digit ? "filled" : ""}
         />
       ))}
     </div>

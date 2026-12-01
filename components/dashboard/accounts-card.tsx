@@ -78,13 +78,13 @@ export function AccountsCard({
   }
 
   return (
-    <section className="flex flex-col rounded-2xl border border-ww-border bg-ww-card">
+    <section className="card">
       <header className="flex items-center justify-between px-5 pt-[18px] pb-3">
         <div className="flex items-center gap-2">
-          <h2 className="text-[13px] font-extrabold text-ww-text">Contas</h2>
+          <h2 className="font-geist text-[14px] font-semibold">Contas</h2>
           <HelpTooltip text={ACCOUNT_HELP} />
         </div>
-        <span className="text-[12px] text-ww-muted-2">
+        <span className="text-[12px] text-gray-500">
           {accounts.length} {accounts.length === 1 ? "conta" : "contas"}{" "}
           {accounts.length === 1 ? "conectada" : "conectadas"}
         </span>
@@ -98,10 +98,7 @@ export function AccountsCard({
           return (
             <li
               key={account.id}
-              className="grid grid-cols-[34px_1fr_auto_auto] items-center gap-3.5 border-b border-ww-row-border pr-5 pl-[14px] last:border-b-0 hover:bg-ww-row-hover"
-              style={{
-                borderLeft: `3px solid ${selected ? "var(--ww-accent)" : "transparent"}`,
-              }}
+              className={`acc-row pr-3 pl-[14px] ${selected ? "sel" : ""}`}
             >
               {/* The row itself is the filter toggle: clicking the selected
                   account again clears the scope back to every account. */}
@@ -111,29 +108,32 @@ export function AccountsCard({
                 onClick={() =>
                   update({ accountId: selected ? null : account.id })
                 }
-                className="col-span-3 grid cursor-pointer grid-cols-subgrid items-center py-3.5 text-left"
+                className="grid min-w-0 cursor-pointer grid-cols-[34px_1fr_auto] items-center gap-3.5 py-3.5 text-left"
               >
                 <span
                   aria-hidden
-                  className="flex size-[34px] items-center justify-center rounded-[10px] text-[12px] font-extrabold text-ww-on-accent"
-                  style={{ background: tint(account.id) }}
+                  className="flex size-[34px] items-center justify-center rounded-[10px] text-[12px] font-extrabold text-[#00110d] transition-transform duration-500 hover:scale-110"
+                  style={{
+                    background: tint(account.id),
+                    boxShadow: `0 0 18px -4px ${tint(account.id)}`,
+                  }}
                 >
                   {initials(account.name)}
                 </span>
 
                 <span className="flex min-w-0 flex-col gap-0.5">
-                  <span className="truncate text-[14px] font-bold text-ww-text">
+                  <span className="truncate text-[14px] font-bold">
                     {account.name}
                   </span>
-                  <span className="truncate text-[11px] text-ww-muted-2">
+                  <span className="truncate text-[11px] text-gray-500">
                     {accountTypeLabels[account.type] ?? account.type}
                     {account.institution ? ` · ${account.institution}` : ""}
                   </span>
                 </span>
 
                 <span
-                  className={`text-[17px] font-extrabold tabular-nums ${
-                    balance < 0 ? "text-ww-neg" : "text-ww-text"
+                  className={`font-geist tnum text-[17px] font-semibold ${
+                    balance < 0 ? "text-rose-400" : ""
                   }`}
                 >
                   {balance < 0 ? "− " : ""}
@@ -141,13 +141,13 @@ export function AccountsCard({
                 </span>
               </button>
 
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-1">
                 <button
                   type="button"
                   aria-label={`Editar ${account.name}`}
                   title="Editar"
                   onClick={() => setEditing(account)}
-                  className="flex size-[30px] cursor-pointer items-center justify-center rounded-lg text-ww-muted-2 hover:bg-ww-subtle hover:text-ww-text"
+                  className="icon-btn"
                 >
                   <PencilIcon className="size-[14px]" aria-hidden />
                 </button>
@@ -157,7 +157,7 @@ export function AccountsCard({
                   aria-label={`Excluir ${account.name}`}
                   title="Excluir"
                   onClick={() => setPendingDelete(account)}
-                  className="flex size-[30px] cursor-pointer items-center justify-center rounded-lg text-ww-muted-2 hover:bg-ww-subtle hover:text-ww-danger"
+                  className="icon-btn danger"
                 >
                   <Trash2Icon className="size-[14px]" aria-hidden />
                 </button>

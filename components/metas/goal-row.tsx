@@ -55,27 +55,22 @@ export function GoalRow({
     /* The row opens the drawer and also carries its own actions, so the
        clickable area is a button spanning the content columns rather than the
        whole row - a button cannot contain the edit and delete buttons. */
-    <li
-      className="grid grid-cols-[34px_1fr_180px_auto] items-center gap-4 border-b border-ww-row-border px-[22px] py-[18px] last:border-b-0 hover:bg-ww-row-hover max-[767px]:grid-cols-[34px_1fr_auto]"
-      style={{
-        borderLeft: `3px solid ${selected ? "var(--ww-accent)" : "transparent"}`,
-      }}
-    >
+    <li className={`grow ${selected ? "sel" : ""}`}>
       <button
         type="button"
         onClick={onSelect}
         aria-pressed={selected}
-        className="col-span-3 grid cursor-pointer grid-cols-subgrid items-center gap-4 text-left max-[767px]:col-span-2"
+        className="open"
       >
-        <GoalIconTile icon={goal.icon} color={goal.color} />
+        <GoalIconTile icon={goal.icon} color={goal.color} size={40} />
 
         <span className="flex min-w-0 flex-col gap-1.5">
-          <span className="truncate text-[14px] font-extrabold text-ww-text">
+          <span className="truncate text-[14px] font-extrabold">
             {goal.name}
           </span>
           {/* Every status renders neutral by design - the colour on this row
               belongs to the goal, and must not double as a verdict. */}
-          <span className="text-[12px] font-semibold text-ww-muted">
+          <span className="text-[12px] font-semibold text-gray-400">
             {statusLabels[derived.kind]}
           </span>
           <GoalProgress
@@ -85,26 +80,26 @@ export function GoalRow({
           />
         </span>
 
-        <span className="flex flex-col items-end gap-1 max-[767px]:col-span-2 max-[767px]:items-start">
-          <span className="text-[15px] font-extrabold tabular-nums">
+        <span className="amt flex flex-col items-end gap-1">
+          <span className="tnum text-[15px] font-extrabold">
             {formatBRL(derived.current)}{" "}
-            <span className="text-[12px] font-semibold text-ww-muted">
+            <span className="text-[12px] font-semibold text-gray-400">
               de {formatBRL(derived.target)}
             </span>
           </span>
-          <span className="text-[12px] text-ww-muted-2">
+          <span className="text-[12px] text-gray-500">
             {paceLine(goal, derived)}
           </span>
         </span>
       </button>
 
-      <span className="flex items-center gap-1.5">
+      <span className="flex items-center gap-1">
         <button
           type="button"
           aria-label={`Editar ${goal.name}`}
           title="Editar"
           onClick={onEdit}
-          className="flex size-[26px] cursor-pointer items-center justify-center rounded-lg text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
+          className="icon-btn"
         >
           <PencilIcon className="size-[14px]" aria-hidden />
         </button>
@@ -114,7 +109,7 @@ export function GoalRow({
           aria-label={`Excluir ${goal.name}`}
           title="Excluir"
           onClick={onDelete}
-          className="flex size-[26px] cursor-pointer items-center justify-center rounded-lg text-ww-muted hover:bg-ww-subtle hover:text-ww-neg"
+          className="icon-btn danger"
         >
           <Trash2Icon className="size-[14px]" aria-hidden />
         </button>

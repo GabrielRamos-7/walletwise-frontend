@@ -82,16 +82,16 @@ export function VerifyEmailForm({ email }: { email: string }) {
           if (codeFull) verify(code.join(""));
         }}
         noValidate
-        className="flex flex-col gap-[40px]"
+        className="flex flex-col gap-[32px]"
       >
         <AuthHeading title="Confirme seu e-mail">
           Enviamos um código de 6 dígitos para{" "}
-          <span className="font-bold text-ww-text">{maskEmail(email)}</span>.
+          <span className="font-semibold text-white">{maskEmail(email)}</span>.
           Digite-o abaixo para ativar sua conta. Ele expira em 10 minutos.
         </AuthHeading>
 
         <div className="flex flex-col gap-[10px]">
-          <label htmlFor="verify-code-0" className="text-[13px] font-semibold text-ww-label">
+          <label htmlFor="verify-code-0" className="lbl">
             Código
           </label>
           <OtpInput
@@ -108,7 +108,7 @@ export function VerifyEmailForm({ email }: { email: string }) {
             describedBy={codeError ? "verify-code-error" : undefined}
           />
           {codeError && (
-            <p id="verify-code-error" role="alert" className="text-[13px] font-semibold text-red-400">
+            <p id="verify-code-error" role="alert" className="f-err">
               {codeError}
             </p>
           )}

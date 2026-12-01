@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Calendar } from "lucide-react";
 import { SingleDateCalendar } from "@/components/transactions/calendar";
 import { toast } from "@/components/ui/toast";
 import { GoalGlyph, goalColorVar } from "./goal-icon";
@@ -141,12 +142,11 @@ export function NewGoalForm({
     }
   }
 
-  const fieldClass =
-    "w-full box-border rounded-[11px] border border-ww-border bg-ww-subtle px-3.5 py-2.5 text-[14px] text-ww-text focus:border-ww-accent focus:outline-none";
-  const labelClass = "text-[11px] font-semibold text-ww-muted";
+  const fieldClass = "f-input";
+  const labelClass = "lbl";
 
   return (
-    <section className="ww-rise flex flex-col gap-5 rounded-2xl border border-ww-border bg-ww-card p-5">
+    <section className="card ww-rise flex flex-col gap-5 p-5">
       <div className="flex flex-col gap-1.5">
         <label htmlFor="goal-name" className={labelClass}>
           Nome
@@ -161,10 +161,10 @@ export function NewGoalForm({
         />
       </div>
 
-      <div className="grid grid-cols-[1fr_auto] gap-4">
-        <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2">
           <span className={labelClass}>Ícone</span>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {GOAL_ICONS.map((option) => {
               const selected = option === icon;
               return (
@@ -174,20 +174,8 @@ export function NewGoalForm({
                   aria-label={option}
                   aria-pressed={selected}
                   onClick={() => setIcon(option)}
-                  className="flex size-[42px] cursor-pointer items-center justify-center rounded-[12px] border"
-                  style={
-                    selected
-                      ? {
-                          borderColor: goalColorVar(color),
-                          color: goalColorVar(color),
-                          background: `color-mix(in oklab, ${goalColorVar(color)} 16%, var(--ww-subtle))`,
-                        }
-                      : {
-                          borderColor: "var(--ww-border)",
-                          color: "var(--ww-muted)",
-                          background: "var(--ww-bg)",
-                        }
-                  }
+                  className="pick"
+                  style={{ ["--gc" as string]: goalColorVar(color) }}
                 >
                   <GoalGlyph icon={option} size={20} />
                 </button>
@@ -196,9 +184,9 @@ export function NewGoalForm({
           </div>
         </div>
 
-        <div className="flex flex-col gap-1.5">
+        <div className="flex flex-col gap-2">
           <span className={labelClass}>Cor</span>
-          <div className="grid grid-cols-4 gap-1.5">
+          <div className="flex flex-wrap gap-2.5">
             {GOAL_COLORS.map((option) => (
               <button
                 key={option}
@@ -206,21 +194,15 @@ export function NewGoalForm({
                 aria-label={option}
                 aria-pressed={option === color}
                 onClick={() => setColor(option)}
-                className="size-[26px] cursor-pointer rounded-full"
-                style={{
-                  background: goalColorVar(option),
-                  boxShadow:
-                    option === color
-                      ? "0 0 0 2px var(--ww-text)"
-                      : undefined,
-                }}
+                className="swatch"
+                style={{ ["--gc" as string]: goalColorVar(option) }}
               />
             ))}
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-2 gap-4 max-[520px]:grid-cols-1">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="goal-target" className={labelClass}>
             Objetivo
@@ -234,7 +216,7 @@ export function NewGoalForm({
             onChange={(event) =>
               setTarget(event.target.value.replace(/[^0-9,.]/g, ""))
             }
-            className={`${fieldClass} tabular-nums`}
+            className={`${fieldClass} tnum`}
           />
         </div>
         <div className="flex flex-col gap-1.5">
@@ -250,7 +232,7 @@ export function NewGoalForm({
             onChange={(event) =>
               setInitial(event.target.value.replace(/[^0-9,.]/g, ""))
             }
-            className={`${fieldClass} tabular-nums`}
+            className={`${fieldClass} tnum`}
           />
         </div>
       </div>
@@ -265,22 +247,9 @@ export function NewGoalForm({
             aria-haspopup="dialog"
             aria-expanded={calOpen}
             onClick={toggleCalendar}
-            className="flex h-11 flex-1 cursor-pointer items-center gap-2 rounded-[11px] border border-ww-border bg-ww-subtle px-3.5 text-left text-[13px] font-semibold text-ww-text disabled:cursor-not-allowed disabled:text-ww-disabled"
+            className="f-input flex flex-1 items-center gap-2 text-left disabled:cursor-not-allowed disabled:opacity-40"
           >
-            <span className="text-ww-accent-ink">
-              <svg
-                viewBox="0 0 24 24"
-                className="size-4"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                aria-hidden
-              >
-                <rect x="3" y="5" width="18" height="16" rx="2.5" />
-                <path d="M3 10h18M8 3v4M16 3v4" />
-              </svg>
-            </span>
+            <Calendar size={16} aria-hidden className="cb-acc" />
             {noDeadline || !deadline
               ? "Escolher data"
               : `${formatDate(deadline)} · ${monthsUntil(deadline)} meses`}
@@ -293,11 +262,7 @@ export function NewGoalForm({
               setNoDeadline((value) => !value);
               setCalOpen(false);
             }}
-            className={`h-11 shrink-0 cursor-pointer rounded-[11px] border px-3.5 text-[11px] font-bold ${
-              noDeadline
-                ? "border-ww-accent bg-ww-card text-ww-text"
-                : "border-ww-border bg-transparent text-ww-muted hover:text-ww-text"
-            }`}
+            className="chip shrink-0 !py-[11px]"
           >
             Sem prazo
           </button>
@@ -317,28 +282,26 @@ export function NewGoalForm({
         )}
       </div>
 
-      <div className="flex flex-col gap-1.5 border-t border-ww-border-soft pt-4">
-        <p className="text-[12px] leading-[1.5] text-ww-muted">
+      <div className="flex flex-col gap-1.5 border-t border-white/[0.07] pt-4">
+        <p className="text-[12px] leading-[1.5] text-gray-400">
           {noDeadline || !deadline
             ? "Sem prazo, o ritmo é seu. Guardando este valor por mês você chega ao objetivo em um ano:"
             : `Para atingir ${formatBRL(targetValue)} até ${formatDate(deadline)}, reserve aproximadamente:`}
         </p>
-        <span className="text-[26px] leading-none font-extrabold text-ww-accent-ink tabular-nums">
+        <span className="cb-acc font-geist tnum text-[26px] leading-none font-light">
           {formatBRL(perMonth)}
           <span className="text-[13px] font-semibold">/mês</span>
         </span>
       </div>
 
-      <button
-        type="button"
-        disabled={!canSubmit || saving}
-        onClick={submit}
-        className={
-          canSubmit && !saving
-            ? "cursor-pointer rounded-[12px] bg-ww-accent p-[13px] text-[14px] font-extrabold text-ww-on-accent hover:bg-ww-accent-hover"
-            : "cursor-not-allowed rounded-[12px] bg-ww-subtle p-[13px] text-[14px] font-extrabold text-ww-disabled"
-        }
-      >
+      <div className="flex gap-3 pt-1">
+        <button
+          type="button"
+          disabled={!canSubmit || saving}
+          onClick={submit}
+          data-ripple
+          className="btn-sm pri flex-1 !rounded-full !py-[11px]"
+        >
         {saving
           ? isEdit
             ? "Salvando..."
@@ -346,7 +309,8 @@ export function NewGoalForm({
           : isEdit
             ? "Salvar alterações"
             : "Criar meta"}
-      </button>
+        </button>
+      </div>
     </section>
   );
 }

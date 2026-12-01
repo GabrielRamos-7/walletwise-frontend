@@ -20,7 +20,7 @@ export function HelpTooltip({ text }: { text: string }) {
         aria-expanded={open}
         aria-label="O que é uma conta?"
         onClick={() => setOpen((value) => !value)}
-        className="flex size-[18px] cursor-help items-center justify-center rounded-full border border-ww-border bg-ww-subtle text-[12px] font-extrabold text-ww-text-2 hover:border-ww-border-hover hover:text-ww-text"
+        className="flex size-[18px] cursor-help items-center justify-center rounded-full border border-white/15 bg-white/5 text-[11px] font-extrabold text-gray-300 transition-colors hover:border-white/30 hover:text-white"
       >
         ?
       </button>
@@ -28,8 +28,7 @@ export function HelpTooltip({ text }: { text: string }) {
       {open && (
         <span
           role="tooltip"
-          className="absolute top-[calc(100%+8px)] -left-1.5 z-20 w-[254px] rounded-[12px] border border-ww-border-hover bg-ww-card p-3 text-[12px] leading-[1.5] font-normal text-ww-text-2"
-          style={{ boxShadow: "0 14px 32px var(--ww-shadow)" }}
+          className="pop !right-auto !left-[-6px] !w-[254px] !p-3 text-[12px] leading-[1.5] font-normal text-gray-300"
         >
           {text}
         </span>

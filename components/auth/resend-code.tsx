@@ -36,10 +36,10 @@ export function ResendCode({ onResend }: { onResend: () => Promise<boolean> }) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <p className="text-[14px] text-ww-muted">
+      <p className="text-[14px] text-gray-500">
         Não recebeu?{" "}
         {secondsLeft > 0 ? (
-          <span className="font-bold tabular-nums text-ww-label">
+          <span className="tnum font-bold text-gray-300">
             Reenviar em {minutes}:{seconds}
           </span>
         ) : (
@@ -47,13 +47,13 @@ export function ResendCode({ onResend }: { onResend: () => Promise<boolean> }) {
             type="button"
             onClick={resend}
             disabled={sending}
-            className="font-bold text-ww-accent hover:text-ww-accent-hover disabled:opacity-60"
+            className="link disabled:opacity-60"
           >
             Reenviar código
           </button>
         )}
       </p>
-      <p role="status" className="text-[13px] text-ww-muted">
+      <p role="status" className="text-[13px] text-gray-500">
         {showNote ? "Novo código enviado." : ""}
       </p>
     </div>

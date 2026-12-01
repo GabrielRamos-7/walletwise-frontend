@@ -98,7 +98,8 @@ export function MetasScreen({
   const hasGoals = goals.length > 0;
 
   return (
-    <main className="flex min-w-0 flex-col gap-[26px] px-10 pt-10 pb-18 max-[767px]:px-[22px] max-[767px]:pt-7 max-[767px]:pb-12">
+    <main className="relative flex min-w-0 flex-col gap-7 px-12 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-24 max-[767px]:pb-12">
+      <div className="cb-noise pointer-events-none absolute inset-0" />
       <GoalsHeader
         headline={
           hasGoals
@@ -122,9 +123,9 @@ export function MetasScreen({
             onSelect={(next) => update({ status: next })}
           />
 
-          <div className="overflow-hidden rounded-2xl border border-ww-border bg-ww-card">
+          <div className="card overflow-hidden">
             {visible.length === 0 ? (
-              <p className="px-[22px] py-9 text-center text-[13px] text-ww-muted">
+              <p className="px-[22px] py-9 text-center text-[13px] text-gray-400">
                 Nenhuma meta neste filtro.
               </p>
             ) : (

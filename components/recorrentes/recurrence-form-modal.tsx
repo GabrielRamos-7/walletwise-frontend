@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ModalHeader, ModalShell } from "@/components/ui/modal-shell";
 import { toast } from "@/components/ui/toast";
 import type { Account } from "@/lib/api/accounts";
 import { toIsoDate } from "@/lib/format";
@@ -155,40 +156,20 @@ export function RecurrenceFormModal({
     }
   }
 
-  const fieldClass =
-    "w-full box-border rounded-[12px] border border-ww-border bg-ww-subtle px-[14px] py-3 text-[14px] text-ww-text focus:border-ww-accent focus:outline-none";
-  const labelClass = "text-[12px] font-semibold text-ww-text-2";
-  const segment = (selected: boolean) =>
-    `h-[34px] flex-1 cursor-pointer rounded-[9px] px-2 text-[12px] font-bold ${
-      selected ? "bg-ww-accent text-ww-on-accent" : "bg-transparent text-ww-muted"
-    }`;
+  const fieldClass = "f-input";
+  const labelClass = "lbl";
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-40 flex items-center justify-center p-6"
-      style={{ background: "var(--ww-shadow)" }}
+    <ModalShell
+      onClose={onClose}
+      label={isEdit ? "Editar recorrência" : "Nova recorrência"}
+      maxWidth={500}
     >
-      <div
-        role="dialog"
-        aria-label={isEdit ? "Editar recorrência" : "Nova recorrência"}
-        onClick={(event) => event.stopPropagation()}
-        className="flex max-h-[88vh] w-full max-w-[420px] flex-col gap-4 overflow-y-auto rounded-[18px] border border-ww-border bg-ww-card p-6"
-        style={{ boxShadow: "0 24px 60px var(--ww-shadow)" }}
-      >
-        <div className="flex items-center justify-between">
-          <div className="text-[18px] font-extrabold text-ww-text">
-            {isEdit ? "Editar recorrência" : "Nova recorrência"}
-          </div>
-          <button
-            type="button"
-            aria-label="Fechar"
-            onClick={onClose}
-            className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-[15px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
-          >
-            ✕
-          </button>
-        </div>
+      <ModalHeader
+        eyebrow={isEdit ? "Editar" : "Recorrência"}
+        title={isEdit ? "Editar recorrência" : "Nova recorrência"}
+        onClose={onClose}
+      />
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="rec-desc" className={labelClass}>
@@ -206,28 +187,27 @@ export function RecurrenceFormModal({
 
         <div className="flex flex-col gap-1.5">
           <span className={labelClass}>Tipo</span>
-          <div className="flex gap-1.5 rounded-[12px] border border-ww-border bg-ww-subtle p-1">
+          <div className="seg">
             {RECURRENT_TYPES.map((option) => (
               <button
                 key={option}
                 type="button"
                 aria-pressed={option === type}
                 onClick={() => setType(option)}
-                className={segment(option === type)}
-              >
+                >
                 {recurrentTypeLabels[option]}
               </button>
             ))}
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-2 gap-4 max-[520px]:grid-cols-1">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="rec-account" className={labelClass}>
               Conta
             </label>
             {accounts.length === 0 ? (
-              <span className="py-3 text-[13px] text-ww-muted">
+              <span className="py-3 text-[13px] text-gray-400">
                 Cadastre uma conta primeiro.
               </span>
             ) : (
@@ -266,13 +246,13 @@ export function RecurrenceFormModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3.5">
+        <div className="grid grid-cols-2 gap-4 max-[520px]:grid-cols-1">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="rec-val" className={labelClass}>
               Valor
             </label>
             <div className="relative">
-              <span className="absolute top-1/2 left-[14px] -translate-y-1/2 text-[14px] text-ww-muted">
+              <span className="pointer-events-none absolute top-1/2 left-[14px] -translate-y-1/2 text-[14px] text-gray-500">
                 R$
               </span>
               <input
@@ -284,7 +264,7 @@ export function RecurrenceFormModal({
                 onChange={(event) =>
                   setAmount(event.target.value.replace(/[^0-9,.]/g, ""))
                 }
-                className={`${fieldClass} pl-10 tabular-nums`}
+                className={`${fieldClass} tnum !pl-10`}
               />
             </div>
           </div>
@@ -311,15 +291,14 @@ export function RecurrenceFormModal({
 
         <div className="flex flex-col gap-1.5">
           <span className={labelClass}>Frequência</span>
-          <div className="flex gap-1.5 rounded-[12px] border border-ww-border bg-ww-subtle p-1">
+          <div className="seg">
             {RECURRENCE_FREQUENCIES.map((option) => (
               <button
                 key={option}
                 type="button"
                 aria-pressed={option === frequency}
                 onClick={() => setFrequency(option)}
-                className={`${segment(option === frequency)} text-[13px]`}
-              >
+                >
                 {recurrenceFrequencyLabels[option]}
               </button>
             ))}
@@ -348,58 +327,46 @@ export function RecurrenceFormModal({
 
         <div className="flex flex-col gap-1.5">
           <span className={labelClass}>Dia do pagamento</span>
-          <div className="grid grid-cols-7 gap-[3px] rounded-[12px] border border-ww-border bg-ww-subtle p-2">
+          <div className="grid grid-cols-7 gap-[3px] rounded-[12px] border border-white/[0.09] bg-white/[0.03] p-2">
             {DAYS.map((option) => (
               <button
                 key={option}
                 type="button"
                 aria-pressed={option === day}
                 onClick={() => setDay(option)}
-                className={`h-[30px] cursor-pointer rounded-lg text-[12px] tabular-nums ${
-                  option === day
-                    ? "bg-ww-accent font-extrabold text-ww-on-accent"
-                    : "font-semibold text-ww-text-3 hover:bg-ww-card"
-                }`}
+                className={`m tnum !h-[30px] ${option === day ? "end" : ""}`}
               >
                 {option}
               </button>
             ))}
           </div>
-          <p className="text-[12px] text-ww-muted">{hint(frequency, day, month)}</p>
+          <p className="text-[12px] text-gray-500">{hint(frequency, day, month)}</p>
         </div>
 
         {error && (
-          <p role="alert" className="text-[13px] text-ww-neg">
+          <p role="alert" className="text-[12px] text-rose-400">
             {error}
           </p>
         )}
 
-        <div className="mt-1.5 flex gap-2.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 cursor-pointer rounded-[12px] border border-ww-border bg-transparent p-[13px] text-[14px] font-bold text-ww-text-2 hover:border-ww-border-hover"
-          >
-            Cancelar
-          </button>
-          <button
-            type="button"
-            disabled={!canSubmit || submitting}
-            onClick={submit}
-            className={
-              canSubmit && !submitting
-                ? "flex-1 cursor-pointer rounded-[12px] bg-ww-accent p-[13px] text-[14px] font-extrabold text-ww-on-accent hover:bg-ww-accent-hover"
-                : "flex-1 cursor-not-allowed rounded-[12px] bg-ww-subtle p-[13px] text-[14px] font-extrabold text-ww-disabled"
-            }
-          >
-            {submitting
-              ? "Salvando..."
-              : isEdit
-                ? "Salvar alterações"
-                : "Adicionar recorrência"}
-          </button>
-        </div>
+      <div className="flex gap-3 pt-1">
+        <button type="button" onClick={onClose} className="btn-ghost flex-1">
+          Cancelar
+        </button>
+        <button
+          type="button"
+          disabled={!canSubmit || submitting}
+          onClick={submit}
+          data-ripple
+          className="btn-primary flex-1 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {submitting
+            ? "Salvando..."
+            : isEdit
+              ? "Salvar alterações"
+              : "Adicionar recorrência"}
+        </button>
       </div>
-    </div>
+    </ModalShell>
   );
 }

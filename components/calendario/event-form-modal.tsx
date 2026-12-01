@@ -4,6 +4,8 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { SingleDateCalendar } from "@/components/transactions/calendar";
 import { toast } from "@/components/ui/toast";
+import { ChevronDown } from "lucide-react";
+import { ModalHeader, ModalShell } from "@/components/ui/modal-shell";
 import { useEscape } from "@/components/ui/use-escape";
 import { formatDate } from "@/lib/format";
 import {
@@ -129,41 +131,28 @@ export function EventFormModal({
     }
   }
 
-  const labelClass = "text-[12px] font-semibold text-ww-text-2";
+  const labelClass = "lbl";
   const dateButton = (invalid: boolean) =>
-    `box-border flex h-11 w-full cursor-pointer items-center justify-between rounded-[12px] border bg-ww-subtle px-3.5 text-left text-[14px] font-semibold text-ww-text ${
-      invalid ? "border-ww-danger" : "border-ww-border"
+    `f-input flex items-center justify-between text-left ${
+      invalid ? "!border-rose-500/60" : ""
     }`;
 
   return (
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center p-6"
-      style={{ background: "var(--ww-shadow)" }}
+    <ModalShell
+      onClose={onClose}
+      label={isEdit ? "Editar evento" : "Novo evento"}
+      maxWidth={480}
     >
+      {/* Any click inside the dialog closes an open date picker. */}
       <div
-        role="dialog"
-        aria-label={isEdit ? "Editar evento" : "Novo evento"}
-        onClick={(clickEvent) => {
-          clickEvent.stopPropagation();
-          setPicker(null);
-        }}
-        className="flex max-h-[90vh] w-full max-w-[380px] flex-col gap-5 overflow-y-auto rounded-2xl border border-ww-border bg-ww-card p-[26px]"
-        style={{ boxShadow: "0 24px 60px var(--ww-shadow)" }}
+        className="flex flex-col gap-5"
+        onClick={() => setPicker(null)}
       >
-        <div className="flex items-center justify-between">
-          <div className="text-[18px] font-extrabold text-ww-text">
-            {isEdit ? "Editar evento" : "Novo evento"}
-          </div>
-          <button
-            type="button"
-            aria-label="Fechar"
-            onClick={onClose}
-            className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-[15px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
-          >
-            ✕
-          </button>
-        </div>
+      <ModalHeader
+        eyebrow={isEdit ? "Editar" : "Evento"}
+        title={isEdit ? "Editar evento" : "Novo evento"}
+        onClose={onClose}
+      />
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="ev-name" className={labelClass}>
@@ -176,12 +165,12 @@ export function EventFormModal({
             placeholder="Ex: Viagem a Florianópolis"
             value={title}
             onChange={(changeEvent) => setTitle(changeEvent.target.value)}
-            className="box-border w-full rounded-[12px] border border-ww-border bg-ww-subtle px-3.5 py-3 text-[14px] text-ww-text focus:border-ww-accent focus:outline-none"
+            className="f-input"
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
-          <div className="grid grid-cols-2 gap-3.5">
+          <div className="grid grid-cols-2 gap-4 max-[520px]:grid-cols-1">
             <div className="flex flex-col gap-1.5">
               <span className={labelClass}>Começa em</span>
               <button
@@ -196,9 +185,7 @@ export function EventFormModal({
                 className={dateButton(false)}
               >
                 <span>{formatDate(start)}</span>
-                <span aria-hidden className="text-[12px] text-ww-muted">
-                  ▾
-                </span>
+                <ChevronDown size={15} aria-hidden className="text-gray-500" />
               </button>
             </div>
             <div className="flex flex-col gap-1.5">
@@ -215,14 +202,12 @@ export function EventFormModal({
                 className={dateButton(rangeInvalid)}
               >
                 <span>{formatDate(end)}</span>
-                <span aria-hidden className="text-[12px] text-ww-muted">
-                  ▾
-                </span>
+                <ChevronDown size={15} aria-hidden className="text-gray-500" />
               </button>
             </div>
           </div>
           {rangeInvalid && (
-            <p className="text-[12px] text-ww-danger">
+            <p className="text-[12px] text-rose-400">
               O término precisa ser no mesmo dia ou depois do início.
             </p>
           )}
@@ -245,44 +230,29 @@ export function EventFormModal({
                 aria-checked={option === color}
                 aria-label={option}
                 onClick={() => setColor(option)}
-                className="flex size-[30px] cursor-pointer items-center justify-center rounded-full"
-                style={{
-                  boxShadow: `inset 0 0 0 2px ${option === color ? colorVar(option) : "transparent"}`,
-                }}
-              >
-                <span
-                  aria-hidden
-                  className="size-5 rounded-full"
-                  style={{ background: colorVar(option) }}
-                />
-              </button>
+                className="swatch"
+                style={{ ["--gc" as string]: colorVar(option) }}
+              />
             ))}
           </div>
         </div>
 
         {error && (
-          <p role="alert" className="text-[13px] text-ww-neg">
+          <p role="alert" className="text-[12px] text-rose-400">
             {error}
           </p>
         )}
 
-        <div className="mt-1.5 flex gap-2.5">
-          <button
-            type="button"
-            onClick={onClose}
-            className="flex-1 cursor-pointer rounded-[12px] border border-ww-border bg-transparent p-[13px] text-[14px] font-bold text-ww-text-2 hover:border-ww-border-hover"
-          >
+        <div className="flex gap-3 pt-1">
+          <button type="button" onClick={onClose} className="btn-ghost flex-1">
             Cancelar
           </button>
           <button
             type="button"
             disabled={!canSubmit || submitting}
             onClick={submit}
-            className={
-              canSubmit && !submitting
-                ? "flex-1 cursor-pointer rounded-[12px] bg-ww-accent p-[13px] text-[14px] font-extrabold text-ww-on-accent hover:bg-ww-accent-hover"
-                : "flex-1 cursor-not-allowed rounded-[12px] bg-ww-subtle p-[13px] text-[14px] font-extrabold text-ww-disabled"
-            }
+            data-ripple
+            className="btn-primary flex-1 disabled:cursor-not-allowed disabled:opacity-50"
           >
             {submitting
               ? "Salvando..."
@@ -303,6 +273,6 @@ export function EventFormModal({
           />
         )}
       </div>
-    </div>
+    </ModalShell>
   );
 }

@@ -17,8 +17,8 @@ type Slice = { key: string; label: string; value: number; fill: string };
 
 const chartConfig = {
   value: { label: "Valor" },
-  expenses: { label: "Despesas", color: "var(--ww-neg)" },
-  balance: { label: "Saldo", color: "var(--ww-accent)" },
+  expenses: { label: "Despesas", color: "#f43f5e" },
+  balance: { label: "Saldo", color: "#34d399" },
   ...Object.fromEntries(
     TRANSACTION_CATEGORIES.map((category) => [
       category,
@@ -29,17 +29,15 @@ const chartConfig = {
 
 /** Shown when every rule is paused: a quiet ring rather than an empty box. */
 const EMPTY_RING: Slice[] = [
-  { key: "empty", label: "", value: 1, fill: "var(--ww-subtle)" },
+  { key: "empty", label: "", value: 1, fill: "rgba(255,255,255,.08)" },
 ];
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <span className="text-[12px] font-bold tracking-[0.08em] text-ww-muted uppercase">
-        {label}
-      </span>
+      <span className="h-eyebrow !text-[11px]">{label}</span>
       {/* Plain text colour on purpose: the label carries the meaning. */}
-      <span className="text-[28px] font-extrabold tracking-[-0.025em] text-ww-text tabular-nums max-[767px]:text-[22px]">
+      <span className="font-geist tnum text-[28px] font-light tracking-[-0.025em] max-[767px]:text-[22px]">
         {value}
       </span>
     </div>
@@ -59,12 +57,12 @@ export function SummaryPanel({ data }: { data: RecurrencesResponse }) {
   const expenses = Number(data.summary.expenses);
 
   const ring: Slice[] = [
-    { key: "expenses", label: "Despesas", value: expenses, fill: "var(--ww-neg)" },
+    { key: "expenses", label: "Despesas", value: expenses, fill: "#f43f5e" },
     {
       key: "balance",
       label: "Saldo",
       value: Math.max(0, earnings - expenses),
-      fill: "var(--ww-accent)",
+      fill: "#34d399",
     },
   ].filter((slice) => slice.value > 0);
 
@@ -96,7 +94,7 @@ export function SummaryPanel({ data }: { data: RecurrencesResponse }) {
   });
 
   return (
-    <section className="flex flex-wrap items-center gap-9 rounded-2xl border border-ww-border bg-ww-card px-7 py-6 max-[767px]:px-5">
+    <section className="card flex flex-wrap items-center gap-9 px-7 py-6 max-[767px]:px-5">
       <ChartContainer
         config={chartConfig}
         className="aspect-square size-[190px] shrink-0"
@@ -111,7 +109,7 @@ export function SummaryPanel({ data }: { data: RecurrencesResponse }) {
                   nameKey="label"
                   formatter={(value, _name, item) => (
                     <span className="flex w-full justify-between gap-4">
-                      <span className="text-ww-muted-2">
+                      <span className="text-gray-500">
                         {item?.payload?.label}
                       </span>
                       <span className="font-bold tabular-nums">
@@ -129,8 +127,8 @@ export function SummaryPanel({ data }: { data: RecurrencesResponse }) {
               dataKey="value"
               nameKey="label"
               outerRadius="72%"
-              stroke="var(--ww-card)"
-              strokeWidth={2}
+              stroke="none"
+              strokeWidth={0}
               isAnimationActive
               animationDuration={420}
               {...hoverHandlers(slices)}
@@ -144,8 +142,9 @@ export function SummaryPanel({ data }: { data: RecurrencesResponse }) {
             nameKey="label"
             innerRadius="82%"
             outerRadius="98%"
-            stroke="var(--ww-card)"
-            strokeWidth={2}
+            stroke="none"
+            strokeWidth={0}
+            paddingAngle={isEmpty ? 0 : 1.5}
             isAnimationActive
             animationDuration={420}
             {...(isEmpty ? {} : hoverHandlers(ring))}
@@ -167,7 +166,7 @@ export function SummaryPanel({ data }: { data: RecurrencesResponse }) {
 
       <ul className="flex flex-[0_1_220px] flex-col gap-2 max-[767px]:flex-auto">
         {slices.length === 0 ? (
-          <li className="text-[13px] text-ww-muted">
+          <li className="text-[13px] text-gray-500">
             Nenhuma despesa recorrente neste mês.
           </li>
         ) : (
@@ -184,10 +183,10 @@ export function SummaryPanel({ data }: { data: RecurrencesResponse }) {
                 className="size-2.5 rounded-full"
                 style={{ background: slice.fill }}
               />
-              <span className="truncate text-[13px] text-ww-text-2">
+              <span className="truncate text-[13px] text-gray-300">
                 {slice.label}
               </span>
-              <span className="text-[12px] text-ww-muted-2 tabular-nums">
+              <span className="tnum text-[12px] text-gray-500">
                 {Math.round((slice.value / expenses) * 100)}%
               </span>
             </li>

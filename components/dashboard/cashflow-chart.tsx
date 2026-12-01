@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { CartesianGrid, Line, LineChart, XAxis } from "recharts";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import {
   ChartContainer,
   ChartTooltip,
@@ -23,9 +24,9 @@ import { formatBRL, formatMonthLabel } from "@/lib/format";
 import { isCurrentMonth } from "@/lib/transaction-filters";
 
 const chartConfig = {
-  income: { label: "Ganhos", color: "var(--chart-1)" },
-  expenses: { label: "Despesas", color: "var(--ww-neg)" },
-  total: { label: "Resultado", color: "var(--ww-muted)" },
+  income: { label: "Ganhos", color: "#34d399" },
+  expenses: { label: "Despesas", color: "#f43f5e" },
+  total: { label: "Resultado", color: "#9ca3af" },
 } satisfies ChartConfig;
 
 type Point = {
@@ -81,7 +82,7 @@ function LegendSwatch({ color, label }: { color: string; label: string }) {
         className="h-[5px] w-3.5 rounded-[1px]"
         style={{ background: color }}
       />
-      <span className="text-[11px] font-bold text-ww-muted-2">{label}</span>
+      <span className="text-[11px] font-bold text-gray-500">{label}</span>
     </span>
   );
 }
@@ -112,9 +113,9 @@ export function CashflowChart({
   const tickInterval = filter.granularity === "DAILY" ? 3 : 0;
 
   return (
-    <section className="flex flex-col gap-4 rounded-2xl border border-ww-border bg-ww-card p-5">
+    <section className="card flex flex-col gap-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-[17px] font-extrabold tracking-[-0.01em]">
+        <h2 className="font-geist text-[17px] font-semibold tracking-[-0.01em]">
           Ganhos e Despesas
         </h2>
 
@@ -127,7 +128,7 @@ export function CashflowChart({
             onChange={(line) => update({ line })}
           />
 
-          <div className="flex gap-0.5 rounded-[10px] border border-ww-border bg-ww-subtle p-0.5">
+          <div className="seg">
             {(
               [
                 ["MONTHLY", "Mensal"],
@@ -139,11 +140,6 @@ export function CashflowChart({
                 type="button"
                 aria-pressed={filter.granularity === value}
                 onClick={() => update({ granularity: value })}
-                className={`cursor-pointer rounded-[8px] px-2.5 py-1 text-[11px] font-bold ${
-                  filter.granularity === value
-                    ? "bg-ww-accent text-ww-on-accent"
-                    : "bg-transparent text-ww-muted hover:text-ww-text"
-                }`}
               >
                 {label}
               </button>
@@ -155,58 +151,54 @@ export function CashflowChart({
               type="button"
               aria-label="Período anterior"
               onClick={() => update({ line: shiftScope(filter.line, -1) })}
-              className="flex size-6 cursor-pointer items-center justify-center rounded-md text-[13px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
+              className="icon-btn !h-6 !w-6"
             >
-              ‹
+              <ChevronLeft size={14} aria-hidden />
             </button>
-            <span className="min-w-[76px] text-center text-[12px] font-extrabold text-ww-text-2">
-              {formatMonthLabel(anchor)}
+            <span className="min-w-[76px] text-center text-[12px] font-extrabold whitespace-nowrap text-gray-200">
+              {formatMonthLabel(anchor).replace(" de", "")}
             </span>
             <button
               type="button"
               aria-label="Próximo período"
               disabled={atCurrentMonth}
               onClick={() => update({ line: shiftScope(filter.line, 1) })}
-              className={
-                atCurrentMonth
-                  ? "flex size-6 cursor-not-allowed items-center justify-center rounded-md text-[13px] text-ww-disabled"
-                  : "flex size-6 cursor-pointer items-center justify-center rounded-md text-[13px] text-ww-muted hover:bg-ww-subtle hover:text-ww-text"
-              }
+              className="icon-btn !h-6 !w-6 disabled:cursor-not-allowed disabled:opacity-30"
             >
-              ›
+              <ChevronRight size={14} aria-hidden />
             </button>
           </div>
         </div>
       </div>
 
       <div className="flex gap-3.5">
-        <LegendSwatch color="var(--chart-1)" label="Ganhos" />
-        <LegendSwatch color="var(--ww-neg)" label="Despesas" />
-        <LegendSwatch color="var(--ww-muted)" label="Resultado" />
+        <LegendSwatch color="#34d399" label="Ganhos" />
+        <LegendSwatch color="#f43f5e" label="Despesas" />
+        <LegendSwatch color="#9ca3af" label="Resultado" />
       </div>
 
       {/* Deliberately unkeyed. recharts tweens each line from its previous
           points to the new ones, but it holds those in a ref — remounting the
           chart wipes it and falls back to drawing the line in from zero. Kept
           mounted, a range or granularity change animates old shape -> new. */}
-      <ChartContainer config={chartConfig} className="h-[210px] w-full">
+      <ChartContainer config={chartConfig} className="min-h-[210px] w-full flex-1 !aspect-auto">
         <LineChart accessibilityLayer data={points} margin={{ left: 12, right: 12 }}>
-          <CartesianGrid vertical={false} stroke="var(--ww-border-soft)" />
+          <CartesianGrid vertical={false} stroke="rgba(255,255,255,.07)" />
           <XAxis
             dataKey="label"
             tickLine={false}
             axisLine={false}
             tickMargin={8}
             interval={tickInterval}
-            tick={{ fill: "var(--ww-muted-2)", fontSize: 11, fontWeight: 700 }}
+            tick={{ fill: "#6b7280", fontSize: 11, fontWeight: 700 }}
           />
           <ChartTooltip
-            cursor={{ stroke: "var(--ww-border-hover)", strokeDasharray: "3 4" }}
+            cursor={{ stroke: "rgba(255,255,255,.28)", strokeDasharray: "3 4" }}
             content={
               <ChartTooltipContent
                 formatter={(value, name) => (
                   <span className="flex w-full justify-between gap-4">
-                    <span className="text-ww-muted-2">
+                    <span className="text-gray-500">
                       {chartConfig[name as keyof typeof chartConfig]?.label}
                     </span>
                     <span className="font-bold tabular-nums">

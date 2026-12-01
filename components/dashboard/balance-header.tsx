@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { ArrowRight, Plus } from "lucide-react";
+import { CountUp } from "@/components/count-up";
 import { AccountFormModal } from "./account-form-modal";
 import type { DashboardAccount } from "@/lib/api/dashboard";
 import { formatBRL } from "@/lib/format";
@@ -34,39 +36,46 @@ export function BalanceHeader({
   return (
     <header className="flex flex-wrap items-end justify-between gap-6">
       <div className="flex flex-col gap-2">
-        <span className="text-[12px] font-bold tracking-[0.12em] text-ww-muted uppercase">
-          Saldo total
-        </span>
-        <span
-          className={`text-[40px] leading-none font-extrabold tracking-[-0.03em] tabular-nums ${
-            total < 0 ? "text-ww-neg" : "text-ww-text"
+        <span className="h-eyebrow !text-[12px]">Saldo total</span>
+        <CountUp
+          value={total}
+          format="signed"
+          className={`font-geist tnum text-[44px] leading-none font-light tracking-[-0.03em] ${
+            total < 0 ? "text-rose-400" : "cb-gradient-text"
           }`}
-        >
-          {total < 0 ? "− " : ""}
-          {formatBRL(Math.abs(total))}
-        </span>
-        <span className="text-[13px] text-ww-muted">
-          {scope} · resultado do período {monthResult < 0 ? "−" : "+"}{" "}
-          {formatBRL(Math.abs(monthResult))}
+        />
+        <span className="text-[13px] text-gray-400">
+          {scope} · resultado do período{" "}
+          <b
+            className={`font-semibold ${
+              monthResult < 0 ? "text-rose-400" : "text-emerald-400"
+            }`}
+          >
+            {monthResult < 0 ? "−" : "+"} {formatBRL(Math.abs(monthResult))}
+          </b>
         </span>
       </div>
 
       <div className="flex items-center gap-4">
         <Link
           href="/transactions"
-          className="flex items-center gap-1.5 text-[13px] font-bold text-ww-link hover:text-ww-link-hover"
+          className="group link flex items-center gap-1.5"
         >
           Ver todas transações
-          <span aria-hidden className="text-[15px]">
-            →
-          </span>
+          <ArrowRight
+            size={15}
+            aria-hidden
+            className="transition-transform duration-500 group-hover:translate-x-1"
+          />
         </Link>
 
         <button
           type="button"
           onClick={() => setModalOpen(true)}
-          className="cursor-pointer rounded-[12px] bg-ww-accent px-5 py-3 text-[14px] font-bold text-ww-on-accent hover:bg-ww-accent-hover"
+          data-ripple
+          className="btn-primary flex items-center gap-2"
         >
+          <Plus size={16} aria-hidden />
           Nova conta
         </button>
       </div>

@@ -343,20 +343,15 @@ export function AiScreen({
 
   return (
     <>
-      {drawerOpen && (
-        <div
-          aria-hidden
-          onClick={() => setDrawerOpen(false)}
-          className="fixed inset-0 z-30 min-[1100px]:hidden"
-          style={{ background: "var(--ww-shadow)" }}
-        />
-      )}
+      <div
+        aria-hidden
+        onClick={() => setDrawerOpen(false)}
+        className={`conv-scrim ${drawerOpen ? "on" : ""}`}
+      />
 
       {/* A column of its own on wide screens; a drawer below 1100px. */}
       <aside
-        className={`flex min-h-0 flex-col gap-[18px] border-r border-ww-border-soft bg-ww-bg px-3 pt-8 pb-5 max-[1099px]:fixed max-[1099px]:inset-y-0 max-[1099px]:left-0 max-[1099px]:z-40 max-[1099px]:w-[280px] ${
-          drawerOpen ? "ww-slide" : "max-[1099px]:hidden"
-        }`}
+        className={`conv ${drawerOpen ? "open" : ""}`}
       >
         <ConversationList
           conversations={conversations}
@@ -381,7 +376,7 @@ export function AiScreen({
           type="button"
           aria-label="Abrir conversas"
           onClick={() => setDrawerOpen(true)}
-          className="absolute top-4 left-4 z-10 grid size-9 cursor-pointer place-items-center rounded-[10px] border border-ww-border bg-ww-card text-ww-muted hover:text-ww-text min-[1100px]:hidden"
+          className="absolute top-4 left-4 z-10 grid size-9 cursor-pointer place-items-center rounded-[10px] border border-white/10 bg-white/[0.04] text-gray-400 hover:text-white min-[1100px]:hidden"
         >
           <PanelLeftIcon className="size-[18px]" aria-hidden />
         </button>
@@ -398,7 +393,7 @@ export function AiScreen({
           {isEmpty ? (
             <EmptyHero />
           ) : loadingId === activeId && messages.length === 0 ? (
-            <div className="flex h-full items-center justify-center text-ww-muted">
+            <div className="flex h-full items-center justify-center text-gray-400">
               <Spinner />
             </div>
           ) : (
@@ -430,7 +425,7 @@ export function AiScreen({
           {isEmpty ? (
             <SuggestionPills disabled={pending !== null} onPick={(prompt) => send(prompt)} />
           ) : (
-            <div className="ww-fade pt-2.5 pb-4 text-center text-[12px] text-ww-muted-2">
+            <div className="ww-fade pt-2.5 pb-4 text-center text-[12px] text-gray-500">
               O walletwise AI pode cometer erros. Confira valores importantes.
             </div>
           )}

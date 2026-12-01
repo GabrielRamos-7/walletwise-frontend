@@ -15,12 +15,12 @@ function Typing({ status }: { status: string | null }) {
         {[0, 1, 2].map((dot) => (
           <span
             key={dot}
-            className="ww-dot size-[7px] rounded-full bg-ww-muted"
+            className="ww-dot size-[7px] rounded-full bg-gray-400"
             style={{ animationDelay: `${dot * 0.15}s` }}
           />
         ))}
       </span>
-      {status && <span className="text-[13px] text-ww-muted">{status}</span>}
+      {status && <span className="text-[13px] text-gray-400">{status}</span>}
     </div>
   );
 }
@@ -47,7 +47,7 @@ export function MessageThread({
         if (message.role === "USER") {
           return (
             <div key={message.id} className="ww-fade flex justify-end">
-              <div className="max-w-[78%] rounded-[18px_18px_6px_18px] border border-ww-border bg-ww-subtle px-4 py-[11px] text-[15px] leading-[1.55] text-pretty whitespace-pre-wrap text-ww-text">
+              <div className="ubub">
                 {message.content}
               </div>
             </div>
@@ -66,7 +66,7 @@ export function MessageThread({
             {message.content && <Markdown>{message.content}</Markdown>}
             {streaming && toolStatus && <Typing status={toolStatus} />}
             {interrupted && (
-              <div className="text-[13px] text-ww-muted">
+              <div className="text-[13px] text-gray-400">
                 Resposta interrompida.
               </div>
             )}

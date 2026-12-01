@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Check, ChevronDown } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { AccountSummary } from "@/lib/api/transactions";
 import { accountTypeLabels } from "@/lib/labels";
@@ -64,35 +65,28 @@ export function AccountSelect({
   }
 
   return (
-    <div className="relative flex flex-col gap-1.5" ref={containerRef}>
+    <div className="relative" ref={containerRef}>
       <button
         type="button"
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className={`flex min-w-[214px] cursor-pointer items-center gap-3 rounded-[12px] border bg-ww-card px-[14px] py-[9px] text-left text-ww-text hover:border-ww-border-hover ${
-          open ? "border-ww-border-hover" : "border-ww-border"
-        }`}
+        className="flex h-[46px] items-center gap-2.5 rounded-[14px] border border-white/10 bg-white/[0.04] pr-3 pl-2.5 text-left transition-colors hover:border-white/30"
       >
-        <div className="flex size-[26px] shrink-0 items-center justify-center rounded-lg bg-ww-subtle text-[10px] font-extrabold text-ww-accent-ink">
-          {current.key === ALL ? "TD" : initials(current.label)}
-        </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-px">
-          <div className="truncate text-[13px] font-bold">{current.label}</div>
-          <div className="truncate text-[11px] text-ww-muted">
-            {current.detail}
-          </div>
-        </div>
-        <div aria-hidden className="text-[10px] text-ww-muted">
-          ▾
-        </div>
+        <span className="flex size-7 items-center justify-center rounded-lg border border-white/10 bg-gradient-to-br from-cyan-400/30 to-emerald-400/30 text-[10px] font-extrabold">
+          {current.key === ALL ? "∑" : initials(current.label)}
+        </span>
+        <span className="flex flex-col leading-tight">
+          <span className="text-[13px] font-bold">{current.label}</span>
+          <span className="text-[10px] text-gray-500">{current.detail}</span>
+        </span>
+        <ChevronDown size={15} aria-hidden className="ml-2 text-gray-500" />
       </button>
 
       {open && (
         <div
           role="listbox"
-          className="absolute top-[calc(100%+6px)] left-0 z-20 flex w-full flex-col gap-0.5 rounded-[12px] border border-ww-border bg-ww-card p-1.5"
-          style={{ boxShadow: "0 18px 40px var(--ww-shadow)" }}
+          className="pop !w-[260px] !p-2"
         >
           {options.map((option) => {
             const isSelected = option.key === current.key;
@@ -103,21 +97,19 @@ export function AccountSelect({
                 role="option"
                 aria-selected={isSelected}
                 onClick={() => select(option.key)}
-                className={`flex cursor-pointer items-center gap-2.5 rounded-[9px] px-[11px] py-[9px] text-left hover:bg-ww-subtle ${
-                  isSelected ? "bg-ww-subtle" : ""
+                className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-left transition-colors hover:bg-white/[0.07] ${
+                  isSelected ? "bg-white/[0.06]" : ""
                 }`}
               >
-                <div className="flex min-w-0 flex-1 flex-col gap-px">
-                  <div className="truncate text-[13px] font-bold text-ww-text">
-                    {option.label}
-                  </div>
-                  <div className="truncate text-[11px] text-ww-muted">
+                <span className="flex flex-col leading-tight">
+                  <span className="text-[13px] font-bold">{option.label}</span>
+                  <span className="text-[10px] text-gray-500">
                     {option.detail}
-                  </div>
-                </div>
-                <div aria-hidden className="text-[12px] text-ww-accent-ink">
-                  {isSelected ? "●" : ""}
-                </div>
+                  </span>
+                </span>
+                {isSelected && (
+                  <Check size={15} aria-hidden className="cb-acc" />
+                )}
               </button>
             );
           })}

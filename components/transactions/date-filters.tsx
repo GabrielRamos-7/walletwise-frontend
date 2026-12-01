@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
+import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { RangeCalendar } from "./calendar";
 import { FetchingBadge } from "@/components/fetching-badge";
@@ -65,17 +66,17 @@ export function DateFilters({ filter }: { filter: DateFilter }) {
   return (
     <div className="flex flex-wrap items-center gap-[10px]">
       <div
-        className={`inline-flex items-center gap-1 rounded-[12px] border border-ww-border bg-ww-card p-1 ${disabledControls}`}
+        className={`inline-flex items-center gap-1 rounded-[14px] border border-white/10 bg-white/[0.04] p-1 ${disabledControls}`}
       >
         <button
           type="button"
           aria-label="Mês anterior"
           onClick={() => commit({ mode: "month", month: shiftMonth(month, -1) })}
-          className="flex size-8 cursor-pointer items-center justify-center rounded-[9px] text-[15px] font-bold text-ww-text-2 hover:bg-ww-subtle hover:text-ww-text"
+          className="icon-btn !h-8 !w-8"
         >
-          ‹
+          <ChevronLeft size={16} aria-hidden />
         </button>
-        <div className="min-w-[148px] text-center text-[14px] font-bold text-ww-text">
+        <div className="font-geist min-w-[150px] text-center text-[14px] font-bold">
           {formatMonthLabel(month)}
         </div>
         <button
@@ -83,22 +84,18 @@ export function DateFilters({ filter }: { filter: DateFilter }) {
           aria-label="Mês seguinte"
           disabled={atCurrentMonth}
           onClick={() => commit({ mode: "month", month: shiftMonth(month, 1) })}
-          className={
-            atCurrentMonth
-              ? "flex size-8 cursor-not-allowed items-center justify-center rounded-[9px] text-[15px] font-bold text-ww-disabled"
-              : "flex size-8 cursor-pointer items-center justify-center rounded-[9px] text-[15px] font-bold text-ww-text-2 hover:bg-ww-subtle"
-          }
+          className="icon-btn !h-8 !w-8 disabled:cursor-not-allowed disabled:opacity-30"
         >
-          ›
+          <ChevronRight size={16} aria-hidden />
         </button>
       </div>
 
       <div
-        className={`flex w-[220px] flex-col gap-1.5 rounded-[12px] border border-ww-border bg-ww-card px-[14px] py-2 ${disabledControls}`}
+        className={`flex w-[220px] flex-col gap-1.5 rounded-[14px] border border-white/10 bg-white/[0.04] px-[14px] py-2 ${disabledControls}`}
       >
         <label
           htmlFor="months-back"
-          className="text-[11px] font-bold text-ww-muted"
+          className="text-[11px] font-bold text-gray-400"
         >
           Ver últimos {monthsLabel} {monthsLabel === 1 ? "mês" : "meses"}
         </label>
@@ -121,8 +118,7 @@ export function DateFilters({ filter }: { filter: DateFilter }) {
                   },
             );
           }}
-          className="h-1 w-full cursor-pointer bg-transparent"
-          style={{ accentColor: "var(--ww-accent-ink)" }}
+          className="cb-range"
         />
       </div>
 
@@ -132,13 +128,13 @@ export function DateFilters({ filter }: { filter: DateFilter }) {
           aria-haspopup="dialog"
           aria-expanded={calOpen}
           onClick={() => setCalOpen((open) => !open)}
-          className={`flex h-[46px] cursor-pointer items-center gap-[9px] rounded-[12px] border bg-ww-card px-[14px] text-[13px] font-bold text-ww-text hover:border-ww-border-hover ${
-            calOpen || rangeActive ? "border-ww-border-hover" : "border-ww-border"
+          className={`flex h-[46px] items-center gap-[9px] rounded-[14px] border bg-white/[0.04] px-[14px] text-[13px] font-bold transition-colors hover:border-white/30 ${
+            rangeActive
+              ? "border-[var(--acc)] text-white"
+              : "border-white/10 text-gray-300"
           }`}
         >
-          <span aria-hidden className="text-[14px] text-ww-accent-ink">
-            ▦
-          </span>
+          <Calendar size={15} aria-hidden className="cb-acc" />
           <span className="whitespace-nowrap">
             {rangeActive
               ? `${formatDayMonth(filter.from)} – ${formatDayMonth(filter.to)}`
