@@ -30,7 +30,7 @@ export function useMetasUrl(current: MetasUrl) {
     const query = params.toString();
 
     startTransition(() => {
-      router.push(query ? `/metas?${query}` : "/metas", { scroll: false });
+      router.push(query ? `/goals?${query}` : "/goals", { scroll: false });
     });
   }
 

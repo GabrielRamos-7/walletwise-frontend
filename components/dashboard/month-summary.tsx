@@ -51,7 +51,7 @@ function PendingRecurrent({ count }: { count: number }) {
 
   return (
     <Link
-      href="/recorrentes"
+      href="/recurring"
       className="card group flex items-center gap-3.5 p-5"
       aria-label={`${count} recorrentes a pagar este mês — ver recorrentes`}
     >

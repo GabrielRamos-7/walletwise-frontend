@@ -26,7 +26,7 @@ function ListCard({ rows }: { rows: number }) {
 export default function Loading() {
   return (
     <div className="relative z-10 font-body grid min-h-screen grid-cols-[248px_1fr] text-ww-text max-[767px]:grid-cols-1">
-      <SidebarSkeleton active="/recorrentes" />
+      <SidebarSkeleton active="/recurring" />
 
       <main className="flex min-w-0 flex-col gap-7 px-12 pt-10 pb-16 max-[767px]:px-5 max-[767px]:pt-7 max-[767px]:pb-12">
         <div className="flex flex-wrap items-center justify-between gap-6">

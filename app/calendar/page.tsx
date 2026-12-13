@@ -8,7 +8,7 @@ const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
 export default async function Calendario({
   searchParams,
-}: PageProps<"/calendario">) {
+}: PageProps<"/calendar">) {
   const params = await searchParams;
 
   // The visible month lives in the URL; a missing or hand-mangled one falls
@@ -26,7 +26,7 @@ export default async function Calendario({
 
   return (
     <div className="relative z-10 font-body grid min-h-screen grid-cols-[248px_minmax(0,1fr)] text-ww-text max-[767px]:grid-cols-1">
-      <Sidebar active="/calendario" />
+      <Sidebar active="/calendar" />
 
       <CalendarScreen data={data} accounts={accounts} />
     </div>

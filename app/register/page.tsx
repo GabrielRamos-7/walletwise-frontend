@@ -55,7 +55,7 @@ export default function Register() {
 
     // Sign-up doesn't sign in: the account is activated by the code just
     // e-mailed. An e-mail that's already registered gets the same response.
-    router.push(`/verificar-email?email=${encodeURIComponent(values.email)}`);
+    router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
   }
 
   async function handleGoogle() {

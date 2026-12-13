@@ -12,7 +12,7 @@ export default async function Recorrentes() {
 
   return (
     <div className="relative z-10 font-body grid min-h-screen grid-cols-[248px_1fr] text-ww-text max-[767px]:grid-cols-1">
-      <Sidebar active="/recorrentes" />
+      <Sidebar active="/recurring" />
 
       <RecorrentesScreen data={data} accounts={accounts} />
     </div>

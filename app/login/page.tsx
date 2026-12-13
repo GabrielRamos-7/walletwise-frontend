@@ -40,7 +40,7 @@ export default function Login() {
 
     if (error?.code === "EMAIL_NOT_VERIFIED" || error?.status === 403) {
       // The API has just e-mailed a fresh code for this account.
-      router.push(`/verificar-email?email=${encodeURIComponent(values.email)}`);
+      router.push(`/verify-email?email=${encodeURIComponent(values.email)}`);
       return;
     }
 
@@ -108,7 +108,7 @@ export default function Login() {
                 <label htmlFor="password" className="lbl">
                   Senha
                 </label>
-                <Link href="/esqueceu-senha" className="link text-[12px]">
+                <Link href="/forgot-password" className="link text-[12px]">
                   Esqueceu a senha?
                 </Link>
               </div>

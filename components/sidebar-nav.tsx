@@ -15,9 +15,9 @@ import {
 const ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/transactions", label: "Transações", icon: ArrowLeftRight },
-  { href: "/recorrentes", label: "Recorrentes", icon: Repeat },
-  { href: "/metas", label: "Metas", icon: Target },
-  { href: "/calendario", label: "Calendário", icon: Calendar },
+  { href: "/recurring", label: "Recorrentes", icon: Repeat },
+  { href: "/goals", label: "Metas", icon: Target },
+  { href: "/calendar", label: "Calendário", icon: Calendar },
   { href: "/ai", label: "walletwise AI", icon: Sparkle },
   { href: "/subscriptions", label: "Assinatura", icon: CreditCard },
 ] as const;

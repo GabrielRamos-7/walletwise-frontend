@@ -8,7 +8,7 @@ function readOne(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-export default async function Metas({ searchParams }: PageProps<"/metas">) {
+export default async function Metas({ searchParams }: PageProps<"/goals">) {
   const params = await searchParams;
 
   // The filter and the open goal live in the URL, so this server component is
@@ -27,7 +27,7 @@ export default async function Metas({ searchParams }: PageProps<"/metas">) {
 
   return (
     <div className="relative z-10 font-body grid min-h-screen grid-cols-[248px_1fr] text-ww-text max-[767px]:grid-cols-1">
-      <Sidebar active="/metas" />
+      <Sidebar active="/goals" />
 
       <MetasScreen
         goals={goals}

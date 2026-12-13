@@ -90,7 +90,7 @@ export function CalendarScreen({
   function navigate(month: string) {
     closeOverlays();
     startTransition(() => {
-      router.push(`/calendario?month=${month}`, { scroll: false });
+      router.push(`/calendar?month=${month}`, { scroll: false });
     });
   }
 

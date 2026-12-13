@@ -18,6 +18,6 @@ export const config = {
   // password reset, e-mail verification),
   // API routes, Next internals, and static assets.
   matcher: [
-    "/((?!login|register|esqueceu-senha|verificar-email|api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
+    "/((?!login|register|forgot-password|verify-email|api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };
