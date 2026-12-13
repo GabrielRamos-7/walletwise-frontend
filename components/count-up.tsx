@@ -17,6 +17,8 @@ const FORMATS = {
   /** Signed by direction: the period result. */
   result: (value: number) =>
     `${value < 0 ? "−" : "+"} ${formatBRL(Math.abs(value))}`,
+  /** A plain count, rounded so the animation never shows fractions. */
+  integer: (value: number) => String(Math.round(value)),
 } as const;
 
 /**

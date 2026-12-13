@@ -45,6 +45,8 @@ export type DashboardResponse = {
    *  can page away from. Both follow the selected account. */
   currentMonthEarnings: string;
   currentMonthExpenses: string;
+  /** Recurrent expense occurrences later this month not generated yet. */
+  pendingRecurrentExpenses: number;
 };
 
 /**

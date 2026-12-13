@@ -46,6 +46,7 @@ export default async function Dashboard({
             <MonthSummary
               earnings={data.currentMonthEarnings}
               expenses={data.currentMonthExpenses}
+              pendingRecurrent={data.pendingRecurrentExpenses}
             />
 
             <div className="grid grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)] gap-[18px] max-[1023px]:grid-cols-1">
