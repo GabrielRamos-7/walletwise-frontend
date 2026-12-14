@@ -133,7 +133,7 @@ export function AiScreen({
 
     setLoadingId(id);
     try {
-      const response = await fetch(`${AI_API}/${encodeURIComponent(id)}/messages`, {
+      const response = await fetch(`${AI_API}/conversations/${encodeURIComponent(id)}/messages`, {
         credentials: "include",
       });
       if (!response.ok) throw new Error(String(response.status));
@@ -286,7 +286,7 @@ export function AiScreen({
     );
 
     try {
-      const response = await fetch(`${AI_API}/${encodeURIComponent(id)}`, {
+      const response = await fetch(`${AI_API}/conversations/${encodeURIComponent(id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -309,7 +309,7 @@ export function AiScreen({
     setDeletePending(true);
 
     try {
-      const response = await fetch(`${AI_API}/${encodeURIComponent(id)}`, {
+      const response = await fetch(`${AI_API}/conversations/${encodeURIComponent(id)}`, {
         method: "DELETE",
         credentials: "include",
       });

@@ -27,7 +27,7 @@ export async function getConversations(): Promise<Conversation[]> {
  * user's) - a stale `?c=` link falls back to a blank chat, not an error page.
  */
 export async function getMessages(id: string): Promise<ChatMessage[] | null> {
-  const response = await fetchAi(`/${encodeURIComponent(id)}/messages`);
+  const response = await fetchAi(`/conversations/${encodeURIComponent(id)}/messages`);
 
   if (response.status === 404) return null;
   if (!response.ok) {
