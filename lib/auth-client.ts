@@ -1,4 +1,5 @@
 import { createAuthClient } from "better-auth/react"
+import { stripeClient } from "@better-auth/stripe/client"
 import { emailOTPClient, inferAdditionalFields } from "better-auth/client/plugins"
 
 export const authClient = createAuthClient({
@@ -9,5 +10,7 @@ export const authClient = createAuthClient({
         inferAdditionalFields({ user: { timeZone: { type: "string", required: false } } }),
         // Email verification and password reset by 6-digit code.
         emailOTPClient(),
+        // Subscription management (checkout, billing portal, cancel...).
+        stripeClient({ subscription: true }),
     ],
 })
